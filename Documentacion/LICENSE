@@ -1,0 +1,45 @@
+LICENCIA DE USO EXCLUSIVAMENTE EDUCATIVO
+Rehabilita Agenda · Proyecto de Ingeniería de software · Grupo 502-B · Equipo 2
+
+Copyright (c) 2026 Sánchez Aguilar Luis Angel, López Osorio Haniel, Martínez Cesar Zaid
+y Álvarez Olivera Irving Damian. Todos los derechos reservados, salvo lo indicado a continuación.
+
+Fecha: 30 de noviembre de 2026
+
+1. OBJETO
+   Esta licencia cubre todo el contenido de este repositorio: documentos, prototipos, código,
+   pruebas, imágenes y scripts (el "Material").
+
+2. USOS PERMITIDOS
+   Se permite, sin costo, consultar, descargar y estudiar el Material con fines exclusivamente
+   educativos y no comerciales, siempre que:
+   a) se cite a los autores y el nombre del proyecto; y
+   b) se conserve este aviso de licencia en cualquier copia total o parcial.
+
+3. USOS PROHIBIDOS
+   Sin autorización previa y por escrito de los autores, queda prohibido:
+   a) usar el Material, total o parcialmente, con fines comerciales o lucrativos;
+   b) presentar el Material, o una versión modificada, como trabajo propio en cualquier
+      evaluación académica, curso, concurso o publicación (plagio);
+   c) redistribuir, sublicenciar o publicar el Material en otros sitios o repositorios;
+   d) usar el Material como sistema real de agenda, cobros o atención de pacientes, o en
+      cualquier entorno clínico o de producción;
+   e) eliminar o alterar los avisos de autoría, de licencia o de "guía inexacta".
+
+4. NATURALEZA DEL MATERIAL: GUÍA INEXACTA
+   El Material se elaboró en una simulación escolar con un cliente ficticio y datos
+   inventados. Es solo una guía de referencia inexacta: puede contener errores, omisiones,
+   supuestos y decisiones válidas únicamente para el ejercicio. No sustituye el análisis,
+   diseño ni validación profesional de un sistema real.
+
+5. SIN GARANTÍA
+   El Material se ofrece "tal cual", sin garantía de ningún tipo, expresa o implícita,
+   incluidas las de exactitud, funcionamiento, seguridad o adecuación a un propósito
+   particular. Los autores no son responsables de daños o perjuicios derivados de su uso.
+
+6. TERMINACIÓN
+   Cualquier uso contrario a esta licencia la da por terminada de inmediato para quien la
+   incumpla.
+
+Para solicitar permisos distintos a los aquí concedidos, contacte a los autores a través
+del repositorio del proyecto.

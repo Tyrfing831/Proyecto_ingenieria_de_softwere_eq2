@@ -1,0 +1,272 @@
+[
+ {
+  "id": "PF-01",
+  "tipo": "Fiabilidad",
+  "nombre": "Carga inicial y estado válido",
+  "esperado": "Sin errores; validState verdadero",
+  "obtenido": "107 ms; validState=True; errores=0",
+  "ok": true,
+  "ref": "RF-22"
+ },
+ {
+  "id": "PF-02",
+  "tipo": "Fiabilidad",
+  "nombre": "Cancelación del paciente antes del inicio (5 h 30 min)",
+  "esperado": "«cancelada»; reserva liberada; sin consumo (RA-06 v1)",
+  "obtenido": "estado=cancelada · consumos=0",
+  "ok": true,
+  "ref": "RA-06"
+ },
+ {
+  "id": "PF-03",
+  "tipo": "Fiabilidad",
+  "nombre": "Cancelación tras el inicio (11:00, reloj 13:30)",
+  "esperado": "Rechazo: solo antes del inicio",
+  "obtenido": "«La cancelación del paciente solo se permite antes de iniciar.» · estado=reservada",
+  "ok": true,
+  "ref": "RA-06"
+ },
+ {
+  "id": "PF-04",
+  "tipo": "Fiabilidad",
+  "nombre": "Inasistencia en paquete",
+  "esperado": "«inasistencia» sin consumo (P09 v1)",
+  "obtenido": "estado=inasistencia · consumos=0",
+  "ok": true,
+  "ref": "RA-07"
+ },
+ {
+  "id": "PF-05",
+  "tipo": "Fiabilidad",
+  "nombre": "Recepción registra cancelación del centro",
+  "esperado": "Rechazo: en v1 solo administración",
+  "obtenido": "Este rol no tiene permiso para realizar la operación.",
+  "ok": true,
+  "ref": "PER-09 v1"
+ },
+ {
+  "id": "PF-06",
+  "tipo": "Fiabilidad",
+  "nombre": "Administración cancela por el centro",
+  "esperado": "Sin consumo; contacto pendiente",
+  "obtenido": "estado=cancelada · centro=True · consumos=0",
+  "ok": true,
+  "ref": "RA-08"
+ },
+ {
+  "id": "PF-07",
+  "tipo": "Fiabilidad",
+  "nombre": "Tercera reserva en bloque lleno",
+  "esperado": "Rechazo",
+  "obtenido": "El espacio ya está ocupado en ese bloque.",
+  "ok": true,
+  "ref": "RN-03"
+ },
+ {
+  "id": "PF-08",
+  "tipo": "Fiabilidad",
+  "nombre": "Reserva sin sesiones libres",
+  "esperado": "Rechazo ERR-04",
+  "obtenido": "No hay sesiones libres para reservar. Registra una adquisición o libera una cita pendiente.",
+  "ok": true,
+  "ref": "RN-14"
+ },
+ {
+  "id": "PF-09",
+  "tipo": "Fiabilidad",
+  "nombre": "Reserva a 42 días",
+  "esperado": "Rechazo por ventana de 30 días",
+  "obtenido": "Solo se reserva desde hoy hasta 30 días después.",
+  "ok": true,
+  "ref": "RN-04"
+ },
+ {
+  "id": "PF-10",
+  "tipo": "Fiabilidad",
+  "nombre": "Abono mayor al saldo",
+  "esperado": "Rechazo; saldo sin cambio",
+  "obtenido": "campo válido=False · saldo=1700.0",
+  "ok": true,
+  "ref": "RN-16"
+ },
+ {
+  "id": "PF-11",
+  "tipo": "Fiabilidad",
+  "nombre": "Abono válido solo en su compra",
+  "esperado": "COM-002 $1,000; COM-001 $0",
+  "obtenido": "COM-002=1000.0 · COM-001=0.0",
+  "ok": true,
+  "ref": "CA-09"
+ },
+ {
+  "id": "PF-12",
+  "tipo": "Fiabilidad",
+  "nombre": "Confirmar dos veces la misma atención",
+  "esperado": "Un solo consumo",
+  "obtenido": "consumos=1",
+  "ok": true,
+  "ref": "RF-10"
+ },
+ {
+  "id": "PF-13",
+  "tipo": "Fiabilidad",
+  "nombre": "Cambio de precio de catálogo",
+  "esperado": "Compras existentes sin cambio",
+  "obtenido": "COM-001=1800.0",
+  "ok": true,
+  "ref": "RN-17"
+ },
+ {
+  "id": "PF-14",
+  "tipo": "Fiabilidad",
+  "nombre": "Doble clic al confirmar cancelación",
+  "esperado": "Una sola operación",
+  "obtenido": "movimientos=1",
+  "ok": true,
+  "ref": "INT-07"
+ },
+ {
+  "id": "PF-15",
+  "tipo": "Fiabilidad",
+  "nombre": "Persistencia tras recargar",
+  "esperado": "Cancelación conservada",
+  "obtenido": "estado=cancelada",
+  "ok": true,
+  "ref": "P20"
+ },
+ {
+  "id": "PF-16",
+  "tipo": "Fiabilidad",
+  "nombre": "Datos guardados dañados",
+  "esperado": "Aviso; datos intactos",
+  "obtenido": "aviso=sí · intactos=True",
+  "ok": true,
+  "ref": "RF-23"
+ },
+ {
+  "id": "PF-17",
+  "tipo": "Fiabilidad",
+  "nombre": "Navegador que no permite guardar",
+  "esperado": "Opera en memoria y avisa",
+  "obtenido": "aviso=«El navegador no permite guardar. La demo funciona …» · errores=0",
+  "ok": true,
+  "ref": "RF-23"
+ },
+ {
+  "id": "PF-18",
+  "tipo": "Fiabilidad",
+  "nombre": "Estrés: 300 operaciones aleatorias",
+  "esperado": "Sin empalmes, sesiones ni pagos excedidos; estado válido",
+  "obtenido": "citas=85 · rechazos correctos=60 · violaciones=0 · validState=True · errores=0",
+  "ok": true,
+  "ref": "CAL-01"
+ },
+ {
+  "id": "PF-19",
+  "tipo": "Fiabilidad",
+  "nombre": "Tiempo por operación",
+  "esperado": "P95 ≤ 300 ms en navegador",
+  "obtenido": "promedio=0.9 ms · P95=1.3 ms",
+  "ok": true,
+  "ref": "REN-02 (ref.)"
+ },
+ {
+  "id": "PI-01",
+  "tipo": "Interfaz",
+  "nombre": "Navegación por rol",
+  "esperado": "5 / 5 / 2 pantallas",
+  "obtenido": "{'admin': 5, 'reception': 5, 'therapist': 2}",
+  "ok": true,
+  "ref": "PER-04"
+ },
+ {
+  "id": "PI-02",
+  "tipo": "Interfaz",
+  "nombre": "Vistas por rol (15 combinaciones)",
+  "esperado": "Sin errores",
+  "obtenido": "fallas=ninguna · errores JS=0",
+  "ok": true,
+  "ref": "INT-01–05"
+ },
+ {
+  "id": "PI-03",
+  "tipo": "Interfaz",
+  "nombre": "El terapeuta no ve importes",
+  "esperado": "Ningún monto",
+  "obtenido": "montos visibles=False",
+  "ok": true,
+  "ref": "PER-15"
+ },
+ {
+  "id": "PI-04",
+  "tipo": "Interfaz",
+  "nombre": "Campos con etiqueta asociada",
+  "esperado": "Todos etiquetados",
+  "obtenido": "{'Nueva cita': 0, 'Paciente': 0, 'Abono': 0, 'Cancelación': 0, 'Bloqueo': 0}",
+  "ok": true,
+  "ref": "Accesibilidad"
+ },
+ {
+  "id": "PI-05",
+  "tipo": "Interfaz",
+  "nombre": "Cerrar diálogo con Escape",
+  "esperado": "Se cierra",
+  "obtenido": "cerrado=True",
+  "ok": true,
+  "ref": "Usabilidad"
+ },
+ {
+  "id": "PI-06",
+  "tipo": "Interfaz",
+  "nombre": "Aviso (toast) tras cancelar",
+  "esperado": "Mensaje visible",
+  "obtenido": "«Reserva liberada sin descontar sesión.»",
+  "ok": true,
+  "ref": "UX"
+ },
+ {
+  "id": "PI-07",
+  "tipo": "Interfaz",
+  "nombre": "Diseño adaptable 1440×900",
+  "esperado": "Sin desplazamiento horizontal",
+  "obtenido": "desborde máx.=0px",
+  "ok": true,
+  "ref": "RES-01"
+ },
+ {
+  "id": "PI-08",
+  "tipo": "Interfaz",
+  "nombre": "Diseño adaptable 1024×768",
+  "esperado": "Sin desplazamiento horizontal",
+  "obtenido": "desborde máx.=0px",
+  "ok": true,
+  "ref": "RES-01"
+ },
+ {
+  "id": "PI-09",
+  "tipo": "Interfaz",
+  "nombre": "Diseño adaptable 768×1024",
+  "esperado": "Sin desplazamiento horizontal",
+  "obtenido": "desborde máx.=0px",
+  "ok": true,
+  "ref": "RES-01"
+ },
+ {
+  "id": "PI-10",
+  "tipo": "Interfaz",
+  "nombre": "Diseño adaptable 390×844",
+  "esperado": "Sin desplazamiento horizontal",
+  "obtenido": "desborde máx.=0px",
+  "ok": true,
+  "ref": "RES-01"
+ },
+ {
+  "id": "PI-11",
+  "tipo": "Interfaz",
+  "nombre": "Contraste WCAG AA (≥ 4.5:1)",
+  "esperado": "Todas ≥ 4.5:1",
+  "obtenido": "Texto secundario s/ fondo 4.4:1 · Celda «+ Reservar» 3.19:1 · Texto principal 11.61:1 · Botón primario 6.32:1",
+  "ok": false,
+  "ref": "Accesibilidad"
+ }
+]

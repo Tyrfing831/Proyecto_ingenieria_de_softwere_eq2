@@ -1,0 +1,14 @@
+# Material de uso personal: no se publica en el repositorio
+Presentacion/
+Herramientas/build_video.py
+Herramientas/build_guion.py
+Herramientas/img/pitch/
+
+# Archivos intermedios y temporales
+Herramientas/html/
+Herramientas/inf*_tmp.pdf
+__pycache__/
+*.pyc
+*.tmp
+desktop.ini
+Thumbs.db

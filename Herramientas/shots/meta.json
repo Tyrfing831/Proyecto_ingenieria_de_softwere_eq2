@@ -1,0 +1,166 @@
+{
+ "v1": [
+  {
+   "file": "01_agenda_admin.png",
+   "title": "Agenda diaria · Administración"
+  },
+  {
+   "file": "02_nueva_cita.png",
+   "title": "Nueva cita (reserva en tres pasos)"
+  },
+  {
+   "file": "03_detalle_cita.png",
+   "title": "Detalle de cita · acciones según el rol"
+  },
+  {
+   "file": "04_pacientes.png",
+   "title": "Pacientes"
+  },
+  {
+   "file": "05_registrar_paciente.png",
+   "title": "Registrar paciente"
+  },
+  {
+   "file": "06_ficha_paciente.png",
+   "title": "Ficha del paciente"
+  },
+  {
+   "file": "07_paquetes.png",
+   "title": "Paquetes y pagos"
+  },
+  {
+   "file": "08_detalle_compra.png",
+   "title": "Detalle de compra · pagos y consumos"
+  },
+  {
+   "file": "09_registrar_abono.png",
+   "title": "Registrar abono"
+  },
+  {
+   "file": "10_reglas_equipo.png",
+   "title": "Reglas y equipo"
+  },
+  {
+   "file": "11_agenda_terapeuta.png",
+   "title": "Agenda · vista del terapeuta"
+  },
+  {
+   "file": "12_cancelar_v1.png",
+   "title": "Cancelar cita (v1: sin penalización)"
+  },
+  {
+   "file": "13_movimientos.png",
+   "title": "Movimientos"
+  }
+ ],
+ "v2": [
+  {
+   "file": "01_agenda_admin.png",
+   "title": "Agenda diaria · Administración"
+  },
+  {
+   "file": "02_nueva_cita.png",
+   "title": "Nueva cita (reserva en tres pasos)"
+  },
+  {
+   "file": "03_detalle_cita.png",
+   "title": "Detalle de cita · acciones según el rol"
+  },
+  {
+   "file": "04_pacientes.png",
+   "title": "Pacientes"
+  },
+  {
+   "file": "05_registrar_paciente.png",
+   "title": "Registrar paciente"
+  },
+  {
+   "file": "06_ficha_paciente.png",
+   "title": "Ficha del paciente"
+  },
+  {
+   "file": "07_paquetes.png",
+   "title": "Paquetes y pagos"
+  },
+  {
+   "file": "08_detalle_compra.png",
+   "title": "Detalle de compra · pagos y consumos"
+  },
+  {
+   "file": "09_registrar_abono.png",
+   "title": "Registrar abono"
+  },
+  {
+   "file": "10_reglas_equipo.png",
+   "title": "Reglas y equipo"
+  },
+  {
+   "file": "11_agenda_terapeuta.png",
+   "title": "Agenda · vista del terapeuta"
+  },
+  {
+   "file": "12_cancelar_a_tiempo.png",
+   "title": "Cancelar · aviso con 5 h 30 min: a tiempo, conserva la sesión"
+  },
+  {
+   "file": "13_cancelar_tardia.png",
+   "title": "Cancelar · aviso con 3 h 30 min: cancelación tardía, −1 sesión"
+  },
+  {
+   "file": "14_cancelar_centro.png",
+   "title": "Cancelar · canceló el centro: sin descuento"
+  },
+  {
+   "file": "15_exactamente_4h.png",
+   "title": "Cancelar · aviso exactamente 4 h antes (10:00 para 14:00): a tiempo"
+  },
+  {
+   "file": "16_tres_59.png",
+   "title": "Cancelar · aviso 3 h 59 min antes (10:01): cancelación tardía"
+  },
+  {
+   "file": "17_inasistencia.png",
+   "title": "Registrar inasistencia · paquete: −1 sesión"
+  },
+  {
+   "file": "18_agenda_resultados.png",
+   "title": "Agenda tras los casos: horarios liberados y descuentos visibles"
+  },
+  {
+   "file": "19_detalle_tardia.png",
+   "title": "Detalle de una cancelación tardía"
+  },
+  {
+   "file": "20_compra_tipos.png",
+   "title": "Compra: cada descuento indica su tipo"
+  },
+  {
+   "file": "21_movimientos.png",
+   "title": "Movimientos con tipo de descuento"
+  },
+  {
+   "file": "22_simulador.png",
+   "title": "Simulador de la regla de 4 horas (Reglas y equipo)"
+  },
+  {
+   "file": "23_reprogramacion_tardia.png",
+   "title": "Reprogramar cita · reprogramación tardía a petición del paciente (v2.2 · PC-11)"
+  },
+  {
+   "file": "24_reprogramacion_centro.png",
+   "title": "Reprogramación solicitada por el centro · sin descuento (v2.2 · PC-11)"
+  },
+  {
+   "file": "25_aviso_captura.png",
+   "title": "Aviso 10:00 capturado 10:07 · conserva la sesión (v2.2 · PC-12)"
+  },
+  {
+   "file": "26_movimientos_v22.png",
+   "title": "Movimientos · reprogramación tardía y reversión con quién, cuándo y por qué (v2.2 · PC-13)"
+  },
+  {
+   "file": "27_reglas_aprobadas.png",
+   "title": "Reglas y equipo · decisiones aprobadas por el cliente (v2.2)"
+  }
+ ]
+}
