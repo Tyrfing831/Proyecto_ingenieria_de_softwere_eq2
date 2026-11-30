@@ -25,7 +25,8 @@ Es una aplicación web interna para la **agenda, las sesiones y los pagos** de u
 
 ## Cómo verlo
 
-- **Prototipo:** abre `Prototipo/Funcional/Version2/Rehabilita_Agenda_v2.html` en Chrome o Edge. No requiere instalación. Los datos son ficticios y se guardan en el navegador.
+- **Prototipo en línea (v2.2):** [tyrfing831.github.io/Proyecto_ingenieria_de_softwere_eq2](https://tyrfing831.github.io/Proyecto_ingenieria_de_softwere_eq2/). Se abre en el navegador, sin instalar nada y con datos ficticios.
+- **Prototipo local:** abre `Prototipo/Funcional/Version2/Rehabilita_Agenda_v2.html` en Chrome o Edge. No requiere instalación. Los datos son ficticios y se guardan en el navegador.
 - **Documento principal:** `Documentacion/Informes/Version2/502_B_2_v2.pdf`, con índice navegable.
 - **Figma:**
   - [prototipo v2](https://www.figma.com/design/Rz7D9lTIutPmhFaO5O4RN1/Rehabilita-Agenda?node-id=1-2)
