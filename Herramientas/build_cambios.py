@@ -24,5 +24,5 @@ def cambios_doc():
 if __name__ == "__main__":
     D = ROOT / "Documentacion" / "Informes" / "Version2"
     render_pdf([
-        (cambios_doc(), D / "Cambios_realizados_v2.pdf", "REHABILITA AGENDA · Cambios realizados", "SC-01 · " + FECHA, "Cambios aprobados por el cliente · " + FAPR, False),
+        (cambios_doc(), D / "Cambios_realizados_v2.pdf", "REHABILITA AGENDA · Cambios realizados", "SC-01 · aprobado " + FAPR, "Cambios aprobados por el cliente · " + FAPR, False),
     ])

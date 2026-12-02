@@ -4,7 +4,7 @@
   "tipo": "Fiabilidad",
   "nombre": "Carga inicial y estado válido",
   "esperado": "Sin errores; validState verdadero",
-  "obtenido": "107 ms; validState=True; errores=0",
+  "obtenido": "120 ms; validState=True; errores=0",
   "ok": true,
   "ref": "RF-22"
  },
@@ -166,7 +166,7 @@
   "tipo": "Fiabilidad",
   "nombre": "Tiempo por operación",
   "esperado": "P95 ≤ 300 ms en navegador",
-  "obtenido": "promedio=0.9 ms · P95=1.3 ms",
+  "obtenido": "promedio=1.0 ms · P95=1.4 ms",
   "ok": true,
   "ref": "REN-02 (ref.)"
  },

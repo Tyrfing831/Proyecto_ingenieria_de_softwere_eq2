@@ -144,7 +144,7 @@ def render(D, pages=None):
     return page_html("Pruebas prototipo v2", out, css)
 
 if __name__ == "__main__":
-    D = build(); hl, hr, fl = "REHABILITA AGENDA · 502-B · Equipo 2", "Pruebas del prototipo v2 · " + FECHA, "Fase de pruebas del prototipo · fiabilidad, interfaz, correcciones y diagnóstico"
+    D = build(); hl, hr, fl = "REHABILITA AGENDA · 502-B · Equipo 2", "Pruebas del prototipo v2.2 · " + FECHA, "Fase de pruebas del prototipo · fiabilidad, interfaz, correcciones y diagnóstico"
     render_pdf([(render(D), OUTPDF, hl, hr, fl, False)])
     pages, n = find_pages(OUTPDF)
     render_pdf([(render(D, pages), OUTPDF, hl, hr, fl, False)])

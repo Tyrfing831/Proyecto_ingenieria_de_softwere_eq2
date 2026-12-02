@@ -506,5 +506,5 @@ def srs_doc():
 if __name__ == "__main__":
     D = ROOT / "Documentacion" / "Informes" / "Version2"
     render_pdf([
-        (srs_doc(), D / "SRS_502_B_v2.pdf", "REHABILITA AGENDA · SRS 0.4", "Versión 2 · " + FECHA, "Especificación de requisitos de software · IEEE 830 adaptada", False),
+        (srs_doc(), D / "SRS_502_B_v2.pdf", "REHABILITA AGENDA · SRS 0.4", "Versión 2 · aprobada " + FAPR, "Especificación de requisitos de software · IEEE 830 adaptada", False),
     ])
