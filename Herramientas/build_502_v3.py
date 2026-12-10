@@ -31,7 +31,8 @@ SLIDES = ROOT / "Presentacion/assets/diapositivas"; DEMO_IMG = ROOT / "Presentac
 CAP30 = ROOT / "Pruebas/PruebasAceptacionV3_0"
 TEAM = [["Sánchez Aguilar Luis Angel", "Líder y desarrollador"], ["López Osorio Haniel", "Gestor y desarrollador"],
         ["Martínez Cesar Zaid", "Desarrollador"], ["Álvarez Olivera Irving Damian", "Desarrollador"]]
-DIF = '<span class="tag tp">DIFERIDO · DE-01</span>'
+DIF = '<span class="tag tp">CERRADO EN V3 · DE-01</span>'
+OK = '<span class="tag tn">COMPLETADO</span>'
 GITHUB = "https://github.com/Tyrfing831/Proyecto_ingenieria_de_softwere_eq2"
 PAGES = "https://tyrfing831.github.io/Proyecto_ingenieria_de_softwere_eq2/"
 FIGMA = "https://www.figma.com/design/Rz7D9lTIutPmhFaO5O4RN1/Rehabilita-Agenda"
@@ -48,7 +49,12 @@ ACC = '<span class="tag tn">ACEPTADO</span>'; PARC = '<span class="tag tm">PARCI
 ANNEX = [("A", "SRS 1.1 · Especificación de requisitos", V3DIR / "SRS_502_B_v3.pdf", None),
          ("B", "Pruebas del prototipo v3.0", QA3 / "Pruebas_Prototipo_v3.pdf", None),
          ("C", "Cambios realizados v3 (CR-19 a CR-38)", V3DIR / "Cambios_realizados_v3.pdf", None),
-         ("D", "Informe de la entrega final (enviado al cliente el 8 dic 2026)", V3DIR / "Informe_Version3_Rehabilita_Agenda.pdf", "Anexo · SRS 1.0 completo")]
+         ("D", "Informe de la entrega final (enviado al cliente el 8 dic 2026)", V3DIR / "Informe_Version3_Rehabilita_Agenda.pdf", "Anexo · SRS 1.0 completo"),
+         ("E", "Antecedente v2 · Evidencia de entrevistas en Slack", ROOT / "Documentacion/Informes/Version2/502_B_2_v2.pdf", (7, 28)),
+         ("F", "Antecedente v2 · Método y métricas de calidad", ROOT / "Documentacion/Informes/Version2/502_B_2_v2.pdf", (53, 57)),
+         ("G", "Antecedente v2 · Plan de desarrollo", ROOT / "Documentacion/Informes/Version2/502_B_2_v2.pdf", (58, 63)),
+         ("H", "Antecedente v2 · Prototipo v2.2: UML, funciones e interfaz", ROOT / "Documentacion/Informes/Version2/502_B_2_v2.pdf", (70, 100))]
+FIRST = {}  # primera página (base 0) de los anexos que toman solo un tramo de otro PDF
 
 
 class Doc:
@@ -84,7 +90,7 @@ def build():
         ["01", "Trayectoria: versiones, decisiones y fuentes FUE-01 a FUE-13."], ["02", "Minuta de cierre: decisiones de la entrega final y decisiones ejecutivas, aceptación del cliente por caso, precisiones, pendientes conocidos y su impacto."],
         ["03", "Requisitos del SRS 1.1 y qué cambió respecto al 1.0."], ["04", "Prototipo v3.0: instrucciones de uso, cuentas y la demostración de las cinco tareas con datos de entrada, prueba y resultado."],
         ["05", "Pruebas: aceptación sobre la v3.0 con evidencia, criterios CA-01 a CA-28 cumplidos, fallidos y sin probar, aceptación de la v2.2, pruebas por módulo y vulnerabilidades."], ["06", "Plan del siguiente incremento con responsable y fecha."],
-        ["07", "Evidencias, versión entregada, alcance comprobado y declaración de uso de IA."], ["Anexos A–D", "SRS 1.1, informe de pruebas v3.0, cambios v3 e informe de la entrega final, completos."]], ["16%", "84%"])
+        ["07", "Evidencias, versión entregada, alcance comprobado, registro final de todos los aspectos de las versiones 1 a 3 y declaración de uso de IA."], ["Anexos A–H", "A–D: SRS 1.1, informe de pruebas v3.0, cambios v3 e informe de la entrega final, completos. E–H: antecedentes de la v2 (entrevistas, método y métricas, plan de desarrollo y UML del prototipo)."]], ["16%", "84%"])
           + "<p class='small'>Códigos: FUE fuente · RF/RN/ERR requisito, regla y error · CA/CP criterio y caso de prueba · AC prueba de aceptación · SES/MOD/SEG pruebas del prototipo v3.0 · PEN pendiente · DE decisión ejecutiva · CR cambio · V vulnerabilidad · COR corrección.</p>")
 
     # ---------------- 01 TRAYECTORIA
@@ -115,7 +121,7 @@ def build():
     D.add("2.2 Decisiones de la entrega final (FUE-10) y decisiones ejecutivas", table(["ID", "Punto", "Decisión", "Requisitos", "Estado"], B3.DECISIONES + [
         ["<b>DE-01</b>", "Decisión ejecutiva del equipo (10 dic 2026)", "La versión 3 se entrega y se cierra con el prototipo v3.0. Todo lo que requiere servidor (inicio de sesión verificado en servidor, datos compartidos entre las dos computadoras y la tableta, restauración medida en ≤ 4 h hábiles, repetición en el sistema integrado, usabilidad y rendimiento con tres usuarios) se difiere al siguiente incremento, con responsable y fecha (sección 6.1).", "PEN-03, PEN-10 a PEN-15 · RF-01, RF-24 · REN-01 a REN-03 · CAL-04", '<span class="tag tn">VIGENTE</span>'],
         ["<b>DE-02</b>", "Decisión ejecutiva del equipo (10 dic 2026)", "Mientras el cliente define la matriz de permisos y el plazo de conservación (PC-04, PC-05), se aplica la matriz propuesta por el equipo (PER-01 a PER-21) y no se borra ningún dato administrativo.", "PEN-02 · PER-01 a PER-21 · DAT-01 a DAT-11", '<span class="tag tn">VIGENTE</span>']], ["7%", "15%", "44%", "24%", "10%"])
-          + note("Las decisiones ejecutivas no cambian lo que el cliente aceptó (FUE-12); ordenan cuándo y cómo se atiende lo que falta. Por eso, en esta versión los pendientes aparecen como «Diferido · DE-01», cada uno con el requisito que afecta y su impacto (sección 2.5).", ""))
+          + note("Las decisiones ejecutivas no cambian lo que el cliente aceptó (FUE-12); ordenan cuándo y cómo se atiende lo que falta. Por eso, en esta versión los pendientes aparecen como «Cerrado en v3 · DE-01», cada uno con el requisito que afecta y su impacto (sección 2.5).", ""))
     D.add("2.3 Aceptación funcional por caso (FUE-12)", table(["Caso", "Escenario", "Decisión del cliente", "Condición del cliente y cómo se atiende"], [[c["id"], c["titulo"], PARC if c["id"] in B3.ACEPT else ACC, B3.ACEPT.get(c["id"], ("", "—"))[1].replace("falta la verificación en servidor (PEN-10)", "la verificación en servidor se difiere por DE-01 (PEN-10)").replace("(PEN-12).", "(PEN-12, diferido por DE-01).")] for c in RES["casos"]], ["8%", "40%", "13%", "39%"])
           + note("El cliente confirmó en particular: la cancelación exactamente 4 h antes conserva la sesión; la cancelación tardía descuenta una sola sesión; la reprogramación aplica la regla según quién la solicita; Administración revierte un descuento dejando el motivo.", "ok"), True)
     D.add("2.4 Precisiones a la aceptación y cómo se atienden (FUE-13)", table(["Precisión", "Acción del equipo", "Dónde", "Estado"], [
@@ -212,8 +218,8 @@ def build():
           + note("Ronda 1: 73/75 (aviso de almacenamiento ausente en el inicio de sesión, PF-22 y SEG-03); corregido (COR-10). Ronda final: " + f"{P3}/{N3}.", "ok")
           + fig(SLIDES / "08_pruebas.png", "Escena «Pruebas» de la presentación final.", "86%"), True)
     D.add("5.6 Vulnerabilidades", table(["ID", "Severidad", "Hallazgo", "Estado"], [
-        ["V-01", "Alta (inherente)", "Autenticación en el navegador: el PIN de 4 dígitos se recupera sin conexión a partir del hash (medido en milisegundos).", "Diferido · DE-01 (servidor, PEN-10)"],
-        ["V-02", "Alta (inherente)", "Permisos comprobados en el navegador; modificables con herramientas del desarrollador.", "Diferido · DE-01 (servidor)"],
+        ["V-01", "Alta (inherente)", "Autenticación en el navegador: el PIN de 4 dígitos se recupera sin conexión a partir del hash (medido en milisegundos).", "Cerrado en v3 · DE-01 (servidor, PEN-10)"],
+        ["V-02", "Alta (inherente)", "Permisos comprobados en el navegador; modificables con herramientas del desarrollador.", "Cerrado en v3 · DE-01 (servidor)"],
         ["V-03", "Media", "El reloj de demostración permitía evadir la regla de 4 horas.", "Corregido (COR-08)"], ["V-04", "Media", "El bloqueo por intentos se reiniciaba al recargar.", "Corregido (COR-07)"],
         ["V-05", "Baja", "Reiniciar datos disponible para cualquier rol.", "Corregido (COR-09)"], ["V-06", "Baja", "Aviso de almacenamiento ausente en el inicio de sesión.", "Corregido (COR-10)"],
         ["V-07", "Informativa", "Datos sin cifrar en el navegador (ficticios).", "Informativo"]], ["7%", "15%", "56%", "22%"])
@@ -253,12 +259,47 @@ def build():
         ["Regla de 4 horas y reprogramación", "AC-02 a AC-05, AC-07, demostración tarea 5", '<span class="tag tn">COMPROBADO</span>', "Sin impacto en el prototipo; se repetirá en el sistema integrado (DE-01, PEN-11)."],
         ["Respaldo y recuperación", "AC-10 (doble de prueba)", PARC, "La copia recupera cita, descuento y saldo; el tiempo de recuperación en servidor se medirá en el siguiente incremento (DE-01, PEN-12)."],
         ["Operación en el centro (tres equipos, rendimiento, usabilidad)", "—", DIF, "No se puede operar con pacientes reales hasta construir el servidor (PEN-03, PEN-13 a PEN-15)."]], ["22%", "22%", "14%", "42%"]), True)
-    D.add("7.3 Declaración de uso de IA", "<p>Para la elaboración de este trabajo se utilizó Claude, de Anthropic, como apoyo en la organización y redacción de la documentación (SRS 1.1, minuta de cierre, informes de pruebas y registro de cambios), el ajuste del prototipo v3.0, el prototipo navegable en Figma (v3), la automatización y el registro de las pruebas, y la publicación de la versión entregada. La presentación final, sus videos de demostración y su guion fueron generados con Claude, bajo la guía y revisión del equipo. Quienes firman este trabajo han revisado y editado el contenido, verificado las fuentes y asumen plena responsabilidad por la versión final.</p><p class='small'>Esta declaración cubre todo el documento, incluidos los anexos A a D, que conservan el texto con el que se emitieron.</p><p>Sánchez Aguilar Luis Angel · López Osorio Haniel · Martínez Cesar Zaid · Álvarez Olivera Irving Damian · Equipo 2 · Grupo 502-B · Ingeniería de software · Universidad Tecnológica de la Mixteca · " + FECHA + ".</p>")
+    D.add("7.3 Registro final de todos los aspectos (versiones 1 a 3)", "<p>Estado final, en esta entrega, de cada aspecto abierto a lo largo del proyecto. «Completado» indica que se resolvió y tiene evidencia; «Cerrado en v3 · DE-01/DE-02» indica que se cerró para esta versión por decisión ejecutiva y continúa, con responsable y fecha, en el siguiente incremento (sección 6.1). Los anexos conservan el estado con el que se emitieron; este registro es el que vale para la entrega final.</p>"
+          + table(["ID", "Aspecto", "Abierto en", "Cómo se cerró", "Estado final"], [
+              ["PEN-01", "Prioridad y criterio de aceptación", "v1", "Definidos por el cliente (FUE-10, DC-01, DC-08)", OK],
+              ["PEN-02", "Matriz de permisos y plazo de conservación (PC-04, PC-05)", "v1", "Rige la matriz del equipo y no se borran datos mientras decide el cliente", DIF.replace("DE-01", "DE-02")],
+              ["PEN-03", "Propuesta técnica: servidor, almacenamiento compartido, cuentas", "v1", "Siguiente incremento, paso 1 (2027-01-29)", DIF],
+              ["PEN-04", "SRS completo", "v1", "SRS 0.4 aprobado (v2) y SRS 1.1 vigente (Anexo A)", OK],
+              ["PEN-05", "Método y métricas de calidad", "v1", "Scrum con Kanban y cinco métricas (Anexo F)", OK],
+              ["PEN-06", "Condiciones comerciales", "v1", "Anticipo y pagos por etapas fuera de alcance (DC-07)", OK],
+              ["PEN-07", "Prototipo revisado por el cliente", "v1", "Prototipo v2.2 aceptado (FUE-08) y v3.0 entregado", OK],
+              ["PEN-08", "Citas simultáneas del paciente y expediente clínico", "v1", "Traslapes prohibidos (RN-18) y expediente fuera (DC-03, DC-04)", OK],
+              ["PEN-09", "Precisiones de la solicitud SC-01", "v2", "PC-10 a PC-13 aprobados (FUE-08)", OK],
+              ["PEN-10", "Inicio de sesión con cuenta individual verificado en servidor", "v3", "En el prototipo: cuentas, PIN e historial por persona (AC-09 cumple). En servidor: siguiente incremento", DIF],
+              ["PEN-11", "Repetir los casos aceptados en el sistema integrado", "v3", "Siguiente incremento, paso 3 (2027-03-12)", DIF],
+              ["PEN-12", "Restauración en servidor en 4 h hábiles o menos", "v3", "En el prototipo: restauración con doble de prueba (AC-10). En servidor: paso 4", DIF],
+              ["PEN-13", "Datos compartidos entre los tres equipos", "v3", "Siguiente incremento, paso 2 (2027-02-26)", DIF],
+              ["PEN-14", "Prueba de usabilidad con el personal", "v3", "Siguiente incremento, paso 5 (2027-03-26)", DIF],
+              ["PEN-15", "Rendimiento con la red del centro", "v3", "Siguiente incremento, paso 4 (2027-03-19)", DIF]], ["8%", "30%", "9%", "39%", "14%"])
+          + table(["Aspecto", "Abierto en", "Cómo se cerró", "Estado final"], [
+              ["Solicitud de cambio SC-01: regla de 4 horas", "v2", "Implementada y aceptada (FUE-08); AC-02 a AC-05 y AC-07 cumplen sobre la v3.0", OK],
+              ["AC-09: una cuenta por persona e historial por persona", "v3 (FUE-12, FUE-13)", "Prototipo v3.0 con usuario y PIN; AC-09 cumple sobre la v3.0 (sección 5.1)", OK],
+              ["OBS-01: «La cita ya está completada»", "v3 (FUE-13)", "Implementado (ERR-15, PF-18)", OK],
+              ["AC-10: restauración", "v3 (FUE-12)", "Restauración en el prototipo comprobada; la medición en servidor sigue PEN-12", '<span class="tag tn">COMPLETADO EN PROTOTIPO</span>'],
+              ["Vulnerabilidades V-03 a V-06", "v3", "Corregidas (COR-07 a COR-10)", OK],
+              ["Vulnerabilidades V-01 y V-02 (autenticación y permisos en el navegador)", "v3", "Inherentes al prototipo; se resuelven con el servidor (PEN-10)", DIF],
+              ["Cambios CR-01 a CR-38", "v1 a v3", "Aplicados y registrados (Anexo C y antecedentes)", OK],
+              ["Declaración de uso de IA con herramienta y compañía", "v2 (evaluación)", "Claude, de Anthropic (sección 7.4)", OK]], ["32%", "14%", "40%", "14%"])
+          + table(["Requisito de la entrega final", "Dónde se cumple", "Estado"], [
+              ["Demostración de 3 a 5 tareas con datos de entrada, prueba y resultado", "4.4 (cinco tareas con imágenes de la presentación y del resultado)", OK],
+              ["Pruebas de aceptación contra los requisitos del documento", "5.1 a 5.3: AC-01 a AC-11 y CA-01 a CA-28; cumplidos, parciales, fallidos y sin probar", OK],
+              ["Enlace a GitHub con la versión exacta e instrucciones para ejecutarla", "Portada y 7.1 (etiqueta v3.0-entrega, ZIP y comando de pruebas)", OK],
+              ["Instrucciones de uso y pendientes conocidos con requisito afectado e impacto", "4.2 y 2.5", OK],
+              ["Un solo PDF con nombre del proyecto, equipo, GitHub y aplicación", "Este documento, portada", OK],
+              ["Demostración y pruebas sobre la misma versión", "Prototipo v3.0 en 4.4 y 5.1", OK],
+              ["Parte del alcance comprobada e impacto de las limitaciones", "7.2", OK],
+              ["Declaración de uso de IA", "7.4", OK]], ["40%", "46%", "14%"]), True)
+    D.add("7.4 Declaración de uso de IA", "<p>Para la elaboración de este trabajo se utilizó Claude, de Anthropic, como apoyo en la organización y redacción de la documentación (SRS 1.1, minuta de cierre, informes de pruebas y registro de cambios), el ajuste del prototipo v3.0, el prototipo navegable en Figma (v3), la automatización y el registro de las pruebas, y la publicación de la versión entregada. La presentación final, sus videos de demostración y su guion fueron generados con Claude, bajo la guía y revisión del equipo. Quienes firman este trabajo han revisado y editado el contenido, verificado las fuentes y asumen plena responsabilidad por la versión final.</p><p class='small'>Esta declaración cubre todo el documento, incluidos los anexos A a H, que conservan el texto con el que se emitieron.</p><p>Sánchez Aguilar Luis Angel · López Osorio Haniel · Martínez Cesar Zaid · Álvarez Olivera Irving Damian · Equipo 2 · Grupo 502-B · Ingeniería de software · Universidad Tecnológica de la Mixteca · " + FECHA + ".</p>")
 
     # ---------------- ANEXOS (portadas; las páginas se insertan después)
-    D.sec("A–D", "Anexos", "Documentos completos insertados a continuación.")
-    D.add("Contenido de los anexos", table(["Anexo", "Documento", "Archivo"], [[a, t, str(p.relative_to(ROOT)).replace("\\", "/")] for a, t, p, _ in ANNEX], ["10%", "50%", "40%"])
-          + "<p class='small'>Cada anexo conserva su portada, su índice y su numeración propios. Los anexos conservan los estados con los que se emitieron; en esta versión, las decisiones ejecutivas DE-01 y DE-02 (sección 2.2) reclasifican esos pendientes como diferidos al siguiente incremento. El Anexo D incluye el informe tal como se envió al cliente, sin su SRS 1.0 anexo (sustituido por el SRS 1.1 del Anexo A).</p>", True)
+    D.sec("A–H", "Anexos", "Documentos de la versión 3 completos (A–D) y antecedentes de la versión 2 (E–H), insertados a continuación.")
+    D.add("Contenido de los anexos", table(["Anexo", "Documento", "Archivo"], [[a, t, str(p.relative_to(ROOT)).replace("\\", "/") + (f" · págs. {st[0]}–{st[1]}" if isinstance(st, tuple) else "")] for a, t, p, st in ANNEX], ["10%", "50%", "40%"])
+          + "<p class='small'>Cada anexo conserva su portada, su índice y su numeración propios. Los anexos conservan los estados con los que se emitieron; en esta versión, las decisiones ejecutivas DE-01 y DE-02 (sección 2.2) reclasifican esos pendientes como diferidos al siguiente incremento. Los anexos E a H son las secciones del 502-B de la versión 2 que esta versión no repite (entrevistas en Slack, método y métricas, plan de desarrollo y UML, funciones e interfaz del prototipo v2.2), insertadas sin cambios como antecedente; su numeración y sus enlaces internos son los de ese documento. El Anexo D incluye el informe tal como se envió al cliente, sin su SRS 1.0 anexo (sustituido por el SRS 1.1 del Anexo A).</p>", True)
     return D
 
 
@@ -303,6 +344,10 @@ def annex_ranges():
     out = []
     for a, t, p, stop in ANNEX:
         d = pymupdf.open(p); n = len(d)
+        if isinstance(stop, tuple):
+            a0, b0 = stop; FIRST[a] = a0 - 1
+            sub = [[l, tt, pp - a0 + 1] for l, tt, pp in d.get_toc() if a0 <= pp <= b0 and l <= 2]
+            out.append((a, t, p, b0 - a0 + 1, sub)); d.close(); continue
         if stop:
             idx = next((i for i in range(n) if stop in d[i].get_text()), n)
             n = idx
@@ -329,9 +374,9 @@ if __name__ == "__main__":
         toc.append([1, ((s["num"] + " · ") if s["num"] else "") + s["title"], pages2.get(s["id"], 1)])
         toc += [[2, it["title"], pages2.get(it["id"], 1)] for it in s["items"]]
     for a, t, p, cnt, sub in ranges:
-        base = len(doc); src = pymupdf.open(p); doc.insert_pdf(src, from_page=0, to_page=cnt - 1); src.close()
+        base = len(doc); src = pymupdf.open(p); f0 = FIRST.get(a, 0); doc.insert_pdf(src, from_page=f0, to_page=f0 + cnt - 1, links=False); src.close()
         toc.append([1, f"Anexo {a} · {t}", base + 1])
-        toc += [[min(l + 1, 3), tt, pp + base] for l, tt, pp in sub if pp <= cnt]
+        toc += [[min(l + 1, 3), tt, pp + base] for l, tt, pp in sub if 1 <= pp <= cnt]
     doc.set_toc(toc); doc.save(str(OUT) + ".tmp", garbage=3, deflate=True); doc.close()
     Path(str(OUT) + ".tmp").replace(OUT)
     print("propias:", n2, "total:", pymupdf.open(OUT).page_count, "anexos:", ap)
