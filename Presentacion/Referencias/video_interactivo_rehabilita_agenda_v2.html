@@ -1,0 +1,2773 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rehabilita Agenda v2 · Video Interactivo y Demostración Guiada</title>
+<style>
+/* ==========================================================================
+   1. DESIGN TOKENS Y ESTILOS BASE DE REHABILITA AGENDA V2
+   ========================================================================== */
+:root {
+  --ink: #183e43;
+  --muted: #566b6f;
+  --teal: #176b64;
+  --teal-dark: #12564f;
+  --mint: #e4f0e9;
+  --blue: #e7effa;
+  --line: #dde5e2;
+  --bg: #f6f7f3;
+  --white: #ffffff;
+  --amber: #895719;
+  --red: #a33636;
+  --shadow: 0 16px 50px rgba(21, 62, 67, 0.12);
+  --player-bg: #102a2e;
+  --player-surface: #16373c;
+  --player-border: rgba(255, 255, 255, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: #0c2124;
+  color: var(--ink);
+  font: 14px/1.5 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   2. CONTENEDOR DEL REPRODUCTOR DE VIDEO INTERACTIVO (MARCO EJECUTIVO)
+   ========================================================================== */
+.studio-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  background: radial-gradient(circle at top, #183e43 0%, #0b1e21 100%);
+}
+
+/* Barra superior minimalista del reproductor */
+.studio-header {
+  height: 46px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(12, 33, 36, 0.92);
+  border-bottom: 1px solid var(--player-border);
+  color: #e6f1ed;
+  font-size: 12px;
+  flex-shrink: 0;
+  z-index: 60;
+}
+
+.studio-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.rec-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 10px #34d399;
+  animation: pulseDot 2s infinite;
+}
+
+.rec-dot.paused {
+  background: #fbbf24;
+  box-shadow: 0 0 8px #fbbf24;
+  animation: none;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.85); }
+}
+
+.studio-badge {
+  background: rgba(23, 107, 100, 0.55);
+  border: 1px solid rgba(228, 240, 233, 0.25);
+  color: #e4f0e9;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.studio-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-studio {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.18s ease;
+}
+
+.btn-studio:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.btn-studio.explore-active {
+  background: #e4f0e9;
+  color: #183e43;
+  border-color: #e4f0e9;
+}
+
+/* Escenario principal donde vive la aplicación real */
+.stage-wrapper {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+}
+
+.app-viewport {
+  width: 100%;
+  height: 100%;
+  max-width: 1620px;
+  background: var(--bg);
+  border-radius: 14px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  scroll-behavior: smooth;
+}
+
+/* Modo explorar: ocupa toda la pantalla cómodamente */
+.studio-shell.is-exploring .stage-wrapper {
+  padding: 0;
+}
+.studio-shell.is-exploring .app-viewport {
+  max-width: 100%;
+  border-radius: 0;
+  border: none;
+}
+
+/* ==========================================================================
+   3. OVERLAYS DEL VIDEO INTERACTIVO (CURSOR, SPOTLIGHT, SUBTÍTULOS, INTRO)
+   ========================================================================== */
+.tour-overlay-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* Aro de enfoque sobre el elemento que se está demostrando */
+.spotlight-ring {
+  position: fixed;
+  border: 2.5px solid #176b64;
+  border-radius: 12px;
+  box-shadow: 0 0 0 4px rgba(23, 107, 100, 0.22), 0 10px 28px rgba(24, 62, 67, 0.25);
+  background: rgba(228, 240, 233, 0.12);
+  transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.spotlight-ring.visible {
+  opacity: 1;
+}
+
+.spotlight-tag {
+  position: absolute;
+  top: -26px;
+  left: 0;
+  background: #183e43;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 6px;
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+/* Cursor virtual animado */
+.virtual-cursor {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  transform: translate(-4px, -3px);
+  transition: top 0.65s cubic-bezier(0.22, 1, 0.36, 1), left 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  opacity: 0;
+  filter: drop-shadow(0 6px 10px rgba(12, 33, 36, 0.38));
+}
+
+.virtual-cursor.visible {
+  opacity: 1;
+}
+
+.virtual-cursor.clicking svg {
+  transform: scale(0.84);
+}
+
+.virtual-cursor svg {
+  transition: transform 0.14s ease;
+}
+
+.cursor-label {
+  position: absolute;
+  left: 20px;
+  top: 18px;
+  background: var(--teal);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+  border: 1.5px solid #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+}
+
+.click-ripple {
+  position: fixed;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  margin-top: -22px;
+  border-radius: 50%;
+  border: 3px solid var(--teal);
+  background: rgba(23, 107, 100, 0.25);
+  animation: rippleAnim 0.65s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes rippleAnim {
+  0% { transform: scale(0.2); opacity: 1; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+/* Subtítulos / Tarjeta de narración ejecutiva */
+.subtitle-dock {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(760px, calc(100vw - 32px));
+  background: rgba(16, 42, 46, 0.94);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(228, 240, 233, 0.22);
+  border-radius: 14px;
+  padding: 13px 18px;
+  color: #ffffff;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+  z-index: 80;
+  transition: all 0.3s ease;
+  pointer-events: auto;
+}
+
+.subtitle-dock.hidden {
+  opacity: 0;
+  transform: translate(-50%, 16px);
+  pointer-events: none;
+}
+
+.subtitle-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.subtitle-chapter {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.3px;
+  color: #7ee2c6;
+}
+
+.subtitle-rule-pill {
+  font-size: 10px;
+  background: rgba(255, 255, 255, 0.11);
+  color: #dbece6;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.subtitle-text {
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: #f4f8f7;
+  margin: 0;
+}
+
+/* Pantalla de bienvenida / portada de video antes de dar Play */
+.intro-poster {
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 42, 46, 0.78);
+  backdrop-filter: blur(5px);
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  transition: opacity 0.35s ease;
+}
+
+.intro-poster.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-card {
+  background: #ffffff;
+  color: var(--ink);
+  max-width: 620px;
+  width: 100%;
+  border-radius: 20px;
+  padding: 32px;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--line);
+}
+
+.intro-card h2 {
+  font-size: 26px;
+  letter-spacing: -0.7px;
+  margin: 8px 0 10px;
+  line-height: 1.2;
+}
+
+.intro-card p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.chapter-pills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.chapter-pill {
+  background: #f4f7f3;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 11px;
+  font-size: 11.5px;
+  text-align: left;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.chapter-pill:hover {
+  background: var(--mint);
+  border-color: var(--teal);
+}
+
+.chapter-pill b {
+  background: var(--teal);
+  color: #fff;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.intro-cta-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   4. BARRA INFERIOR DE CONTROLES DE REPRODUCCIÓN (TIMELINE Y CAPÍTULOS)
+   ========================================================================== */
+.player-bar {
+  background: var(--player-bg);
+  border-top: 1px solid var(--player-border);
+  padding: 8px 18px 11px;
+  color: #ffffff;
+  z-index: 85;
+  flex-shrink: 0;
+}
+
+.timeline-track {
+  position: relative;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  margin-bottom: 4px;
+  user-select: none;
+}
+
+.timeline-rail {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 99px;
+  position: relative;
+  overflow: visible;
+}
+
+.timeline-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #2bb59b, #7ee2c6);
+  border-radius: 99px;
+  transition: width 0.2s linear;
+  position: relative;
+}
+
+.timeline-thumb {
+  position: absolute;
+  right: -7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(43, 181, 155, 0.45);
+}
+
+.chapter-marker {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #102a2e;
+  border: 2px solid #9fd8cb;
+  z-index: 2;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.chapter-marker:hover,
+.chapter-marker.passed {
+  background: #7ee2c6;
+  border-color: #ffffff;
+}
+
+.chapter-marker:hover {
+  transform: translate(-50%, -50%) scale(1.35);
+}
+
+.player-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ctrl-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ctrl-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ctrl-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.ctrl-btn.play-main {
+  background: var(--teal);
+  border-color: #2bb59b;
+  padding: 6px 15px;
+}
+
+.ctrl-btn.play-main:hover {
+  background: #1d827a;
+}
+
+.chapter-select {
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  min-height: 32px;
+  width: auto;
+  max-width: 290px;
+}
+
+.chapter-select option {
+  background: #102a2e;
+  color: #ffffff;
+}
+
+.time-readout {
+  font-size: 11.5px;
+  color: #b7d1cc;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   5. ESTILOS EXACTOS DE REHABILITA AGENDA V2 (INTERFAZ EMBEBIDA)
+   ========================================================================== */
+.app-viewport button,
+.app-viewport input,
+.app-viewport select,
+.app-viewport textarea {
+  font: inherit;
+}
+.app-viewport button {
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 600;
+}
+.app-viewport button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.app-viewport button:hover:not(:disabled) {
+  background: #edf3ef;
+}
+.app-viewport button.primary {
+  background: var(--teal);
+  color: white;
+  border-color: var(--teal);
+}
+.app-viewport button.primary:hover:not(:disabled) {
+  background: #12564f;
+}
+.app-viewport button.danger {
+  color: var(--red);
+  border-color: #ebc9c9;
+}
+.app-viewport button.small {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.app-viewport button.link {
+  border: 0;
+  background: transparent;
+  padding: 3px;
+  color: var(--teal);
+  text-align: left;
+}
+.app-viewport input,
+.app-viewport select,
+.app-viewport textarea {
+  width: 100%;
+  border: 1px solid #c9d6d2;
+  border-radius: 9px;
+  padding: 11px 12px;
+  background: white;
+  color: var(--ink);
+  min-height: 44px;
+}
+.app-viewport textarea {
+  resize: vertical;
+}
+.app-viewport h1, .app-viewport h2, .app-viewport h3, .app-viewport p {
+  margin: 0;
+}
+.app-viewport h1 {
+  font-size: 30px;
+  letter-spacing: -1px;
+  line-height: 1.2;
+}
+.app-viewport h2 {
+  font-size: 20px;
+  letter-spacing: -0.4px;
+}
+.app-viewport h3 {
+  font-size: 15px;
+}
+.muted { color: var(--muted); }
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 1.8px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--teal);
+}
+.layout {
+  display: grid;
+  grid-template-columns: 235px minmax(0, 1fr);
+  min-height: 100%;
+}
+.sidebar {
+  background: #fff;
+  border-right: 1px solid var(--line);
+  padding: 26px 20px;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: calc(100vh - 115px);
+}
+.studio-shell.is-exploring .sidebar {
+  height: calc(100vh - 46px);
+}
+.brand {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  margin: 0 6px 32px;
+}
+.brandmark {
+  width: 40px;
+  height: 45px;
+  position: relative;
+  flex-shrink: 0;
+}
+.brandmark:before, .brandmark:after {
+  content: '';
+  position: absolute;
+  width: 25px;
+  height: 35px;
+  border: 7px solid var(--teal);
+  border-radius: 50%;
+  transform: rotate(30deg);
+  top: 0;
+  left: 0;
+}
+.brandmark:after {
+  left: 12px;
+  top: 12px;
+  border-color: #7fb0b5;
+}
+.brand strong {
+  font-size: 21px;
+  letter-spacing: -0.7px;
+  display: block;
+  line-height: 1.1;
+}
+.brand small {
+  font-size: 10px;
+  letter-spacing: 2.5px;
+}
+.nav {
+  display: grid;
+  gap: 7px;
+}
+.nav button {
+  text-align: left;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+}
+.nav button.active {
+  background: var(--mint);
+  color: var(--teal);
+}
+.nav .glyph {
+  font-size: 19px;
+  width: 23px;
+  text-align: center;
+}
+.sidebar-note {
+  margin-top: auto;
+  background: #f4f7f3;
+  padding: 15px;
+  border-radius: 13px;
+  font-size: 12px;
+}
+.sidebar-note b {
+  display: block;
+  margin-bottom: 6px;
+}
+.sidebar-note p {
+  color: var(--muted);
+}
+.sidebar-note button {
+  margin-top: 8px;
+}
+.workspace {
+  min-width: 0;
+}
+.topbar {
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.88);
+  padding: 14px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.topbar .context {
+  font-size: 12px;
+  color: var(--muted);
+}
+.topright {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.role {
+  width: 190px;
+  padding: 7px 10px;
+  font-size: 12px;
+  min-height: 36px;
+}
+.avatar {
+  width: 34px;
+  height: 34px;
+  background: var(--mint);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 12px;
+}
+.content {
+  max-width: 1460px;
+  margin: auto;
+  padding: 26px 30px 110px;
+}
+.pagehead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+.pagehead p {
+  margin-top: 6px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.stat {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+.stat span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.stat strong {
+  display: block;
+  font-size: 27px;
+  letter-spacing: -0.8px;
+  margin-top: 4px;
+}
+.stat small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.stat.accent {
+  background: var(--teal);
+  color: white;
+  border-color: var(--teal);
+}
+.stat.accent span, .stat.accent small {
+  color: #dbebe5;
+}
+.panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  overflow: hidden;
+}
+.paneltop {
+  padding: 17px 20px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.agenda-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 265px;
+  gap: 20px;
+  align-items: start;
+}
+.daycontrols {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.daycontrols input {
+  width: 150px;
+  font-size: 12px;
+  min-height: 36px;
+  padding: 6px 8px;
+}
+.filters {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 11px 20px;
+  background: #fbfcfa;
+  border-bottom: 1px solid var(--line);
+}
+.filters select {
+  width: 185px;
+  padding: 6px 10px;
+  min-height: 36px;
+  font-size: 12px;
+}
+.calendar {
+  display: grid;
+  grid-template-columns: 60px 1fr 1fr;
+  padding: 0 14px 14px;
+  min-width: 380px;
+}
+.calendar .colhead {
+  padding: 14px 8px;
+  font-size: 12px;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+}
+.calendar .time {
+  font-size: 11px;
+  color: var(--muted);
+  padding-top: 14px;
+  border-bottom: 1px solid #edf0ed;
+}
+.slot {
+  padding: 6px;
+  border-left: 1px solid #edf0ed;
+  border-bottom: 1px solid #edf0ed;
+  min-height: 100px;
+  display: flex;
+  flex-direction: column;
+}
+.slot .empty {
+  height: 100%;
+  min-height: 88px;
+  border: 1px dashed #dce5df;
+  border-radius: 8px;
+  background: #fff;
+  color: #5d7068;
+  font-size: 11px;
+  font-weight: 500;
+  display: grid;
+  place-items: center;
+}
+.slot .empty:hover:not(:disabled) {
+  background: #f1f7f3;
+  color: var(--teal);
+}
+.appt {
+  width: 100%;
+  text-align: left;
+  flex: 1;
+  border: 0;
+  border-radius: 9px;
+  padding: 9px 11px;
+  background: #e6f1ed;
+  border-left: 3px solid #3a8c74;
+  font-weight: 400;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 2px;
+  min-height: 88px;
+}
+.appt:hover {
+  background: #d8e9e1;
+}
+.appt.blue {
+  background: var(--blue);
+  border-color: #7196bb;
+}
+.appt.done {
+  background: #f0f2ef;
+  border-color: #9caea2;
+}
+.appt b { font-size: 12px; }
+.appt small { font-size: 10px; color: #426363; }
+.appt .tag { margin-top: 3px; }
+.break {
+  grid-column: 2 / 4;
+  text-align: center;
+  background: #f3f3ed;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 8px;
+  border-radius: 6px;
+}
+.aside {
+  display: grid;
+  gap: 16px;
+}
+.aside .body {
+  padding: 18px;
+}
+.aside h3 {
+  margin-bottom: 10px;
+}
+.listitem {
+  padding: 11px 0;
+  border-bottom: 1px solid #edf0ed;
+}
+.listitem:last-child {
+  border: 0;
+}
+.listitem p {
+  font-size: 12px;
+  color: var(--muted);
+}
+.tag {
+  display: inline-block;
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-size: 10px;
+  letter-spacing: 0.1px;
+  background: #e8efeb;
+  color: #296052;
+}
+.tag.warn { color: #805012; background: #fff0d9; }
+.tag.blue { background: #e9effa; color: #43678a; }
+.tag.red { background: #fbeaea; color: #943d3d; }
+.tag.pen { background: #fbeaea; color: #8a2f2f; font-weight: 700; }
+
+.notice {
+  padding: 12px 15px;
+  border-radius: 10px;
+  background: #edf3f8;
+  color: #35596d;
+  font-size: 12px;
+  margin-bottom: 16px;
+}
+.notice.warn {
+  background: #fff3df;
+  color: #795315;
+}
+.tablewrap { overflow: auto; }
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+}
+th {
+  background: #f8faf7;
+  text-align: left;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 13px 18px;
+}
+td {
+  padding: 14px 18px;
+  border-top: 1px solid #edf0ed;
+  vertical-align: middle;
+}
+td b { font-size: 13px; }
+td small { display: block; color: var(--muted); margin-top: 3px; }
+.search { max-width: 310px; }
+.empty-state { padding: 40px 20px; text-align: center; color: var(--muted); }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.package-card {
+  padding: 20px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.package-card strong {
+  font-size: 26px;
+  display: block;
+  margin: 10px 0;
+}
+.package-card .label { font-size: 11px; color: var(--muted); }
+.twocol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.pad { padding: 20px; }
+.rule {
+  display: flex;
+  gap: 13px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.rule em {
+  font-style: normal;
+  font-size: 12px;
+  background: var(--mint);
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.rule p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.balance {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 14px 0;
+}
+.balance div {
+  background: #f3f6f3;
+  border-radius: 10px;
+  text-align: center;
+  padding: 11px 6px;
+}
+.balance b { display: block; font-size: 22px; }
+.balance small { font-size: 10px; color: var(--muted); }
+
+/* Modal dentro del viewport de la aplicación */
+dialog {
+  border: 0;
+  border-radius: 18px;
+  padding: 0;
+  box-shadow: 0 24px 100px rgba(12, 40, 46, 0.35);
+  width: min(630px, calc(100% - 28px));
+  max-height: 82vh;
+  color: var(--ink);
+  z-index: 40;
+}
+dialog::backdrop {
+  background: rgba(22, 62, 72, 0.45);
+  backdrop-filter: blur(2px);
+}
+.modalhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.modalhead h2 { font-size: 19px; }
+.modalbody {
+  padding: 20px 22px;
+  overflow-y: auto;
+  max-height: calc(82vh - 76px);
+}
+.formgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.formgrid .full { grid-column: 1 / -1; }
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+.formfoot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.error {
+  background: #fcecec;
+  color: #942d2d;
+  padding: 11px;
+  border-radius: 9px;
+  font-size: 12px;
+  margin-bottom: 14px;
+  display: none;
+}
+.error:not(:empty) { display: block; }
+.detailrow {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  border-bottom: 1px solid #edf0ed;
+  padding: 10px 0;
+  font-size: 12px;
+}
+.detailrow span { color: var(--muted); }
+.divider { height: 1px; background: var(--line); margin: 16px 0; }
+.toast {
+  position: fixed;
+  top: 58px;
+  right: 22px;
+  padding: 12px 18px;
+  background: #153f3c;
+  color: white;
+  border-radius: 11px;
+  box-shadow: var(--shadow);
+  z-index: 95;
+  max-width: 85vw;
+  font-size: 12.5px;
+}
+.legend {
+  display: flex;
+  gap: 12px;
+  font-size: 10px;
+  color: var(--muted);
+  padding: 14px 20px;
+  flex-wrap: wrap;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  display: inline-block;
+  border-radius: 50%;
+  background: #3a8c74;
+  margin-right: 4px;
+}
+.step {
+  font-size: 11px;
+  padding: 8px 12px;
+  background: #f1f6f1;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+.nowrap { white-space: nowrap; }
+.off { display: none !important; }
+footer {
+  margin-top: 26px;
+  font-size: 10px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.checkline {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+}
+.checkline input { width: 18px; min-height: 18px; }
+.verdict {
+  border-radius: 12px;
+  padding: 13px 15px;
+  border: 1px solid #cfe0d8;
+  background: #eef6f1;
+  color: #1f5a4c;
+  margin: 12px 0 4px;
+}
+.verdict b { display: block; font-size: 13.5px; margin-bottom: 4px; }
+.verdict p { font-size: 12px; }
+.verdict.warn { background: #fff3df; border-color: #ecd3a6; color: #6d4a12; }
+.verdict.red { background: #fbeaea; border-color: #ebc3c3; color: #8a2f2f; }
+.verdict .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.verdict .meta span { font-size: 10px; background: rgba(255,255,255,0.75); border-radius: 5px; padding: 2px 7px; }
+.whoopts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.whoopts label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 0;
+}
+.whoopts label small { display: block; font-weight: 400; color: var(--muted); }
+.whoopts input { width: 18px; min-height: 18px; margin-top: 2px; }
+.whoopts label:has(input:checked) { border-color: var(--teal); background: var(--mint); }
+.whoopts label:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
+.presets { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: relative; height: auto; padding: 14px; }
+  .nav { display: flex; overflow-x: auto; }
+  .nav button { white-space: nowrap; }
+  .sidebar-note { display: none; }
+  .agenda-layout, .twocol, .cards { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .chapter-pills { grid-template-columns: 1fr; }
+  .subtitle-dock { bottom: 92px; padding: 10px 14px; }
+}
+</style>
+</head>
+<body>
+
+<div class="studio-shell" id="studioShell">
+  <!-- BARRA SUPERIOR DEL REPRODUCTOR -->
+  <header class="studio-header">
+    <div class="studio-title">
+      <span class="rec-dot paused" id="recDot"></span>
+      <span>Rehabilita Agenda v2 · Recorrido Interactivo del Prototipo</span>
+      <span class="studio-badge" id="modeBadge">Video Guiado</span>
+    </div>
+    <div class="studio-actions">
+      <button class="btn-studio" id="toggleCaptionsBtn" title="Mostrar u ocultar subtítulos">💬 Subtítulos</button>
+      <button class="btn-studio" id="exploreToggleBtn" title="Tomar el control manual del prototipo">🖐️ Probar prototipo libremente</button>
+    </div>
+  </header>
+
+  <!-- ESCENARIO PRINCIPAL CON LA INTERFAZ REAL DE REHABILITA AGENDA V2 -->
+  <div class="stage-wrapper">
+    <div class="app-viewport" id="appViewport">
+      <div class="layout">
+        <aside class="sidebar">
+          <div class="brand">
+            <div class="brandmark" aria-hidden="true"></div>
+            <div>
+              <strong>rehabilita</strong>
+              <small>AGENDA · CENTRO</small>
+            </div>
+          </div>
+          <nav class="nav" aria-label="Navegación principal" id="nav"></nav>
+          <div class="sidebar-note">
+            <b>Un espacio para cuidar.</b>
+            <p>Primero, una agenda clara.<br>Después, cada sesión en orden.</p>
+            <div style="margin-top:12px" class="tag">Prototipo v2 · datos ficticios</div>
+            <p style="margin-top:8px;font-size:11px">Incluye la regla de 4 horas para paquetes (SC-01).</p>
+            <button class="link small" id="reset">Reiniciar demostración</button>
+          </div>
+        </aside>
+
+        <div class="workspace">
+          <header class="topbar">
+            <span class="context">CENTRO DE REHABILITACIÓN <span style="padding:0 10px">/</span> Gestión de atención</span>
+            <div class="topright">
+              <button class="small" id="clockBtn" title="Cambiar la fecha y hora simuladas"></button>
+              <select id="role" class="role" aria-label="Rol de demostración">
+                <option value="admin">Administración · Miguel</option>
+                <option value="reception">Recepción · Elena</option>
+                <option value="therapist">Terapeuta · Ana</option>
+              </select>
+              <div class="avatar" id="avatar">MH</div>
+            </div>
+          </header>
+          <main class="content" id="app"></main>
+        </div>
+      </div>
+
+      <!-- Modal nativo del prototipo -->
+      <dialog id="modal">
+        <div class="modalhead">
+          <h2 id="modalTitle"></h2>
+          <button id="closeModal" aria-label="Cerrar ventana">×</button>
+        </div>
+        <div class="modalbody" id="modalBody"></div>
+      </dialog>
+    </div>
+
+    <!-- PORTADA / PÓSTER DE INICIO DEL VIDEO INTERACTIVO -->
+    <div class="intro-poster" id="introPoster">
+      <div class="intro-card">
+        <div class="eyebrow">Demostración Ejecutiva Interactiva · 8 Escenas</div>
+        <h2>Así luce y opera Rehabilita Agenda v2</h2>
+        <p>Recorre automáticamente la interfaz real del sistema: agenda diaria en dos espacios, paquetes con precios históricos, cambio de roles, flujo de atención y la regla de cancelación de 4 horas (SC-01).</p>
+        <div class="chapter-pills" id="posterChapters"></div>
+        <div class="intro-cta-row">
+          <button class="primary" id="startTourBtn" style="padding:12px 20px;font-size:14px;">▶ Iniciar video interactivo</button>
+          <button id="startFreeBtn" style="padding:12px 18px;font-size:13px;">Explorar prototipo libremente</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBTÍTULOS SINCRONIZADOS -->
+  <div class="subtitle-dock hidden" id="subtitleDock">
+    <div class="subtitle-meta">
+      <span class="subtitle-chapter" id="subChapter">Escena 1 de 8</span>
+      <span class="subtitle-rule-pill" id="subRule">Agenda operativa</span>
+    </div>
+    <p class="subtitle-text" id="subText">Preparando recorrido...</p>
+  </div>
+
+  <!-- BARRA DE REPRODUCCIÓN INFERIOR -->
+  <footer class="player-bar" id="playerBar">
+    <div class="timeline-track" id="timelineTrack" title="Haz clic para saltar a cualquier momento del recorrido">
+      <div class="timeline-rail" id="timelineRail">
+        <div class="timeline-fill" id="timelineFill">
+          <div class="timeline-thumb"></div>
+        </div>
+      </div>
+    </div>
+    <div class="player-controls">
+      <div class="ctrl-group">
+        <button class="ctrl-btn play-main" id="playPauseBtn">▶ Reproducir</button>
+        <button class="ctrl-btn" id="prevSceneBtn" title="Escena anterior">⏮ Anterior</button>
+        <button class="ctrl-btn" id="nextSceneBtn" title="Siguiente escena">Siguiente ⏭</button>
+        <button class="ctrl-btn" id="restartTourBtn" title="Reiniciar desde la escena 1">↺ Reiniciar</button>
+      </div>
+
+      <div class="ctrl-group">
+        <select class="chapter-select" id="chapterSelect" aria-label="Seleccionar capítulo"></select>
+      </div>
+
+      <div class="ctrl-group">
+        <button class="ctrl-btn" id="speedBtn" title="Velocidad de reproducción">1x</button>
+        <span class="time-readout" id="timeReadout">Escena 1 / 8</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- CAPA VISUAL DEL CURSOR VIRTUAL Y SPOTLIGHT -->
+<div class="tour-overlay-layer" id="overlayLayer">
+  <div class="spotlight-ring" id="spotlightRing">
+    <span class="spotlight-tag" id="spotlightTag"></span>
+  </div>
+  <div class="virtual-cursor" id="virtualCursor">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+      <path d="M4 2L20 10.5L12.5 13L9.5 20.5L4 2Z" fill="#176b64" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+    <span class="cursor-label" id="cursorLabel">Demo</span>
+  </div>
+</div>
+
+<div class="toast off" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+/* ==========================================================================
+   PARTE A: MOTOR COMPLETO DE REHABILITA AGENDA V2 (INTERFAZ Y LÓGICA REAL)
+   ========================================================================== */
+const HOURS = [9, 10, 11, 12, 14, 15, 16, 17];
+const PEN_MIN = 240;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = c => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(c / 100);
+const dayAdd = (s, n) => {
+  let d = new Date(s + 'T12:00:00');
+  d.setDate(d.getDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+const actualDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const dateLabel = s => new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(s + 'T12:00:00'));
+const uid = prefix => prefix + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+
+function seed() {
+  let date = actualDay();
+  while ([0, 6].includes(new Date(date + 'T12:00:00').getDay())) date = dayAdd(date, 1);
+  return {
+    version: 2,
+    clock: date + 'T08:30',
+    patients: [
+      { id: 'PAC-001', name: 'Lucía Mendoza', dob: '1994-04-18', phone: '9510000101', email: 'lucia.mendoza@ejemplo.mx', alt: '' },
+      { id: 'PAC-002', name: 'Roberto Cruz', dob: '1982-08-12', phone: '9510000102', email: 'roberto.cruz@ejemplo.mx', alt: '' },
+      { id: 'PAC-003', name: 'Valeria Santos', dob: '2000-02-23', phone: '9510000103', email: '', alt: '' },
+      { id: 'PAC-004', name: 'Daniel Ortega', dob: '1978-11-09', phone: '9510000104', email: '', alt: '' }
+    ],
+    therapists: [
+      { id: 'T1', name: 'Ana López' },
+      { id: 'T2', name: 'Diego Ruiz' },
+      { id: 'T3', name: 'Sofía Pérez' }
+    ],
+    catalog: [
+      { id: 'C1', name: 'Sesión individual', sessions: 1, price: 40000 },
+      { id: 'C5', name: 'Paquete de 5 sesiones', sessions: 5, price: 180000 },
+      { id: 'C10', name: 'Paquete de 10 sesiones', sessions: 10, price: 340000 }
+    ],
+    purchases: [
+      { id: 'COM-001', patient: 'PAC-001', name: 'Paquete de 5 sesiones', sessions: 5, price: 180000, at: dayAdd(date, -8) + 'T10:00' },
+      { id: 'COM-002', patient: 'PAC-002', name: 'Paquete de 10 sesiones', sessions: 10, price: 340000, at: dayAdd(date, -6) + 'T11:00' },
+      { id: 'COM-003', patient: 'PAC-003', name: 'Sesión individual', sessions: 1, price: 40000, at: dayAdd(date, -2) + 'T09:00' },
+      { id: 'COM-004', patient: 'PAC-004', name: 'Paquete de 5 sesiones', sessions: 5, price: 180000, at: dayAdd(date, -1) + 'T10:00' }
+    ],
+    payments: [
+      { id: 'AB-001', purchase: 'COM-001', amount: 180000, method: 'Transferencia', reference: 'DEMO-101', at: dayAdd(date, -8) + 'T10:00', by: 'Elena · Recepción', valid: true },
+      { id: 'AB-002', purchase: 'COM-002', amount: 170000, method: 'Efectivo', reference: '', at: dayAdd(date, -6) + 'T11:00', by: 'Elena · Recepción', valid: true },
+      { id: 'AB-003', purchase: 'COM-003', amount: 40000, method: 'Tarjeta', reference: 'DEMO-102', at: dayAdd(date, -2) + 'T09:00', by: 'Elena · Recepción', valid: true },
+      { id: 'AB-004', purchase: 'COM-004', amount: 180000, method: 'Efectivo', reference: '', at: dayAdd(date, -1) + 'T10:00', by: 'Elena · Recepción', valid: true }
+    ],
+    appointments: [
+      { id: 'CIT-001', patient: 'PAC-001', purchase: 'COM-001', date, hour: 9, therapist: 'T1', room: '1', status: 'reservada', debtReason: '', reason: '', contacted: false },
+      { id: 'CIT-002', patient: 'PAC-002', purchase: 'COM-002', date, hour: 9, therapist: 'T2', room: '2', status: 'reservada', debtReason: 'Autorización de ejemplo: abono restante en la próxima visita.', authorizedBy: 'Miguel · Administración', reason: '', contacted: false },
+      { id: 'CIT-003', patient: 'PAC-003', purchase: 'COM-003', date, hour: 11, therapist: 'T3', room: '1', status: 'reservada', debtReason: '', reason: '', contacted: false },
+      { id: 'CIT-004', patient: 'PAC-004', purchase: 'COM-004', date, hour: 14, therapist: 'T1', room: '2', status: 'reservada', debtReason: '', reason: '', contacted: false },
+      { id: 'CIT-005', patient: 'PAC-004', purchase: 'COM-004', date, hour: 12, therapist: 'T2', room: '2', status: 'reservada', debtReason: '', reason: '', contacted: false }
+    ],
+    consumptions: [],
+    blocks: [],
+    audit: [
+      { id: 'MOV-V2', at: date + 'T08:05', by: 'Datos de demostración', action: 'Regla de 4 horas activa (v2)', detail: 'Paquetes: cancelación con 4 h o más conserva la sesión; con menos de 4 h o inasistencia se descuenta 1 sesión (un solo descuento por cita). Si cancela el centro, no se descuenta.' },
+      { id: 'MOV-DEMO', at: date + 'T08:00', by: 'Datos de demostración', action: 'Inicio de ejemplo', detail: 'Pacientes, compras y citas ficticios. Precios autorizados para el proyecto.' }
+    ]
+  };
+}
+
+let db = seed();
+let role = 'admin';
+let page = 'agenda';
+let viewDate = db.clock.slice(0, 10);
+let query = '';
+let filterT = '';
+let filterStatus = '';
+
+const user = () => role === 'admin' ? 'Miguel · Administración' : role === 'reception' ? 'Elena · Recepción' : 'Ana · Terapeuta';
+const can = (...roles) => roles.includes(role);
+const need = (...roles) => { if (!can(...roles)) throw Error('Este rol no tiene permiso para realizar la operación.'); };
+const pat = id => db.patients.find(p => p.id === id);
+const ther = id => db.therapists.find(t => t.id === id);
+const purchase = id => db.purchases.find(p => p.id === id);
+const active = a => ['reservada', 'llegó'].includes(a.status);
+const paid = id => db.payments.filter(p => p.purchase === id && p.valid).reduce((s, p) => s + p.amount, 0);
+const owed = id => Math.max(0, purchase(id).price - paid(id));
+const used = id => db.consumptions.filter(c => c.purchase === id && c.valid).length;
+const committed = (id, except) => db.appointments.filter(a => a.purchase === id && active(a) && a.id !== except).length;
+const free = (id, except) => purchase(id).sessions - used(id) - committed(id, except);
+const patientBuys = id => db.purchases.filter(p => p.patient === id).sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
+const patientFree = id => patientBuys(id).reduce((s, p) => s + free(p.id), 0);
+const patientOwed = id => patientBuys(id).reduce((s, p) => s + owed(p.id), 0);
+const myApts = () => db.appointments.filter(a => role !== 'therapist' || a.therapist === 'T1');
+const statusName = s => ({
+  reservada: 'Reservada',
+  llegó: 'En recepción',
+  completada: 'Atención confirmada',
+  cancelada: 'Cancelada sin descuento',
+  tardia: 'Cancelación tardía',
+  reprogramada: 'Reprogramada',
+  inasistencia: 'Inasistencia',
+  corregida: 'Consumo revertido'
+}[s] || s);
+
+const isPackage = b => b && b.sessions > 1;
+const minsBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 60000);
+const fmtMins = m => Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min';
+const penaltyOf = id => db.consumptions.find(c => c.appointment === id && c.valid && c.kind && c.kind !== 'atención');
+const startTime = a => a.date + 'T' + String(a.hour).padStart(2, '0') + ':00';
+
+function ruleOutcome(who, mins, pkg, pkgName) {
+  let of = pkgName ? ' de ' + pkgName : ' del paquete';
+  if (who === 'centro') return { penalty: false, cls: '', title: 'Canceló el centro · sin descuento', text: 'El paciente conserva su sesión. El horario queda disponible de inmediato. Recepción debe contactar al paciente para acordar otro horario.' };
+  if (who === 'noshow') return pkg
+    ? { penalty: true, cls: 'red', title: 'Inasistencia · se descuenta 1 sesión', text: 'El paciente no se presentó. Se descuenta 1 sesión' + of + ' y el historial lo registra como «inasistencia».' }
+    : { penalty: false, cls: 'warn', title: 'Inasistencia · sesión individual', text: 'La regla de descuento aplica a paquetes. Para sesión individual está pendiente de confirmar (PC-10): no se descuenta.' };
+  if (mins <= 0) return { penalty: false, cls: 'warn', title: 'La cita ya inició', text: 'Ya no es una cancelación: si el paciente no se presenta, registra la inasistencia al terminar el tiempo de atención.' };
+  if (mins >= PEN_MIN) return { penalty: false, cls: '', title: 'A tiempo · ' + fmtMins(mins) + ' de anticipación', text: 'Cumple la regla de al menos 4 horas (240 min o más). Conserva su sesión y el horario queda disponible de inmediato.' };
+  return pkg
+    ? { penalty: true, cls: 'red', title: 'Cancelación tardía · ' + fmtMins(mins) + ' de anticipación', text: 'Faltan menos de 4 horas. Se descuenta 1 sesión' + of + ' y el historial lo registra como «cancelación tardía». El horario queda disponible de inmediato.' }
+    : { penalty: false, cls: 'warn', title: 'Tardía · sesión individual · ' + fmtMins(mins), text: 'Menos de 4 horas, pero es una sesión individual (pendiente de confirmar, PC-10): no se descuenta. El horario queda disponible de inmediato.' };
+}
+
+const verdict = (o, extra = '') => '<div class="verdict ' + o.cls + '"><b>' + esc(o.title) + '</b><p>' + esc(o.text) + '</p>' + extra + '</div>';
+
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.remove('off');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => el.classList.add('off'), 4200);
+}
+
+function audit(action, detail) {
+  db.audit.unshift({ id: uid('MOV'), at: db.clock, by: user(), action, detail });
+}
+
+function commit(action, detail) {
+  audit(action, detail);
+  render();
+}
+
+function modal(title, html) {
+  $('#modalTitle').textContent = title;
+  $('#modalBody').innerHTML = '<div id="formError" class="error" role="alert"></div>' + html;
+  const dlg = $('#modal');
+  if (!dlg.open) dlg.showModal();
+}
+
+function close() {
+  const dlg = $('#modal');
+  if (dlg.open) dlg.close();
+}
+
+function bindForm(fn) {
+  const form = $('#form');
+  if (!form) return;
+  form.onsubmit = e => {
+    e.preventDefault();
+    const b = form.querySelector('button[type="submit"]');
+    if (b) b.disabled = true;
+    try {
+      fn(new FormData(e.target));
+    } catch (err) {
+      $('#formError').textContent = err.message;
+      if (b) b.disabled = false;
+    }
+  };
+}
+
+const foot = (label = 'Guardar') => '<div class="formfoot"><button type="button" data-close>Cancelar</button><button type="submit" class="primary">' + esc(label) + '</button></div>';
+const opts = (items, val = '', lab = 'name') => items.map(x => '<option value="' + esc(x.id) + '" ' + (x.id === val ? 'selected' : '') + '>' + esc(x[lab]) + '</option>').join('');
+let fieldCounter = 0;
+const field = (label, input, full = false) => {
+  let match = input.match(/\bid="([^"]+)"/), id = match ? match[1] : 'field-' + (++fieldCounter);
+  if (!match) input = input.replace(/^<(input|select|textarea)/, '<$1 id="' + id + '"');
+  return '<div class="' + (full ? 'full' : '') + '"><label for="' + id + '">' + label + '</label>' + input + '</div>';
+};
+const row = (k, v) => '<div class="detailrow"><span>' + esc(k) + '</span><b>' + esc(v) + '</b></div>';
+const stat = (title, num, sub, accent = false) => '<div class="stat ' + (accent ? 'accent' : '') + '"><span>' + esc(title) + '</span><strong>' + esc(num) + '</strong><small>' + esc(sub) + '</small></div>';
+const head = (title, sub, buttons = '') => '<div class="pagehead"><div><div class="eyebrow">Rehabilita Agenda</div><h1>' + esc(title) + '</h1><p class="muted">' + esc(sub) + '</p></div><div class="actions">' + buttons + '</div></div>';
+
+function render() {
+  const nav = [
+    ['agenda', '▦', 'Agenda'],
+    ['patients', '♧', 'Pacientes'],
+    ['packages', '◈', 'Paquetes y pagos'],
+    ['history', '↗', 'Movimientos'],
+    ['settings', '☷', 'Reglas y equipo']
+  ].filter(x => role !== 'therapist' || ['agenda', 'settings'].includes(x[0]));
+
+  if (!nav.some(x => x[0] === page)) page = 'agenda';
+  $('#nav').innerHTML = nav.map(([id, g, t]) =>
+    '<button data-nav="' + id + '" class="' + (page === id ? 'active' : '') + '" ' + (page === id ? 'aria-current="page"' : '') + '><span class="glyph" aria-hidden="true">' + g + '</span>' + t + '</button>'
+  ).join('');
+
+  $('#clockBtn').textContent = '◷ ' + db.clock.slice(8, 10) + '/' + db.clock.slice(5, 7) + ' · ' + db.clock.slice(11) + ' · demo';
+  $('#avatar').textContent = role === 'admin' ? 'MH' : role === 'reception' ? 'ER' : 'AL';
+  $('#role').value = role;
+
+  $('#app').innerHTML = ({
+    agenda: agendaView,
+    patients: patientsView,
+    packages: packagesView,
+    history: historyView,
+    settings: settingsView
+  }[page])() + '<footer><span>PROTOTIPO INTERACTIVO v2 · Regla de 4 horas (SC-01) · Datos ficticios</span><span>Demostración en vivo · Sin sincronización ni cobros reales</span></footer>';
+}
+
+function agendaView() {
+  let all = myApts().filter(a => a.date === viewDate);
+  let shown = all.filter(a => (!filterT || a.therapist === filterT) && (!filterStatus || a.status === filterStatus));
+  let counts = {
+    total: all.filter(a => !['cancelada', 'tardia', 'reprogramada', 'corregida'].includes(a.status)).length,
+    pen: all.filter(a => penaltyOf(a.id)).length,
+    arrived: all.filter(a => a.status === 'llegó').length,
+    done: all.filter(a => a.status === 'completada').length
+  };
+
+  let cells = '<div class="colhead">Hora</div><div class="colhead"><b>Espacio 01</b><br><span class="muted">Sesión individual</span></div><div class="colhead"><b>Espacio 02</b><br><span class="muted">Sesión individual</span></div>';
+
+  for (let hour of HOURS) {
+    if (hour === 14) cells += '<div class="time">13:00</div><div class="break">Descanso del equipo · 13:00–14:00</div>';
+    cells += '<div class="time">' + hour + ':00</div>';
+    for (let room of ['1', '2']) {
+      let a = shown.find(a => a.hour === hour && a.room === room && (active(a) || a.status === 'completada'));
+      let occupied = db.appointments.some(a => a.date === viewDate && a.hour === hour && a.room === room && (active(a) || a.status === 'completada'));
+      let block = db.blocks.some(b => b.date === viewDate && b.hour === hour);
+      cells += '<div class="slot">' + (a
+        ? '<button class="appt ' + (a.therapist === 'T2' ? 'blue ' : '') + (a.status === 'completada' ? 'done' : '') + '" data-appt="' + esc(a.id) + '"><small>' + hour + ':00 — ' + hour + ':50</small><b>' + esc(pat(a.patient).name) + '</b><small>' + esc(ther(a.therapist).name) + '</small><span class="tag ' + (a.status === 'llegó' ? 'warn' : '') + '">' + esc(statusName(a.status)) + '</span></button>'
+        : '<button class="empty" data-slot="' + hour + '|' + room + '" ' + (occupied || !can('admin', 'reception') ? 'disabled' : '') + '>' + (occupied ? 'No visible con este filtro' : block ? 'Ver disponibilidad' : '+ Reservar') + '</button>'
+      ) + '</div>';
+    }
+  }
+
+  let canceled = shown.filter(a => !active(a) && a.status !== 'completada');
+  let warn = conflictedAppointments();
+
+  return head('Cada sesión, en su lugar.', dateLabel(viewDate), can('admin', 'reception') ? '<button class="primary" data-action="newAppointment">+ Nueva cita</button>' : '<span class="tag">Mi agenda · Ana López</span>') +
+    '<div class="stats" id="agendaStats">' +
+      stat('Citas del día', counts.total, 'Agenda seleccionada', true) +
+      stat('En recepción', counts.arrived, 'Esperando atención') +
+      stat('Atenciones confirmadas', counts.done, 'Sesiones consumidas') +
+      stat('Descuentos por regla 4 h', counts.pen, 'Cancelación tardía o inasistencia') +
+    '</div>' +
+    (warn.length ? '<div class="notice warn">' + warn.length + ' cita(s) afectada(s) por bloqueos de horario. <button class="link" data-action="conflicts">Revisar y reorganizar</button></div>' : '') +
+    '<div class="agenda-layout">' +
+      '<section class="panel" id="agendaCalendarPanel">' +
+        '<div class="paneltop"><h2>Agenda diaria</h2><div class="daycontrols"><button class="small" data-day="-1" aria-label="Día anterior">‹</button><input type="date" id="viewDate" value="' + viewDate + '" aria-label="Fecha de la agenda"><button class="small" data-day="1" aria-label="Día siguiente">›</button><button class="small" data-action="today">Hoy demo</button></div></div>' +
+        '<div class="filters"><select id="filterT" aria-label="Filtrar por terapeuta"><option value="">Todos los terapeutas</option>' + opts(role === 'therapist' ? db.therapists.filter(t => t.id === 'T1') : db.therapists, filterT) + '</select><select id="filterStatus" aria-label="Filtrar por estado"><option value="">Todos los estados</option>' + ['reservada', 'llegó', 'completada', 'cancelada', 'tardia', 'reprogramada', 'inasistencia', 'corregida'].map(s => '<option ' + (filterStatus === s ? 'selected' : '') + ' value="' + s + '">' + statusName(s) + '</option>').join('') + '</select></div>' +
+        ([0, 6].includes(new Date(viewDate + 'T12:00:00').getDay())
+          ? '<div class="empty-state">El centro no atiende sábados ni domingos.</div>'
+          : '<div class="calendar">' + cells + '</div>') +
+        '<div class="legend"><span><i class="dot"></i>Sesión de 50 min</span><span>+ 10 min de preparación incluidos en cada bloque</span></div>' +
+        (canceled.length ? '<div class="pad" id="otherMovements"><h3>Otros movimientos del día</h3>' + canceled.map(a =>
+          '<div class="listitem"><button class="link" data-appt="' + esc(a.id) + '">' + esc(pat(a.patient).name) + ' · ' + a.hour + ':00</button> <span class="tag">' + statusName(a.status) + '</span>' +
+          (penaltyOf(a.id) ? ' <span class="tag pen">−1 sesión · ' + esc(penaltyOf(a.id).kind) + '</span>' : a.cancelBy === 'centro' ? ' <span class="tag blue">Canceló el centro · sin descuento</span>' : a.status === 'cancelada' ? ' <span class="tag">Conserva su sesión</span>' : '') +
+          '<p>' + (a.noticeAt ? 'Aviso ' + esc(a.noticeAt.slice(11)) + ' · ' + fmtMins(a.noticeMins) + ' antes · ' : '') + esc(a.reason) + ' · Horario liberado</p></div>'
+        ).join('') + '</div>' : '') +
+      '</section>' +
+      '<aside class="aside">' +
+        '<div class="panel body"><div class="eyebrow">Recepción</div><h3 style="margin-top:8px">Preparar la atención</h3>' +
+          all.filter(a => active(a)).slice(0, 4).map(a =>
+            '<div class="listitem"><button class="link" data-appt="' + esc(a.id) + '"><b>' + esc(pat(a.patient).name) + '</b></button><p>' + a.hour + ':00 · ' + esc(ther(a.therapist).name) + '</p><span class="tag ' + (owed(a.purchase) ? 'warn' : '') + '">' + (owed(a.purchase) ? 'Adeudo autorizado' : 'Compra cubierta') + '</span></div>'
+          ).join('') +
+          (all.filter(active).length ? '' : '<p class="muted">No hay citas pendientes.</p>') +
+        '</div>' +
+        '<div class="panel body"><div class="eyebrow">El cuidado también es orden</div><h3 style="margin-top:8px">Reservar ≠ consumir</h3><p class="muted" style="font-size:12px">La cita compromete una sesión. Solo la confirmación del terapeuta la convierte en utilizada.</p><div class="divider"></div><span class="tag pen">Regla de 4 horas · paquetes</span><p class="muted" style="font-size:11px;margin-top:9px">≥ 4 h antes: conserva la sesión. &lt; 4 h o no se presenta: −1 sesión. Si cancela el centro: sin descuento. En todos los casos el horario queda libre de inmediato.</p></div>' +
+      '</aside>' +
+    '</div>';
+}
+
+function patientsView() {
+  let list = db.patients.filter(p => (p.name + ' ' + p.id + ' ' + p.phone).toLowerCase().includes(query.toLowerCase()));
+  return head('Pacientes', 'La información necesaria para acompañar cada visita.', '<button class="primary" data-action="newPatient">+ Registrar paciente</button>') +
+    '<section class="panel"><div class="paneltop"><h2>' + db.patients.length + ' pacientes</h2><input class="search" id="search" placeholder="Buscar nombre, identificador o teléfono" aria-label="Buscar pacientes" value="' + esc(query) + '"></div>' +
+    '<div class="tablewrap"><table><thead><tr><th>Paciente</th><th>Contacto</th><th>Sesiones libres</th><th>Adeudo</th><th></th></tr></thead><tbody>' +
+    list.map(p => '<tr><td><b>' + esc(p.name) + '</b><small>' + esc(p.id) + '</small></td><td>' + esc(p.phone) + '<small>' + esc(p.email || 'Sin correo registrado') + '</small></td><td><span class="tag">' + patientFree(p.id) + ' para reservar</span></td><td>' + money(patientOwed(p.id)) + '</td><td><button class="small" data-patient="' + esc(p.id) + '">Ver ficha →</button></td></tr>').join('') +
+    '</tbody></table>' + (list.length ? '' : '<div class="empty-state">No hay pacientes que coincidan.</div>') + '</div></section>';
+}
+
+function packagesView() {
+  return head('Sesiones y cuentas claras.', 'Cada compra conserva sus condiciones. Cada abono tiene una referencia.', '<button class="primary" data-action="newPurchase">+ Registrar adquisición</button>') +
+    '<div class="cards">' + db.catalog.map(c => '<div class="package-card"><div class="eyebrow">' + c.sessions + ' ' + (c.sessions === 1 ? 'sesión' : 'sesiones') + '</div><h3 style="margin-top:8px">' + esc(c.name) + '</h3><strong>' + money(c.price) + '</strong><span class="label">Sin vencimiento · 50 min por sesión</span></div>').join('') + '</div>' +
+    '<section class="panel"><div class="paneltop"><h2>Compras de pacientes</h2><span class="tag">Precios de ejemplo acordados</span></div>' +
+    '<div class="tablewrap"><table><thead><tr><th>Paciente / compra</th><th>Utilizadas</th><th>Reservadas</th><th>Libres</th><th>Pagado / acordado</th><th></th></tr></thead><tbody>' +
+    db.purchases.slice().reverse().map(p => '<tr><td><b>' + esc(pat(p.patient).name) + '</b><small>' + esc(p.name) + ' · ' + esc(p.id) + '</small></td><td>' + used(p.id) + ' / ' + p.sessions + '</td><td>' + committed(p.id) + '</td><td><span class="tag">' + free(p.id) + '</span></td><td>' + money(paid(p.id)) + '<small>de ' + money(p.price) + ' · debe ' + money(owed(p.id)) + '</small></td><td><button class="small" data-purchase="' + esc(p.id) + '">Ver movimientos</button></td></tr>').join('') +
+    '</tbody></table></div></section>';
+}
+
+function historyView() {
+  return head('Cada cambio deja huella.', 'Registro de operaciones de esta demostración.') +
+    '<section class="panel" id="auditPanel"><div class="tablewrap"><table><thead><tr><th>Fecha / responsable</th><th>Operación</th><th>Detalle</th></tr></thead><tbody>' +
+    db.audit.map(a => '<tr><td class="nowrap">' + esc(a.at.replace('T', ' · ')) + '<small>' + esc(a.by) + '</small></td><td><b>' + esc(a.action) + '</b></td><td style="min-width:230px;max-width:520px">' + esc(a.detail) + '</td></tr>').join('') +
+    '</tbody></table></div></section>';
+}
+
+const rules = [
+  ['Bloques de una hora', '50 minutos de atención y 10 de preparación. Lunes a viernes, 9:00–18:00; descanso 13:00–14:00.'],
+  ['Disponibilidad compartida', 'Máximo dos pacientes simultáneos. Cada cita necesita terapeuta y espacio disponibles; tampoco se permite encimar al paciente.'],
+  ['Sesiones comprometidas', 'Las citas pendientes reservan saldo. Solo el terapeuta confirma el consumo; nunca se supera lo adquirido.'],
+  ['Paquetes personales', 'Sin vencimiento, transferencias ni descuentos. Se asigna primero la compra más antigua con sesión libre.'],
+  ['Cancelaciones (regla de 4 horas · v2)', 'Paquetes: cancelar con 4 h o más de anticipación conserva la sesión; con menos de 4 h se descuenta 1 sesión (cancelación tardía). Si cancela el centro no hay descuento. En todos los casos el horario se libera de inmediato.'],
+  ['Inasistencias y retrasos', 'Si el paciente con paquete no se presenta se descuenta 1 sesión (inasistencia). Cada cita genera como máximo un descuento. La llegada tarde no desplaza la siguiente cita.'],
+  ['Pagos y correcciones', 'Abonos por compra; precios históricos inmutables. Correcciones administrativas con anterior, nuevo, motivo y responsable.'],
+  ['Adeudos', 'Administración autoriza y justifica atención con adeudo. Sin autorización no se confirma la cita.']
+];
+
+function settingsView() {
+  return head('Reglas que sostienen la atención.', 'Acuerdos del cliente y decisiones visibles de la demostración.') +
+    '<div class="twocol">' +
+      '<div>' +
+        '<section class="panel pad" id="calc"><div class="eyebrow">Nuevo en v2</div><h2 style="margin-top:6px">Probar la regla de 4 horas</h2><p class="muted" style="font-size:12px;margin-top:6px">Simulador interactivo con la misma fórmula que aplica recepción.</p>' +
+        '<div class="presets">' +
+          '<button class="small" data-calc-preset="08:00|paciente">6 h antes</button>' +
+          '<button class="small" data-calc-preset="10:00|paciente">Exactamente 4 h</button>' +
+          '<button class="small" data-calc-preset="10:01|paciente">3 h 59 min</button>' +
+          '<button class="small" data-calc-preset="13:00|paciente">1 h antes</button>' +
+          '<button class="small" data-calc-preset="14:50|noshow">No se presentó</button>' +
+          '<button class="small" data-calc-preset="13:30|centro">Canceló el centro</button>' +
+        '</div>' +
+        '<div class="formgrid">' +
+          '<div><label for="calcStart">Inicio de la cita</label><select id="calcStart">' + HOURS.map(h => '<option value="' + h + '" ' + (h === 14 ? 'selected' : '') + '>' + h + ':00</option>').join('') + '</select></div>' +
+          '<div><label for="calcNotice">Hora del aviso</label><input id="calcNotice" type="time" value="10:00"></div>' +
+          '<div><label for="calcWho">¿Quién cancela?</label><select id="calcWho"><option value="paciente">El paciente</option><option value="centro">El centro</option><option value="noshow">No se presentó</option></select></div>' +
+          '<div><label for="calcPkg">Compra</label><select id="calcPkg"><option value="1">Paquete de 5 sesiones</option><option value="0">Sesión individual</option></select></div>' +
+        '</div><div id="calcOut">' + calcOut() + '</div></section>' +
+        '<section class="panel pad" style="margin-top:20px"><h2>Acuerdos operativos</h2>' + rules.map((r, i) => '<div class="rule"><em>' + (i + 1) + '</em><div><h3>' + r[0] + '</h3><p>' + r[1] + '</p></div></div>').join('') + '</section>' +
+      '</div>' +
+      '<div>' +
+        '<section class="panel pad" id="blocksPanel"><h2>Equipo y disponibilidad</h2><p class="muted" style="font-size:12px;margin-top:8px">Tres terapeutas de ejemplo · Dos espacios</p>' +
+          db.therapists.map(t => '<div class="listitem"><b>' + esc(t.name) + '</b><p>Lunes a viernes · 9–13 y 14–18 h</p></div>').join('') +
+          (can('admin') ? '<button class="primary" data-action="newBlock">+ Registrar bloqueo</button>' : '<span class="tag">Administración gestiona los horarios</span>') +
+          '<div class="divider"></div><h3>Bloqueos registrados</h3>' +
+          db.blocks.map(b => '<div class="listitem"><b>' + esc(ther(b.therapist).name) + ' · ' + b.hour + ':00</b><p>' + esc(b.date) + ' · ' + esc(b.reason) + '</p>' + (can('admin') ? '<button class="link" data-unblock="' + esc(b.id) + '">Retirar bloqueo</button>' : '') + '</div>').join('') +
+          (db.blocks.length ? '' : '<p class="muted" style="font-size:12px;margin-top:10px">Sin bloqueos adicionales.</p>') +
+        '</section>' +
+        (can('admin') ? '<section class="panel pad" style="margin-top:20px"><h2>Precios de nuevas compras</h2><p class="muted" style="font-size:12px;margin:8px 0 15px">Cambiar el catálogo no modifica compras existentes.</p>' + db.catalog.map(c => '<div class="detailrow"><span>' + esc(c.name) + '</span><button class="link" data-price="' + esc(c.id) + '">' + money(c.price) + ' · Editar</button></div>').join('') + '</section>' : '') +
+      '</div>' +
+    '</div>';
+}
+
+function calcOut() {
+  let g = id => document.getElementById(id);
+  let start = Number(g('calcStart')?.value || 14);
+  let notice = g('calcNotice')?.value || '10:00';
+  let who = g('calcWho')?.value || 'paciente';
+  let pkg = (g('calcPkg')?.value || '1') === '1';
+  let d = '2026-11-30';
+  let mins = minsBetween(d + 'T' + notice, d + 'T' + String(start).padStart(2, '0') + ':00');
+  let o = ruleOutcome(who, mins, pkg, pkg ? 'Paquete de 5 sesiones' : '');
+  return verdict(o, '<div class="meta"><span>Cita ' + start + ':00</span>' + (who === 'noshow' ? '<span>Registro al terminar el tiempo de atención</span>' : '<span>Aviso ' + esc(notice) + '</span><span>Anticipación: ' + (mins > 0 ? fmtMins(mins) + ' (' + mins + ' min)' : 'la cita ya inició') + '</span>') + '<span>Horario: disponible de inmediato</span></div>');
+}
+
+/* ==========================================================================
+   MODALES Y OPERACIONES DEL PROTOTIPO
+   ========================================================================== */
+function newPatient() {
+  need('admin', 'reception');
+  modal('Registrar paciente',
+    '<p class="muted" style="font-size:12px;margin-bottom:16px">Usa datos ficticios para esta demostración.</p>' +
+    '<form id="form"><div class="formgrid">' +
+      field('Nombre completo *', '<input name="name" required maxlength="100" autocomplete="off">', true) +
+      field('Fecha de nacimiento *', '<input type="date" name="dob" required max="' + db.clock.slice(0, 10) + '">') +
+      field('Teléfono *', '<input name="phone" required type="tel" pattern="[0-9+ ()-]{7,20}" maxlength="20">') +
+      field('Correo electrónico', '<input name="email" type="email" maxlength="100">') +
+      field('Teléfono alternativo', '<input name="alt" type="tel" pattern="[0-9+ ()-]{7,20}" maxlength="20">') +
+      '<div class="full" id="duplicateNote"></div>' +
+    '</div>' + foot('Registrar paciente') + '</form>'
+  );
+  let acknowledged = '';
+  bindForm(f => {
+    let name = f.get('name').trim().replace(/\s+/g, ' '), dob = f.get('dob'), phone = f.get('phone').trim();
+    if (name.length < 3) throw Error('Escribe el nombre completo.');
+    let dup = db.patients.filter(p => p.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() === name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() && p.dob === dob);
+    let signature = name + dob + phone;
+    if (dup.length && acknowledged !== signature) {
+      acknowledged = signature;
+      $('#duplicateNote').innerHTML = '<div class="notice warn">Coinciden nombre y fecha de nacimiento con ' + esc(dup.map(p => p.id + ' · ' + p.phone).join(', ')) + '. Vuelve a pulsar «Registrar paciente» si es otra persona.</div>';
+      throw Error('Posible duplicado. Revisa los registros antes de continuar.');
+    }
+    let p = { id: uid('PAC'), name, dob, phone, email: f.get('email').trim(), alt: f.get('alt').trim() };
+    db.patients.push(p);
+    commit('Paciente registrado', p.id + ' · ' + p.name);
+    close();
+    toast('Paciente registrado: ' + p.name);
+  });
+}
+
+function patientDetail(id) {
+  need('admin', 'reception');
+  let p = pat(id);
+  let buys = patientBuys(id);
+  let appointments = db.appointments.filter(a => a.patient === id).sort((a, b) => (a.date + a.hour).localeCompare(b.date + b.hour));
+  modal(p.name,
+    '<span class="tag">' + esc(p.id) + '</span>' +
+    row('Nacimiento', p.dob) +
+    row('Teléfono', p.phone) +
+    row('Correo', p.email || 'No registrado') +
+    '<div class="balance">' +
+      '<div><b>' + buys.reduce((s, b) => s + used(b.id), 0) + '</b><small>Utilizadas</small></div>' +
+      '<div><b>' + buys.reduce((s, b) => s + committed(b.id), 0) + '</b><small>Reservadas</small></div>' +
+      '<div><b>' + patientFree(id) + '</b><small>Libres</small></div>' +
+    '</div>' +
+    '<div class="actions"><button class="primary" data-buy-patient="' + esc(id) + '">Adquirir paquete</button><button data-book-patient="' + esc(id) + '">Agendar cita</button></div>' +
+    '<div class="divider"></div><h3>Compras y adeudos</h3>' +
+    buys.map(b => '<div class="listitem"><button class="link" data-purchase="' + esc(b.id) + '">' + esc(b.name) + ' →</button><p>Debe ' + money(owed(b.id)) + ' · ' + free(b.id) + ' sesiones libres</p></div>').join('') +
+    '<div class="divider"></div><h3>Citas e historial</h3>' +
+    appointments.map(a => '<div class="listitem"><button class="link" data-appt="' + esc(a.id) + '">' + esc(a.date) + ' · ' + a.hour + ':00</button> <span class="tag">' + statusName(a.status) + '</span><p>' + esc(a.reason || ther(a.therapist).name) + '</p></div>').join('')
+  );
+}
+
+function newPurchase(patientId = '') {
+  need('admin', 'reception');
+  modal('Registrar adquisición',
+    '<div class="notice">La adquisición agrega sesiones; no registra un pago. Captura el abono después.</div>' +
+    '<form id="form"><div class="formgrid">' +
+      field('Paciente *', '<select name="patient" required>' + opts(db.patients, patientId) + '</select>', true) +
+      field('Paquete o sesión *', '<select name="catalog">' + db.catalog.map(c => '<option value="' + c.id + '">' + esc(c.name) + ' · ' + money(c.price) + '</option>').join('') + '</select>', true) +
+    '</div>' + foot('Confirmar adquisición') + '</form>'
+  );
+  bindForm(f => {
+    need('admin', 'reception');
+    let c = db.catalog.find(c => c.id === f.get('catalog')), p = pat(f.get('patient'));
+    let b = { id: uid('COM'), patient: p.id, name: c.name, sessions: c.sessions, price: c.price, at: db.clock };
+    db.purchases.push(b);
+    commit('Adquisición registrada', p.name + ' · ' + c.name + ' · ' + money(c.price) + ' · ' + b.id);
+    close();
+    purchaseDetail(b.id);
+    toast('Compra registrada con precio y condiciones conservados.');
+  });
+}
+
+function purchaseDetail(id) {
+  need('admin', 'reception');
+  let b = purchase(id), payments = db.payments.filter(p => p.purchase === id);
+  modal(b.name + ' · ' + pat(b.patient).name,
+    row('Compra', b.id) +
+    row('Adquirida', b.at.replace('T', ' · ')) +
+    row('Precio acordado', money(b.price)) +
+    row('Pagos válidos', money(paid(id))) +
+    row('Saldo pendiente', money(owed(id))) +
+    '<div class="balance">' +
+      '<div><b>' + used(id) + '</b><small>Utilizadas de ' + b.sessions + '</small></div>' +
+      '<div><b>' + committed(id) + '</b><small>Reservadas</small></div>' +
+      '<div><b>' + free(id) + '</b><small>Libres</small></div>' +
+    '</div>' +
+    (owed(id) ? '<button class="primary" data-pay="' + esc(id) + '">+ Registrar abono</button>' : '<span class="tag">Compra cubierta</span>') +
+    '<div class="divider"></div><h3>Historial de pagos</h3>' +
+    payments.map(p => '<div class="listitem"><b>' + money(p.amount) + '</b> <span class="tag ' + (!p.valid ? 'red' : '') + '">' + (p.valid ? 'Válido' : 'Corregido') + '</span><p>' + esc(p.at.replace('T', ' · ')) + ' · ' + esc(p.method) + ' · ' + esc(p.reference || 'Sin referencia') + '</p><p>' + esc(p.by) + '</p></div>').join('') +
+    '<div class="divider"></div><h3>Consumos</h3>' +
+    (db.consumptions.filter(c => c.purchase === id).map(c => '<div class="listitem"><b>1 sesión · ' + (c.valid ? 'Utilizada' : 'Revertida') + '</b> <span class="tag ' + (c.kind && c.kind !== 'atención' ? 'pen' : '') + '">Por ' + esc(c.kind || 'atención') + '</span><p>' + esc(c.at.replace('T', ' · ')) + ' · ' + esc(c.by) + '</p></div>').join('') || '<p class="muted" style="font-size:12px;">Aún sin sesiones consumidas en esta compra.</p>')
+  );
+}
+
+function cents(raw) {
+  let s = String(raw).trim();
+  if (!/^\d+(\.\d{1,2})?$/.test(s)) throw Error('Escribe un importe positivo.');
+  let [whole, frac = ''] = s.split('.');
+  return Number(whole) * 100 + Number(frac.padEnd(2, '0'));
+}
+
+function paymentForm(id) {
+  need('admin', 'reception');
+  let b = purchase(id);
+  modal('Registrar abono',
+    '<div class="notice">' + esc(pat(b.patient).name) + ' · ' + esc(b.name) + '<br>Saldo actual: ' + money(owed(id)) + ' · Registro administrativo, sin cobro real.</div>' +
+    '<form id="form"><div class="formgrid">' +
+      field('Importe (MXN) *', '<input type="number" name="amount" min="0.01" max="' + (owed(id) / 100) + '" step="0.01" required>') +
+      field('Fecha y hora *', '<input type="datetime-local" name="at" value="' + db.clock + '" max="' + db.clock + '" required>') +
+      field('Medio de pago *', '<select name="method"><option>Efectivo</option><option selected>Transferencia</option><option>Tarjeta</option></select>') +
+      field('Referencia (opcional)', '<input name="reference" maxlength="100" placeholder="Folio o referencia">') +
+    '</div>' + foot('Registrar abono') + '</form>'
+  );
+  bindForm(f => {
+    need('admin', 'reception');
+    let amount = cents(f.get('amount'));
+    if (amount > owed(id)) throw Error('El importe supera el saldo pendiente.');
+    let p = { id: uid('AB'), purchase: id, amount, method: f.get('method'), reference: f.get('reference').trim(), at: f.get('at') || db.clock, by: user(), valid: true };
+    db.payments.push(p);
+    commit('Abono registrado', b.id + ' · ' + money(amount) + ' · ' + p.method + ' · Ref.: ' + (p.reference || 'no registrada'));
+    close();
+    purchaseDetail(id);
+    toast('Abono registrado. Saldo actualizado.');
+  });
+}
+
+function validateBooking(a, except = null) {
+  let conflicts = db.appointments.filter(b => b.id !== except && (active(b) || b.status === 'completada') && b.date === a.date && b.hour === a.hour);
+  if (conflicts.some(b => b.therapist === a.therapist)) throw Error('El terapeuta ya tiene una cita en ese bloque.');
+  if (conflicts.some(b => b.room === a.room)) throw Error('El espacio ya está ocupado en ese bloque.');
+  if (conflicts.some(b => b.patient === a.patient)) throw Error('El paciente ya tiene otra cita en ese bloque.');
+  let b = patientBuys(a.patient).find(b => free(b.id, except) > 0);
+  if (!b) throw Error('No hay sesiones libres para reservar.');
+  return b;
+}
+
+function newAppointment({ patient = '', hour = 10, room = '1' } = {}) {
+  need('admin', 'reception');
+  modal('Una nueva cita',
+    '<div class="step">01 Disponibilidad · 02 Sesión libre · 03 Confirmación</div>' +
+    '<form id="form"><div class="formgrid">' +
+      field('Paciente *', '<select id="bookPatient" name="patient">' + opts(db.patients, patient) + '</select>', true) +
+      field('Fecha *', '<input name="date" type="date" value="' + viewDate + '" required>') +
+      field('Inicio del bloque *', '<select name="hour">' + HOURS.map(h => '<option value="' + h + '" ' + (h === hour ? 'selected' : '') + '>' + h + ':00 – ' + h + ':50 (+10 min)</option>').join('') + '</select>') +
+      field('Terapeuta *', '<select name="therapist">' + opts(db.therapists, 'T3') + '</select>') +
+      field('Espacio *', '<select name="room"><option value="1" ' + (room === '1' ? 'selected' : '') + '>Espacio 01</option><option value="2" ' + (room === '2' ? 'selected' : '') + '>Espacio 02</option></select>') +
+      '<div class="full" id="sessionHint"></div>' +
+    '</div>' +
+    '<div class="notice" style="margin-top:14px">La cita compromete 1 sesión libre de la compra más antigua, pero solo se consume al confirmar la atención.</div>' +
+    foot('Confirmar cita') + '</form>'
+  );
+  let hint = () => {
+    let id = $('#bookPatient').value;
+    let f = patientFree(id);
+    $('#sessionHint').innerHTML = '<div class="notice ' + (!f ? 'warn' : '') + '" style="margin:0">' + f + ' sesiones libres · Asignación automática por compra más antigua con saldo.</div>';
+  };
+  $('#bookPatient').onchange = hint;
+  hint();
+  bindForm(f => {
+    need('admin', 'reception');
+    let a = {
+      id: uid('CIT'),
+      patient: f.get('patient'),
+      date: f.get('date'),
+      hour: Number(f.get('hour')),
+      therapist: f.get('therapist'),
+      room: f.get('room'),
+      status: 'reservada',
+      reason: '',
+      contacted: false,
+      debtReason: '',
+      authorizedBy: ''
+    };
+    let b = validateBooking(a);
+    a.purchase = b.id;
+    db.appointments.push(a);
+    viewDate = a.date;
+    commit('Cita confirmada', pat(a.patient).name + ' · ' + a.date + ' ' + a.hour + ':00 · ' + ther(a.therapist).name + ' · Espacio ' + a.room + ' · Compra ' + a.purchase);
+    close();
+    toast('Cita confirmada. Sesión reservada (aún no consumida).');
+  });
+}
+
+function appointmentDetail(id) {
+  let a = db.appointments.find(a => a.id === id);
+  if (!a) return;
+  let b = purchase(a.purchase), isActive = active(a), before = startTime(a) > db.clock;
+  modal(pat(a.patient).name,
+    '<span class="tag">' + statusName(a.status) + '</span>' +
+    row('Fecha y horario', a.date + ' · ' + a.hour + ':00–' + a.hour + ':50') +
+    row('Terapeuta / espacio', ther(a.therapist).name + ' · Espacio ' + a.room) +
+    row('Compra vinculada', b.name) +
+    (role !== 'therapist' ? row('Saldo monetario de la compra', money(owed(b.id))) : '') +
+    (a.debtReason ? '<div class="notice warn" style="margin-top:12px">Atención autorizada con adeudo' + (role !== 'therapist' ? ': ' + esc(a.debtReason) + ' · ' + esc(a.authorizedBy) : '.') + '</div>' : '') +
+    (a.reason ? '<p class="muted" style="font-size:12px;margin-top:12px">Motivo: ' + esc(a.reason) + '</p>' : '') +
+    (['cancelada', 'tardia', 'inasistencia'].includes(a.status)
+      ? '<div class="verdict ' + (penaltyOf(id) ? 'red' : '') + '"><b>' + (a.status === 'inasistencia' ? 'Inasistencia' : a.cancelBy === 'centro' ? 'Canceló el centro' : 'Canceló el paciente') + ' · ' + (penaltyOf(id) ? 'se descontó 1 sesión por ' + esc(penaltyOf(id).kind) : 'sin descuento') + '</b><p>' + (a.noticeAt ? 'Aviso: ' + esc(a.noticeAt.replace('T', ' · ')) + ' · Anticipación: ' + fmtMins(a.noticeMins) + '. ' : '') + 'El horario quedó disponible de inmediato.</p></div>'
+      : '') +
+    '<div class="divider"></div><div class="actions">' +
+      (isActive && a.status === 'reservada' && can('admin', 'reception') ? '<button class="primary" data-arrive="' + esc(id) + '">Registrar llegada</button>' : '') +
+      (isActive && can('therapist') ? '<button class="primary" data-finish="' + esc(id) + '">Confirmar atención terminada</button>' : '') +
+      (isActive && can('admin', 'reception') ? '<button class="danger" data-cancel="' + esc(id) + '">Cancelar cita…</button>' : '') +
+    '</div>' +
+    '<div class="notice" style="margin-top:16px;margin-bottom:0">Preparación del espacio: ' + a.hour + ':50–' + (a.hour + 1) + ':00. La siguiente cita conserva su horario.</div>'
+  );
+}
+
+function arrive(id) {
+  need('admin', 'reception');
+  let a = db.appointments.find(a => a.id === id);
+  a.status = 'llegó';
+  a.arrivedAt = db.clock;
+  commit('Llegada registrada', a.id + ' · ' + pat(a.patient).name + ' · ' + db.clock);
+  close();
+  appointmentDetail(id);
+  toast('Paciente en recepción: ' + pat(a.patient).name);
+}
+
+function finish(id, skipConfirm = false) {
+  need('therapist');
+  let a = db.appointments.find(a => a.id === id);
+  if (a.status !== 'llegó') throw Error('Recepción debe registrar la llegada antes de confirmar la atención.');
+  if (db.clock < a.date + 'T' + String(a.hour).padStart(2, '0') + ':50') throw Error('La atención aún no termina. Avanza el reloj demo hasta el final de los 50 minutos.');
+  if (!skipConfirm && !confirm('¿Confirmas que el paciente recibió y terminó la atención? Se utilizará una sesión.')) return;
+  db.consumptions.push({ id: uid('CON'), appointment: id, purchase: a.purchase, valid: true, at: db.clock, by: user(), kind: 'atención' });
+  a.status = 'completada';
+  a.completedAt = db.clock;
+  commit('Atención confirmada', a.id + ' · 1 sesión utilizada · ' + a.purchase);
+  close();
+  toast('Atención confirmada: 1 sesión utilizada.');
+}
+
+function applyPenalty(a, kind) {
+  let b = purchase(a.purchase);
+  if (!isPackage(b)) return false;
+  if (db.consumptions.some(c => c.appointment === a.id && c.valid)) return false;
+  db.consumptions.push({ id: uid('CON'), appointment: a.id, purchase: a.purchase, valid: true, at: db.clock, by: user(), kind });
+  return true;
+}
+
+function cancelAppointment(id) {
+  need('admin', 'reception');
+  let a = db.appointments.find(a => a.id === id);
+  let b = purchase(a.purchase), pkg = isPackage(b);
+  let started = startTime(a) <= db.clock, who = started ? 'centro' : 'paciente';
+
+  modal('Cancelar cita · ' + pat(a.patient).name,
+    '<p class="muted" style="font-size:12px;margin-bottom:12px">' + a.date + ' · ' + a.hour + ':00 · ' + esc(ther(a.therapist).name) + ' · ' + esc(b.name) + ' (' + esc(b.id) + ')</p>' +
+    '<form id="form"><label>¿Quién cancela? *</label>' +
+      '<div class="whoopts">' +
+        '<label><input type="radio" name="who" value="paciente" ' + (who === 'paciente' ? 'checked' : '') + ' ' + (started ? 'disabled' : '') + '><span>El paciente<small>Se aplica la regla de 4 horas.</small></span></label>' +
+        '<label><input type="radio" name="who" value="centro" ' + (who === 'centro' ? 'checked' : '') + '><span>El centro<small>Sin descuento de sesión.</small></span></label>' +
+      '</div>' +
+      '<div class="formgrid" style="margin-top:12px">' +
+        field('Hora en que avisó *', '<input type="datetime-local" name="notice" id="noticeAt" value="' + db.clock + '" required>') +
+        '<div><label for="startShow">Inicio de la cita</label><input id="startShow" value="' + startTime(a).replace('T', ' · ') + '" disabled></div>' +
+        field('Motivo *', '<textarea name="reason" required minlength="5" maxlength="300" placeholder="Ej.: el paciente avisó por WhatsApp que no puede asistir"></textarea>', true) +
+      '</div>' +
+      '<div id="cancelPreview"></div>' +
+      foot('Confirmar cancelación') +
+    '</form>'
+  );
+
+  const preview = () => {
+    let f = new FormData($('#form'));
+    let w = f.get('who') || who;
+    let n = f.get('notice') || db.clock;
+    let o = ruleOutcome(w, minsBetween(n, startTime(a)), pkg, b.name + ' (' + b.id + ')');
+    $('#cancelPreview').innerHTML = verdict(o, '<div class="meta"><span>Aviso ' + esc(n.replace('T', ' · ')) + '</span><span>Cita ' + esc(startTime(a).replace('T', ' · ')) + '</span><span>Sesiones libres después: ' + Math.max(0, free(b.id, a.id) - (o.penalty ? 1 : 0)) + '</span></div>');
+  };
+  $('#form').addEventListener('input', preview);
+  $('#form').addEventListener('change', preview);
+  preview();
+
+  bindForm(f => {
+    need('admin', 'reception');
+    let w = f.get('who'), n = f.get('notice'), reason = f.get('reason').trim();
+    let mins = minsBetween(n, startTime(a));
+    let o = ruleOutcome(w, mins, pkg, b.name);
+    let pen = o.penalty ? applyPenalty(a, 'cancelación tardía') : false;
+    a.status = w === 'paciente' && mins < PEN_MIN ? 'tardia' : 'cancelada';
+    a.cancelBy = w;
+    a.noticeAt = n;
+    a.noticeMins = mins;
+    a.registeredAt = db.clock;
+    a.penalty = pen ? 'cancelación tardía' : '';
+    a.reason = reason;
+    a.centerCanceled = w === 'centro';
+    commit(
+      pen ? 'Cancelación tardía · descuento' : 'Cancelación a tiempo',
+      a.id + ' · ' + pat(a.patient).name + ' · Anticipación ' + fmtMins(Math.max(0, mins)) + ' · ' + (pen ? 'Descuento: 1 sesión de ' + b.id : 'Sin descuento') + ' · Horario liberado · ' + reason
+    );
+    close();
+    toast(pen ? 'Cancelación tardía: se descontó 1 sesión. El horario quedó disponible.' : 'Cancelación registrada sin descuento.');
+  });
+}
+
+function conflictedAppointments() {
+  return myApts().filter(a => active(a) && db.blocks.some(b => b.therapist === a.therapist && b.date === a.date && b.hour === a.hour));
+}
+
+function newBlock() {
+  need('admin');
+  modal('Bloquear disponibilidad',
+    '<div class="notice">Las citas existentes se conservan y se señalan para reorganización.</div>' +
+    '<form id="form"><div class="formgrid">' +
+      field('Terapeuta', '<select name="therapist">' + opts(db.therapists, 'T3') + '</select>') +
+      field('Fecha', '<input name="date" type="date" value="' + viewDate + '" required>') +
+      field('Bloque', '<select name="hour">' + HOURS.map(h => '<option value="' + h + '" ' + (h === 16 ? 'selected' : '') + '>' + h + ':00–' + (h + 1) + ':00</option>').join('') + '</select>') +
+      field('Motivo', '<input name="reason" required minlength="5" maxlength="200">', true) +
+    '</div>' + foot('Registrar bloqueo') + '</form>'
+  );
+  bindForm(f => {
+    need('admin');
+    let b = { id: uid('BL'), therapist: f.get('therapist'), date: f.get('date'), hour: Number(f.get('hour')), reason: f.get('reason').trim() };
+    db.blocks.push(b);
+    commit('Disponibilidad bloqueada', ther(b.therapist).name + ' · ' + b.date + ' ' + b.hour + ':00 · ' + b.reason);
+    close();
+    toast('Bloqueo registrado.');
+  });
+}
+
+function clockForm() {
+  modal('Reloj de demostración',
+    '<div class="notice warn">Simulación para recorrer la atención. Avanza hasta la llegada o el final de una sesión para probar sus estados.</div>' +
+    '<form id="form"><label for="demoClock">Fecha y hora simuladas</label><input id="demoClock" name="clock" type="datetime-local" value="' + db.clock + '" required>' + foot('Usar esta fecha y hora') + '</form>'
+  );
+  bindForm(f => {
+    let clock = f.get('clock');
+    db.clock = clock;
+    viewDate = clock.slice(0, 10);
+    render();
+    close();
+    toast('Reloj de simulación actualizado: ' + clock.slice(11));
+  });
+}
+
+function priceForm(id) {
+  need('admin');
+  let c = db.catalog.find(c => c.id === id);
+  modal('Precio para compras futuras',
+    '<form id="form"><label for="catalogPrice">' + esc(c.name) + ' · MXN</label><input id="catalogPrice" name="price" type="number" required step="0.01" value="' + (c.price / 100) + '"><label style="margin-top:15px">Motivo</label><textarea name="reason" required minlength="5"></textarea>' + foot('Actualizar catálogo') + '</form>'
+  );
+  bindForm(f => {
+    let p = cents(f.get('price')), reason = f.get('reason').trim(), old = c.price;
+    c.price = p;
+    commit('Precio de catálogo actualizado', c.name + ' · Anterior: ' + money(old) + '; nuevo: ' + money(p) + ' · ' + reason);
+    close();
+    toast('Precio actualizado solo para futuras adquisiciones.');
+  });
+}
+
+/* ==========================================================================
+   EVENTOS DE LA INTERFAZ DEL PROTOTIPO
+   ========================================================================== */
+$('#closeModal').onclick = close;
+$('#modal').addEventListener('click', e => { if (e.target === $('#modal')) close(); });
+$('#clockBtn').onclick = clockForm;
+$('#role').onchange = e => {
+  close();
+  role = e.target.value;
+  filterT = '';
+  filterStatus = '';
+  query = '';
+  render();
+  toast('Rol activo: ' + user());
+};
+$('#reset').onclick = () => {
+  db = seed();
+  role = 'admin';
+  viewDate = db.clock.slice(0, 10);
+  query = '';
+  filterT = '';
+  filterStatus = '';
+  page = 'agenda';
+  close();
+  render();
+  toast('Demostración reiniciada a los datos iniciales.');
+};
+
+document.addEventListener('click', e => {
+  let b = e.target.closest('button');
+  if (!b) return;
+  let d = b.dataset;
+  try {
+    if (d.close !== undefined) return close();
+    if (d.calcPreset) {
+      let [t, w] = d.calcPreset.split('|');
+      $('#calcStart').value = '14';
+      $('#calcNotice').value = t;
+      $('#calcWho').value = w;
+      $('#calcOut').innerHTML = calcOut();
+      return;
+    }
+    if (d.nav) { page = d.nav; query = ''; return render(); }
+    if (d.day) { viewDate = dayAdd(viewDate, Number(d.day)); return render(); }
+    if (d.slot) { let [hour, room] = d.slot.split('|'); return newAppointment({ hour: Number(hour), room }); }
+    if (d.appt) { close(); return appointmentDetail(d.appt); }
+    if (d.patient) { close(); return patientDetail(d.patient); }
+    if (d.purchase) { close(); return purchaseDetail(d.purchase); }
+    if (d.buyPatient) { close(); return newPurchase(d.buyPatient); }
+    if (d.bookPatient) { close(); return newAppointment({ patient: d.bookPatient }); }
+    if (d.pay) { close(); return paymentForm(d.pay); }
+    if (d.arrive) return arrive(d.arrive);
+    if (d.finish) return finish(d.finish, tourState.playing);
+    if (d.cancel) return cancelAppointment(d.cancel);
+    if (d.price) return priceForm(d.price);
+    if (d.unblock) {
+      db.blocks = db.blocks.filter(x => x.id !== d.unblock);
+      commit('Bloqueo retirado', 'Bloqueo ' + d.unblock + ' retirado.');
+      return;
+    }
+    if (d.action) {
+      ({
+        newPatient,
+        newPurchase,
+        newAppointment,
+        newBlock,
+        today: () => { viewDate = db.clock.slice(0, 10); render(); },
+        conflicts: () => modal('Citas por reorganizar', conflictedAppointments().map(a => '<div class="listitem"><button class="link" data-appt="' + esc(a.id) + '">' + esc(pat(a.patient).name) + ' · ' + a.date + ' ' + a.hour + ':00</button><p>' + esc(ther(a.therapist).name) + '</p></div>').join('') || '<p>No hay citas afectadas.</p>')
+      }[d.action])();
+    }
+  } catch (err) {
+    toast(err.message);
+  }
+});
+
+document.addEventListener('input', e => {
+  if (e.target.closest && e.target.closest('#calc') && $('#calcOut')) $('#calcOut').innerHTML = calcOut();
+  if (e.target.id === 'search') {
+    let pos = e.target.selectionStart;
+    query = e.target.value;
+    render();
+    $('#search').focus();
+    $('#search').setSelectionRange(pos, pos);
+  }
+});
+
+document.addEventListener('change', e => {
+  if (e.target.closest && e.target.closest('#calc') && $('#calcOut')) $('#calcOut').innerHTML = calcOut();
+  if (e.target.id === 'viewDate' && e.target.value) { viewDate = e.target.value; render(); }
+  if (e.target.id === 'filterT') { filterT = e.target.value; render(); }
+  if (e.target.id === 'filterStatus') { filterStatus = e.target.value; render(); }
+});
+
+/* ==========================================================================
+   PARTE B: MOTOR DEL VIDEO INTERACTIVO, CURSOR VIRTUAL Y GUION DE 8 ESCENAS
+   ========================================================================== */
+const tourState = {
+  playing: false,
+  exploring: false,
+  captions: true,
+  sceneIndex: 0,
+  stepIndex: 0,
+  speed: 1,
+  timer: null,
+  runToken: 0
+};
+
+const wait = ms => new Promise(resolve => {
+  const scaled = Math.max(120, Math.round(ms / tourState.speed));
+  tourState.timer = setTimeout(resolve, scaled);
+});
+
+function setSubtitle(chapter, rule, text) {
+  $('#subChapter').textContent = chapter;
+  $('#subRule').textContent = rule;
+  $('#subText').textContent = text;
+  if (tourState.captions && !tourState.exploring) {
+    $('#subtitleDock').classList.remove('hidden');
+  }
+}
+
+function highlightEl(selectorOrEl, labelText = '') {
+  const el = typeof selectorOrEl === 'string' ? document.querySelector(selectorOrEl) : selectorOrEl;
+  const ring = $('#spotlightRing');
+  const tag = $('#spotlightTag');
+  if (!el) {
+    ring.classList.remove('visible');
+    return null;
+  }
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  const rect = el.getBoundingClientRect();
+  ring.style.top = (rect.top - 5) + 'px';
+  ring.style.left = (rect.left - 5) + 'px';
+  ring.style.width = (rect.width + 10) + 'px';
+  ring.style.height = (rect.height + 10) + 'px';
+  tag.textContent = labelText;
+  tag.style.display = labelText ? 'block' : 'none';
+  ring.classList.add('visible');
+  return el;
+}
+
+function hideVisualGuides() {
+  $('#spotlightRing').classList.remove('visible');
+  $('#virtualCursor').classList.remove('visible');
+}
+
+async function moveCursorTo(selectorOrEl, label = 'Demo', doClick = true) {
+  const el = typeof selectorOrEl === 'string' ? document.querySelector(selectorOrEl) : selectorOrEl;
+  if (!el) return null;
+  highlightEl(el, label);
+  const rect = el.getBoundingClientRect();
+  const x = rect.left + Math.min(rect.width * 0.5, 90);
+  const y = rect.top + rect.height * 0.5;
+
+  const cursor = $('#virtualCursor');
+  $('#cursorLabel').textContent = label;
+  cursor.classList.add('visible');
+  cursor.style.left = x + 'px';
+  cursor.style.top = y + 'px';
+
+  await wait(700);
+
+  if (doClick) {
+    cursor.classList.add('clicking');
+    const ripple = document.createElement('div');
+    ripple.className = 'click-ripple';
+    ripple.style.left = x + 'px';
+    ripple.style.top = y + 'px';
+    document.body.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 700);
+    await wait(160);
+    cursor.classList.remove('clicking');
+    el.click();
+    await wait(250);
+  }
+  return el;
+}
+
+async function typeInto(selector, text) {
+  const el = document.querySelector(selector);
+  if (!el) return;
+  await moveCursorTo(el, 'Escribiendo...', false);
+  el.focus();
+  el.value = '';
+  for (let i = 0; i < text.length; i++) {
+    el.value += text[i];
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    await wait(38);
+  }
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+async function selectOption(selector, value, label = 'Seleccionando') {
+  const el = document.querySelector(selector);
+  if (!el) return;
+  await moveCursorTo(el, label, false);
+  el.value = value;
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+  await wait(350);
+}
+
+/* ==========================================================================
+   DEFINICIÓN DE LAS 8 ESCENAS DEL RECORRIDO GUIADO
+   ========================================================================== */
+const SCENES = [
+  {
+    id: 1,
+    title: '01 · Agenda diaria y espacios',
+    rule: 'Bloques 50 min + 10 min preparación',
+    setup: () => {
+      close();
+      role = 'admin';
+      page = 'agenda';
+      filterT = '';
+      filterStatus = '';
+      viewDate = db.clock.slice(0, 10);
+      render();
+    },
+    run: async (token) => {
+      setSubtitle('Escena 1 de 8 · Agenda diaria', 'Operación L–V · 2 espacios simultáneos',
+        'Bienvenido a Rehabilita Agenda v2. Esta es la vista principal: organiza el día en bloques de 1 hora (50 min de atención + 10 min de preparación) con descanso fijo de 13:00 a 14:00.');
+      highlightEl('#agendaStats', 'Indicadores del día en tiempo real');
+      await wait(3400); if (token !== tourState.runToken) return;
+
+      setSubtitle('Escena 1 de 8 · Agenda diaria', 'Disponibilidad compartida',
+        'El centro opera con máximo dos pacientes simultáneos (Espacio 01 y Espacio 02). Cada tarjeta distingue al terapeuta, el horario y el estado exacto de la cita.');
+      highlightEl('#agendaCalendarPanel', 'Espacio 01 y Espacio 02');
+      await moveCursorTo('[data-appt="CIT-002"]', 'Ver detalle de cita', false);
+      await wait(3400);
+    }
+  },
+  {
+    id: 2,
+    title: '02 · Pacientes y detección de duplicados',
+    rule: 'Expediente administrativo limpio',
+    setup: () => {
+      close();
+      role = 'admin';
+      page = 'agenda';
+      render();
+    },
+    run: async (token) => {
+      setSubtitle('Escena 2 de 8 · Gestión de pacientes', 'Navegación principal',
+        'Vamos al módulo de Pacientes. Aquí recepción y administración consultan el saldo de sesiones libres, adeudos y el historial completo de cada persona.');
+      await moveCursorTo('[data-nav="patients"]', 'Ir a Pacientes', true);
+      if (token !== tourState.runToken) return;
+      await wait(1200);
+
+      setSubtitle('Escena 2 de 8 · Ficha de paciente', 'Balance: Utilizadas · Reservadas · Libres',
+        'Abrimos la ficha de Lucía Mendoza (PAC-001). Observa cómo el sistema separa claramente sus sesiones ya utilizadas, las reservadas y las libres para agendar.');
+      await moveCursorTo('[data-patient="PAC-001"]', 'Abrir ficha de Lucía', true);
+      if (token !== tourState.runToken) return;
+      highlightEl('.balance', 'Desglose transparente de saldo');
+      await wait(3200); if (token !== tourState.runToken) return;
+
+      close();
+      setSubtitle('Escena 2 de 8 · Alta de paciente', 'Prevención de registros duplicados',
+        'Ahora registramos un nuevo paciente ficticio: Carlos Navarro. El formulario valida datos obligatorios y alerta si coincide nombre y fecha de nacimiento.');
+      await moveCursorTo('[data-action="newPatient"]', '+ Registrar paciente', true);
+      if (token !== tourState.runToken) return;
+      await typeInto('input[name="name"]', 'Carlos Navarro');
+      if (token !== tourState.runToken) return;
+      const dobEl = document.querySelector('input[name="dob"]');
+      if (dobEl) { dobEl.value = '1991-06-15'; dobEl.dispatchEvent(new Event('change', { bubbles: true })); }
+      await typeInto('input[name="phone"]', '9510000199');
+      await typeInto('input[name="email"]', 'carlos.navarro@ejemplo.mx');
+      if (token !== tourState.runToken) return;
+      await moveCursorTo('#form button[type="submit"]', 'Confirmar alta', true);
+      await wait(1800);
+    }
+  },
+  {
+    id: 3,
+    title: '03 · Paquetes, precios y abonos',
+    rule: 'Precios históricos inmutables',
+    setup: () => {
+      close();
+      role = 'admin';
+      page = 'patients';
+      render();
+    },
+    run: async (token) => {
+      setSubtitle('Escena 3 de 8 · Paquetes y pagos', 'Catálogo sin vencimiento',
+        'Entramos a Paquetes y pagos. Las sesiones individuales y paquetes de 5 o 10 sesiones no caducan y conservan el precio acordado el día de la compra.');
+      await moveCursorTo('[data-nav="packages"]', 'Ir a Paquetes y pagos', true);
+      if (token !== tourState.runToken) return;
+      highlightEl('.cards', 'Catálogo vigente (precios MXN)');
+      await wait(2400); if (token !== tourState.runToken) return;
+
+      setSubtitle('Escena 3 de 8 · Control de abonos', 'Compra COM-002 · Roberto Cruz',
+        'Consultamos la compra COM-002 de Roberto Cruz (Paquete de 10 sesiones por $3,400.00), que tiene un abono inicial de $1,700.00 y saldo pendiente autorizado.');
+      await moveCursorTo('[data-purchase="COM-002"]', 'Ver movimientos de COM-002', true);
+      if (token !== tourState.runToken) return;
+      await wait(2200); if (token !== tourState.runToken) return;
+
+      setSubtitle('Escena 3 de 8 · Registrar abono', 'Trazabilidad financiera con referencia',
+        'Registramos un segundo abono de $1,700.00 por transferencia para liquidar el paquete. Cada pago queda vinculado con medio, referencia y responsable.');
+      await moveCursorTo('[data-pay="COM-002"]', '+ Registrar abono', true);
+      if (token !== tourState.runToken) return;
+      await typeInto('input[name="amount"]', '1700');
+      await typeInto('input[name="reference"]', 'SPEI-8842');
+      if (token !== tourState.runToken) return;
+      await moveCursorTo('#form button[type="submit"]', 'Guardar abono', true);
+      await wait(2200);
+    }
+  },
+  {
+    id: 4,
+    title: '04 · Agendar una nueva cita',
+    rule: 'Reservar compromete saldo ≠ consumir',
+    setup: () => {
+      close();
+      role = 'admin';
+      page = 'packages';
+      render();
+    },
+    run: async (token) => {
+      setSubtitle('Escena 4 de 8 · Nueva cita en 3 pasos', 'Regresamos a la Agenda diaria',
+        'Volvemos a la Agenda para reservar un bloque disponible a las 10:00 h en el Espacio 01.');
+      await moveCursorTo('[data-nav="agenda"]', 'Ir a Agenda', true);
+      if (token !== tourState.runToken) return;
+      await wait(1100);
+
+      setSubtitle('Escena 4 de 8 · Paso 1: Disponibilidad', 'Bloque libre 10:00–10:50 · Espacio 01',
+        'Hacemos clic directamente en el espacio vacío de las 10:00 h. El sistema valida que ni terapeuta, ni espacio, ni paciente tengan empalmes.');
+      await moveCursorTo('[data-slot="10|1"]', '+ Reservar 10:00', true);
+      if (token !== tourState.runToken) return;
+      await selectOption('#bookPatient', 'PAC-001', 'Elegir paciente: Lucía Mendoza');
+      highlightEl('#sessionHint', 'Asignación automática de compra más antigua');
+      await wait(2200); if (token !== tourState.runToken) return;
+
+      setSubtitle('Escena 4 de 8 · Confirmación de reserva', 'Sesión comprometida, aún no consumida',
+        'Confirmamos la cita con Sofía Pérez. La sesión pasa de "libre" a "reservada", pero solo se descontará como utilizada cuando termine la terapia.');
+      await moveCursorTo('#form button[type="submit"]', 'Confirmar cita', true);
+      await wait(2200);
+    }
+  },
+  {
+    id: 5,
+    title: '05 · Flujo de atención y cambio de rol',
+    rule: 'Solo el terapeuta confirma el consumo',
+    setup: () => {
+      close();
+      role = 'reception';
+      page = 'agenda';
+      render();
+    },
+    run: async (token) => {
+      setSubtitle('Escena 5 de 8 · Recepción registra llegada', 'Rol actual: Recepción · Elena',
+        'Ahora operamos como Recepción (Elena). Lucía Mendoza llega a su cita de las 09:00 h con Ana López. Registramos su llegada en el sistema.');
+      await moveCursorTo('[data-appt="CIT-001"]', 'Abrir cita 09:00 · Lucía', true);
+      if (token !== tourState.runToken) return;
+      await wait(1000);
+      await moveCursorTo('[data-arrive="CIT-001"]', 'Registrar llegada', true);
+      if (token !== tourState.runToken) return;
+      await wait(1400);
+
+      close();
+      setSubtitle('Escena 5 de 8 · Cambio a rol Terapeuta', 'Simulador de roles en barra superior',
+        'Cambiamos al rol de Terapeuta · Ana López. Observa cómo la interfaz adapta la navegación y muestra únicamente su propia agenda.');
+      await selectOption('#role', 'therapist', 'Cambiar a Terapeuta · Ana');
+      if (token !== tourState.runToken) return;
+      await wait(1400);
+
+      setSubtitle('Escena 5 de 8 · Reloj de demostración', 'Avanzar al término de los 50 minutos',
+        'Para confirmar que la terapia concluyó, usamos el reloj demo y avanzamos de las 08:30 a las 09:55 h.');
+      await moveCursorTo('#clockBtn', 'Abrir reloj demo', true);
+      if (token !== tourState.runToken) return;
+      const clockInput = document.querySelector('#demoClock');
+      if (clockInput) {
+        clockInput.value = viewDate + 'T09:55';
+        clockInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      await wait(900);
+      await moveCursorTo('#form button[type="submit"]', 'Aplicar hora 09:55', true);
+      if (token !== tourState.runToken) return;
+      await wait(1200);
+
+      setSubtitle('Escena 5 de 8 · Confirmar atención terminada', 'Consumo definitivo de 1 sesión',
+        'Ana abre su cita en recepción y confirma la atención terminada. En este instante se consume 1 sesión de forma única e irreversible por flujo normal.');
+      await moveCursorTo('[data-appt="CIT-001"]', 'Abrir cita en recepción', true);
+      if (token !== tourState.runToken) return;
+      await wait(900);
+      await moveCursorTo('[data-finish="CIT-001"]', 'Confirmar atención terminada', true);
+      await wait(2400);
+    }
+  },
+  {
+    id: 6,
+    title: '06 · Regla de cancelación de 4 horas (SC-01)',
+    rule: '≥ 4 h conserva sesión · < 4 h descuenta 1',
+    setup: () => {
+      close();
+      role = 'admin';
+      page = 'agenda';
+      db.clock = viewDate + 'T10:30';
+      render();
+    },
+    run: async (token) => {
+      setSubtitle('Escena 6 de 8 · Regla de 4 horas (SC-01)', 'Son las 10:30 h · Cita de Daniel a las 14:00 h',
+        'Volvemos a Administración. Daniel Ortega tiene cita hoy a las 14:00 h con un paquete de 5 sesiones. Abrimos su cita para gestionar una cancelación.');
+      await moveCursorTo('[data-appt="CIT-004"]', 'Abrir cita 14:00 · Daniel', true);
+      if (token !== tourState.runToken) return;
+      await wait(1100);
+
+      await moveCursorTo('[data-cancel="CIT-004"]', 'Cancelar cita…', true);
+      if (token !== tourState.runToken) return;
+
+      setSubtitle('Escena 6 de 8 · Vista previa en tiempo real', 'Caso A: Aviso a las 09:30 h (4 h 30 min antes)',
+        'Si el paciente avisó a las 09:30 h (más de 4 horas antes), el veredicto en verde confirma que CONSERVA su sesión y el horario se libera.');
+      const noticeEl = document.querySelector('#noticeAt');
+      if (noticeEl) {
+        noticeEl.value = viewDate + 'T09:30';
+        noticeEl.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      highlightEl('#cancelPreview', 'Veredicto automático: A tiempo');
+      await wait(2800); if (token !== tourState.runToken) return;
+
+      setSubtitle('Escena 6 de 8 · Cancelación tardía (< 4 horas)', 'Caso B: Aviso a las 11:15 h (2 h 45 min antes)',
+        'Pero si avisó a las 11:15 h (menos de 4 horas de anticipación), la alerta roja advierte que se descontará 1 sesión por cancelación tardía.');
+      if (noticeEl) {
+        noticeEl.value = viewDate + 'T11:15';
+        noticeEl.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      highlightEl('#cancelPreview', 'Veredicto automático: −1 sesión');
+      await typeInto('textarea[name="reason"]', 'Avisó por WhatsApp con menos de 4 horas por imprevisto laboral.');
+      if (token !== tourState.runToken) return;
+      await moveCursorTo('#form button[type="submit"]', 'Confirmar cancelación tardía', true);
+      await wait(2400);
+    }
+  },
+  {
+    id: 7,
+    title: '07 · Simulador de reglas y bloqueos',
+    rule: 'Configuración operativa transparente',
+    setup: () => {
+      close();
+      role = 'admin';
+      page = 'agenda';
+      render();
+    },
+    run: async (token) => {
+      setSubtitle('Escena 7 de 8 · Reglas y equipo', 'Simulador interactivo de 4 horas',
+        'Vamos a Reglas y equipo. Aquí se documentan los acuerdos operativos y se incluye un simulador rápido para capacitar al personal de recepción.');
+      await moveCursorTo('[data-nav="settings"]', 'Ir a Reglas y equipo', true);
+      if (token !== tourState.runToken) return;
+      await wait(1200);
+
+      setSubtitle('Escena 7 de 8 · Presets del simulador', 'Probando límite exacto: 4 h vs 3 h 59 min',
+        'Probamos con un clic el límite exacto de 4 horas (sin descuento) frente a 3 horas y 59 minutos (descuenta 1 sesión) o cancelación del centro.');
+      await moveCursorTo('[data-calc-preset="10:00|paciente"]', 'Preset: Exactamente 4 h', true);
+      if (token !== tourState.runToken) return;
+      highlightEl('#calcOut', '4 h 00 min → Conserva sesión');
+      await wait(1900); if (token !== tourState.runToken) return;
+
+      await moveCursorTo('[data-calc-preset="10:01|paciente"]', 'Preset: 3 h 59 min', true);
+      if (token !== tourState.runToken) return;
+      highlightEl('#calcOut', '3 h 59 min → Descuenta 1 sesión');
+      await wait(2000); if (token !== tourState.runToken) return;
+
+      setSubtitle('Escena 7 de 8 · Bloqueos de disponibilidad', 'Gestión de ausencias del equipo',
+        'Administración también puede bloquear horarios específicos de un terapeuta sin borrar citas existentes, dejándolas marcadas para reorganizar.');
+      await moveCursorTo('[data-action="newBlock"]', '+ Registrar bloqueo', true);
+      if (token !== tourState.runToken) return;
+      await typeInto('input[name="reason"]', 'Capacitación interna del equipo');
+      if (token !== tourState.runToken) return;
+      await moveCursorTo('#form button[type="submit"]', 'Guardar bloqueo', true);
+      await wait(2000);
+    }
+  },
+  {
+    id: 8,
+    title: '08 · Auditoría y exploración libre',
+    rule: 'Cada cambio deja huella',
+    setup: () => {
+      close();
+      role = 'admin';
+      page = 'settings';
+      render();
+    },
+    run: async (token) => {
+      setSubtitle('Escena 8 de 8 · Bitácora de movimientos', 'Trazabilidad completa de la sesión',
+        'Finalmente, abrimos Movimientos. Todas las acciones que acabamos de realizar —altas, abonos, consumos, cancelaciones tardías y bloqueos— quedaron auditadas.');
+      await moveCursorTo('[data-nav="history"]', 'Ir a Movimientos', true);
+      if (token !== tourState.runToken) return;
+      highlightEl('#auditPanel', 'Registro cronológico con responsable y detalle');
+      await wait(3600); if (token !== tourState.runToken) return;
+
+      setSubtitle('Recorrido completado · ¡Tu turno!', 'Explora el prototipo libremente',
+        'Has recorrido todo Rehabilita Agenda v2. Ahora puedes hacer clic en «Probar prototipo libremente» arriba a la derecha o repetir cualquier capítulo desde la línea de tiempo.');
+      highlightEl('#exploreToggleBtn', 'Haz clic aquí para tomar el control');
+      await wait(3800);
+    }
+  }
+];
+
+/* ==========================================================================
+   CONTROLADORES DEL REPRODUCTOR Y NAVEGACIÓN DE ESCENAS
+   ========================================================================== */
+function buildTimelineUI() {
+  const rail = $('#timelineRail');
+  const select = $('#chapterSelect');
+  const poster = $('#posterChapters');
+
+  select.innerHTML = SCENES.map((s, i) => `<option value="${i}">${esc(s.title)}</option>`).join('');
+  poster.innerHTML = SCENES.map((s, i) => `<button class="chapter-pill" data-jump-scene="${i}"><b>${i + 1}</b><span>${esc(s.title.replace(/^\d+\s·\s/, ''))}</span></button>`).join('');
+
+  SCENES.forEach((s, i) => {
+    const marker = document.createElement('div');
+    marker.className = 'chapter-marker';
+    marker.style.left = ((i / (SCENES.length - 1)) * 100) + '%';
+    marker.title = s.title;
+    marker.dataset.jumpScene = i;
+    rail.appendChild(marker);
+  });
+}
+
+function updatePlayerChrome() {
+  const pct = (tourState.sceneIndex / (SCENES.length - 1)) * 100;
+  $('#timelineFill').style.width = pct + '%';
+  $('#chapterSelect').value = String(tourState.sceneIndex);
+  $('#timeReadout').textContent = `Escena ${tourState.sceneIndex + 1} / ${SCENES.length}`;
+
+  document.querySelectorAll('.chapter-marker').forEach((m, idx) => {
+    m.classList.toggle('passed', idx <= tourState.sceneIndex);
+  });
+
+  const playBtn = $('#playPauseBtn');
+  const dot = $('#recDot');
+  if (tourState.playing) {
+    playBtn.textContent = '⏸ Pausar';
+    dot.classList.remove('paused');
+  } else {
+    playBtn.textContent = '▶ Reproducir';
+    dot.classList.add('paused');
+  }
+}
+
+function stopPlayback() {
+  tourState.playing = false;
+  tourState.runToken++;
+  clearTimeout(tourState.timer);
+  updatePlayerChrome();
+}
+
+async function playFromScene(index, autoContinue = true) {
+  stopPlayback();
+  if (tourState.exploring) setExploreMode(false);
+  $('#introPoster').classList.add('hidden');
+
+  tourState.sceneIndex = Math.max(0, Math.min(SCENES.length - 1, index));
+  tourState.playing = autoContinue;
+  const token = ++tourState.runToken;
+  updatePlayerChrome();
+
+  const scene = SCENES[tourState.sceneIndex];
+  if (scene.setup) scene.setup();
+  await wait(250);
+  if (token !== tourState.runToken) return;
+
+  await scene.run(token);
+  if (token !== tourState.runToken) return;
+
+  if (tourState.playing && tourState.sceneIndex < SCENES.length - 1) {
+    playFromScene(tourState.sceneIndex + 1, true);
+  } else {
+    tourState.playing = false;
+    updatePlayerChrome();
+  }
+}
+
+function setExploreMode(activeExplore) {
+  tourState.exploring = activeExplore;
+  const shell = $('#studioShell');
+  const btn = $('#exploreToggleBtn');
+  const badge = $('#modeBadge');
+
+  if (activeExplore) {
+    stopPlayback();
+    $('#introPoster').classList.add('hidden');
+    hideVisualGuides();
+    $('#subtitleDock').classList.add('hidden');
+    shell.classList.add('is-exploring');
+    btn.classList.add('explore-active');
+    btn.textContent = '🎬 Volver al video guiado';
+    badge.textContent = 'Modo Exploración Libre';
+    toast('Modo libre activo: ya puedes usar toda la aplicación directamente.');
+  } else {
+    shell.classList.remove('is-exploring');
+    btn.classList.remove('explore-active');
+    btn.textContent = '🖐️ Probar prototipo libremente';
+    badge.textContent = 'Video Guiado';
+    if (tourState.captions) $('#subtitleDock').classList.remove('hidden');
+  }
+}
+
+// Botones del reproductor
+$('#startTourBtn').onclick = () => playFromScene(0, true);
+$('#startFreeBtn').onclick = () => setExploreMode(true);
+
+$('#playPauseBtn').onclick = () => {
+  if (tourState.playing) {
+    stopPlayback();
+    toast('Recorrido en pausa. Puedes interactuar libremente o reanudar.');
+  } else {
+    playFromScene(tourState.sceneIndex, true);
+  }
+};
+
+$('#prevSceneBtn').onclick = () => {
+  playFromScene(Math.max(0, tourState.sceneIndex - 1), tourState.playing);
+};
+
+$('#nextSceneBtn').onclick = () => {
+  playFromScene(Math.min(SCENES.length - 1, tourState.sceneIndex + 1), tourState.playing);
+};
+
+$('#restartTourBtn').onclick = () => {
+  db = seed();
+  role = 'admin';
+  page = 'agenda';
+  viewDate = db.clock.slice(0, 10);
+  render();
+  playFromScene(0, true);
+};
+
+$('#chapterSelect').onchange = e => {
+  playFromScene(Number(e.target.value), true);
+};
+
+$('#speedBtn').onclick = () => {
+  const speeds = [1, 1.25, 1.5];
+  const next = speeds[(speeds.indexOf(tourState.speed) + 1) % speeds.length];
+  tourState.speed = next;
+  $('#speedBtn').textContent = next + 'x';
+  toast('Velocidad de reproducción: ' + next + 'x');
+};
+
+$('#toggleCaptionsBtn').onclick = () => {
+  tourState.captions = !tourState.captions;
+  $('#subtitleDock').classList.toggle('hidden', !tourState.captions || tourState.exploring);
+};
+
+$('#exploreToggleBtn').onclick = () => {
+  setExploreMode(!tourState.exploring);
+};
+
+$('#timelineTrack').addEventListener('click', e => {
+  const jumpBtn = e.target.closest('[data-jump-scene]');
+  if (jumpBtn) {
+    playFromScene(Number(jumpBtn.dataset.jumpScene), true);
+    return;
+  }
+  const rect = $('#timelineRail').getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  const targetIdx = Math.round(ratio * (SCENES.length - 1));
+  playFromScene(targetIdx, true);
+});
+
+document.addEventListener('click', e => {
+  const posterJump = e.target.closest('#posterChapters [data-jump-scene]');
+  if (posterJump) {
+    playFromScene(Number(posterJump.dataset.jumpScene), true);
+  }
+});
+
+// Inicialización
+buildTimelineUI();
+render();
+updatePlayerChrome();
+</script>
+</body>
+</html>

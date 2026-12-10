@@ -1,0 +1,12 @@
+{
+ "ronda": 1,
+ "fecha": "2026-12-09",
+ "version": "Rehabilita_Agenda_v3.html (v3.0, antes de COR-10)",
+ "total": 75,
+ "pasan": 73,
+ "fallas": [
+  {"id": "PF-22", "obtenido": "aviso=no · datos originales intactos=True · errores JS=0"},
+  {"id": "SEG-03", "obtenido": "aviso=no · consumos cargados=0"}
+ ],
+ "causa": "El aviso de almacenamiento dañado no se mostraba en la pantalla de inicio de sesión (render() salía antes de storageNotice())."
+}

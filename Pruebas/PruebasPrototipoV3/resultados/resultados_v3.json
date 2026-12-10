@@ -1,0 +1,758 @@
+{
+ "resultados": [
+  {
+   "id": "PF-01",
+   "tipo": "Fiabilidad",
+   "nombre": "Carga inicial y estado válido",
+   "esperado": "Carga sin errores; validState = verdadero",
+   "obtenido": "82 ms; validState=True; errores=0",
+   "ok": true,
+   "ms": 82,
+   "ref": "RF-22, CAL-01"
+  },
+  {
+   "id": "PF-02",
+   "tipo": "Fiabilidad",
+   "nombre": "Cancelación con 5 h 30 min (≥ 4 h)",
+   "esperado": "Sin descuento; estado «cancelada»; horario libre",
+   "obtenido": "A tiempo · 5 h 30 min de anticipación · estado=cancelada · descuentos=[]",
+   "ok": true,
+   "ms": null,
+   "ref": "RN-20, CA-15"
+  },
+  {
+   "id": "PF-03",
+   "tipo": "Fiabilidad",
+   "nombre": "Cancelación exactamente 4 h antes (10:00 → 14:00)",
+   "esperado": "A tiempo (240 min); sin descuento",
+   "obtenido": "A tiempo · 4 h 00 min de anticipación · descuentos=[]",
+   "ok": true,
+   "ms": null,
+   "ref": "RN-20, CA-16"
+  },
+  {
+   "id": "PF-04",
+   "tipo": "Fiabilidad",
+   "nombre": "Cancelación 3 h 59 min antes (10:01 → 14:00)",
+   "esperado": "Cancelación tardía; 1 descuento «cancelación tardía»",
+   "obtenido": "Cancelación tardía · 3 h 59 min de anticipación · descuentos=['cancelación tardía']",
+   "ok": true,
+   "ms": null,
+   "ref": "RN-20, CA-17"
+  },
+  {
+   "id": "PF-05",
+   "tipo": "Fiabilidad",
+   "nombre": "Segundo descuento sobre la misma cita",
+   "esperado": "Rechazo ERR-12; sigue 1 descuento",
+   "obtenido": "Esta cita ya generó un descuento. Cada cita puede generar uno solo. · descuentos=1",
+   "ok": true,
+   "ms": null,
+   "ref": "RN-21, CA-20"
+  },
+  {
+   "id": "PF-06",
+   "tipo": "Fiabilidad",
+   "nombre": "Cancelación del centro registrada por administración",
+   "esperado": "Sin descuento; contacto pendiente",
+   "obtenido": "Canceló el centro · sin descuento · canceladaPor=centro · contactado=False · descuentos=[]",
+   "ok": true,
+   "ms": null,
+   "ref": "RN-22, CA-19"
+  },
+  {
+   "id": "PF-07",
+   "tipo": "Fiabilidad",
+   "nombre": "Inasistencia en paquete (recepción, 9:50)",
+   "esperado": "1 descuento «inasistencia»",
+   "obtenido": "descuentos=['inasistencia']",
+   "ok": true,
+   "ms": null,
+   "ref": "RN-07, CA-18"
+  },
+  {
+   "id": "PF-08",
+   "tipo": "Fiabilidad",
+   "nombre": "Inasistencia en sesión individual",
+   "esperado": "Sin descuento (manejo actual aprobado, PC-10)",
+   "obtenido": "descuentos=[]",
+   "ok": true,
+   "ms": null,
+   "ref": "PC-10"
+  },
+  {
+   "id": "PF-09",
+   "tipo": "Fiabilidad",
+   "nombre": "Recepción intenta revertir un descuento",
+   "esperado": "Rechazo por permisos",
+   "obtenido": "Este rol no tiene permiso para realizar la operación.",
+   "ok": true,
+   "ms": null,
+   "ref": "PER-21"
+  },
+  {
+   "id": "PF-10",
+   "tipo": "Fiabilidad",
+   "nombre": "Administración revierte un descuento con motivo",
+   "esperado": "Consumo revertido; registro conservado",
+   "obtenido": "válidos=[] · total registros=1",
+   "ok": true,
+   "ms": null,
+   "ref": "RN-25, CA-22"
+  },
+  {
+   "id": "PF-11",
+   "tipo": "Fiabilidad",
+   "nombre": "Hora del aviso posterior a la hora actual",
+   "esperado": "Rechazo (validación del campo o ERR-14); la cita no cambia",
+   "obtenido": "«validación del campo (máx. = hora actual)» · estado=reservada",
+   "ok": true,
+   "ms": null,
+   "ref": "ERR-14"
+  },
+  {
+   "id": "PF-12",
+   "tipo": "Fiabilidad",
+   "nombre": "Paciente intenta cancelar una cita ya iniciada",
+   "esperado": "Opción «paciente» deshabilitada (ERR-13)",
+   "obtenido": "opción deshabilitada=True",
+   "ok": true,
+   "ms": null,
+   "ref": "ERR-13"
+  },
+  {
+   "id": "PF-13",
+   "tipo": "Fiabilidad",
+   "nombre": "Tercera reserva en un bloque con dos espacios ocupados",
+   "esperado": "Rechazo por espacio/terapeuta ocupado",
+   "obtenido": "El espacio ya está ocupado en ese bloque.",
+   "ok": true,
+   "ms": null,
+   "ref": "RN-03, CA-01"
+  },
+  {
+   "id": "PF-14",
+   "tipo": "Fiabilidad",
+   "nombre": "Reserva sin sesiones libres (sesión individual ya reservada)",
+   "esperado": "Rechazo ERR-04",
+   "obtenido": "No hay sesiones libres para reservar. Registra una adquisición o libera una cita pendiente.",
+   "ok": true,
+   "ms": null,
+   "ref": "RN-14"
+  },
+  {
+   "id": "PF-15",
+   "tipo": "Fiabilidad",
+   "nombre": "Reserva a 42 días (lunes)",
+   "esperado": "Rechazo por ventana de 30 días",
+   "obtenido": "Solo se reserva desde hoy hasta 30 días después.",
+   "ok": true,
+   "ms": null,
+   "ref": "RN-04"
+  },
+  {
+   "id": "PF-16",
+   "tipo": "Fiabilidad",
+   "nombre": "Abono mayor al saldo ($1,800 sobre $1,700)",
+   "esperado": "Rechazo ERR-06; saldo sin cambio",
+   "obtenido": "«validación del campo: máx. 1700» · saldo=1700.0",
+   "ok": true,
+   "ms": null,
+   "ref": "RN-16, CA-10"
+  },
+  {
+   "id": "PF-17",
+   "tipo": "Fiabilidad",
+   "nombre": "Abono válido reduce solo su compra",
+   "esperado": "COM-002 baja a $1,000; otras compras sin cambio",
+   "obtenido": "COM-002=1000.0 · COM-001=0.0",
+   "ok": true,
+   "ms": null,
+   "ref": "CA-09"
+  },
+  {
+   "id": "PF-18",
+   "tipo": "Fiabilidad",
+   "nombre": "Confirmar dos veces la misma atención (OBS-01)",
+   "esperado": "Un solo consumo y el mensaje «La cita ya está completada»",
+   "obtenido": "consumos=1 · 2.º intento: La cita ya está completada.",
+   "ok": true,
+   "ms": null,
+   "ref": "RF-10, CA-05"
+  },
+  {
+   "id": "PF-19",
+   "tipo": "Fiabilidad",
+   "nombre": "Cambio de precio de catálogo",
+   "esperado": "Compras existentes conservan su precio",
+   "obtenido": "COM-001 antes=1800.0 después=1800.0 · catálogo=2000.0",
+   "ok": true,
+   "ms": null,
+   "ref": "RN-17, CA-12"
+  },
+  {
+   "id": "PF-20",
+   "tipo": "Fiabilidad",
+   "nombre": "Doble clic en «Confirmar cancelación»",
+   "esperado": "Una sola operación y un solo descuento",
+   "obtenido": "movimientos=1 · descuentos=1",
+   "ok": true,
+   "ms": null,
+   "ref": "INT-07"
+  },
+  {
+   "id": "PF-21",
+   "tipo": "Fiabilidad",
+   "nombre": "Persistencia tras recargar el navegador",
+   "esperado": "Se conserva la cancelación tardía y su descuento",
+   "obtenido": "estado=tardia · consumos=1",
+   "ok": true,
+   "ms": null,
+   "ref": "P20"
+  },
+  {
+   "id": "PF-22",
+   "tipo": "Fiabilidad",
+   "nombre": "Datos guardados dañados",
+   "esperado": "Aviso visible; demo temporal; no sobrescribe los datos",
+   "obtenido": "aviso=sí · datos originales intactos=True · errores JS=0",
+   "ok": true,
+   "ms": null,
+   "ref": "RF-23"
+  },
+  {
+   "id": "PF-23",
+   "tipo": "Fiabilidad",
+   "nombre": "Navegador que no permite guardar",
+   "esperado": "Opera en memoria y avisa al usuario",
+   "obtenido": "aviso=«El navegador no permite guardar. La demo funciona en memoria…» · errores JS=0",
+   "ok": true,
+   "ms": null,
+   "ref": "RF-23, ERR-08"
+  },
+  {
+   "id": "PF-24",
+   "tipo": "Fiabilidad",
+   "nombre": "Estrés: 300 operaciones aleatorias",
+   "esperado": "Sin empalmes, sin sesiones negativas, pagos ≤ precio, ≤ 1 descuento por cita, estado válido",
+   "obtenido": "operaciones={'reservar': 141, 'cancelar': 69, 'abonar': 48, 'adquirir': 27, 'rechazos': 62} · citas=84 · consumos=6 · pagos=35 · violaciones=0 · duplicados=0 · validState=True · errores JS=0",
+   "ok": true,
+   "ms": 1.0,
+   "ref": "CAL-01"
+  },
+  {
+   "id": "PF-25",
+   "tipo": "Fiabilidad",
+   "nombre": "Tiempo por operación (guardar + redibujar) durante el estrés",
+   "esperado": "P95 ≤ 300 ms en el navegador (meta interna del prototipo)",
+   "obtenido": "promedio=1.0 ms · P95=1.5 ms · máximo=13.1 ms",
+   "ok": true,
+   "ms": 1.5,
+   "ref": "REN-02 (referencial)"
+  },
+  {
+   "id": "PF-26",
+   "tipo": "Fiabilidad",
+   "nombre": "Tiempo de dibujo de la agenda (50 repeticiones)",
+   "esperado": "P95 ≤ 100 ms",
+   "obtenido": "promedio=0.9 ms · P95=1.5 ms",
+   "ok": true,
+   "ms": 1.5,
+   "ref": "REN-01 (referencial)"
+  },
+  {
+   "id": "PF-27",
+   "tipo": "Fiabilidad",
+   "nombre": "Reinicio de la demostración",
+   "esperado": "Vuelve a los 5 ejemplos iniciales",
+   "obtenido": "citas=5 · consumos=0",
+   "ok": true,
+   "ms": null,
+   "ref": "—"
+  },
+  {
+   "id": "PF-28",
+   "tipo": "Fiabilidad",
+   "nombre": "Reprogramación tardía a petición del paciente (paquete, 3 h 30 min)",
+   "esperado": "Vista previa «Reprogramación tardía»; la cita original cuenta como cancelación tardía (−1); nueva cita reservada",
+   "obtenido": "Reprogramación tardía · 3 h 30 min de anticipación · original=tardia · descuentos=['cancelación tardía'] · nueva=reservada ",
+   "ok": true,
+   "ms": null,
+   "ref": "PC-11, RN-26, CA-24"
+  },
+  {
+   "id": "PF-29",
+   "tipo": "Fiabilidad",
+   "nombre": "Reprogramación con menos de 4 h solicitada por el centro",
+   "esperado": "Sin descuento; la cita original queda «reprogramada»",
+   "obtenido": "Cambio solicitado por el centro · sin descuento · original=reprogramada · descuentos=[] ",
+   "ok": true,
+   "ms": null,
+   "ref": "PC-11, CA-24"
+  },
+  {
+   "id": "PF-30",
+   "tipo": "Fiabilidad",
+   "nombre": "Reprogramación a tiempo (5 h 30 min)",
+   "esperado": "Sin descuento; la reserva pasa a la nueva cita",
+   "obtenido": "Reprogramación a tiempo · 5 h 30 min de anticipación · original=reprogramada · descuentos=[] ",
+   "ok": true,
+   "ms": null,
+   "ref": "PC-11"
+  },
+  {
+   "id": "PF-31",
+   "tipo": "Fiabilidad",
+   "nombre": "Reprogramación tardía de una sesión individual",
+   "esperado": "Sin descuento (manejo actual, PC-10)",
+   "obtenido": "Reprogramación tardía · sesión individual · original=reprogramada · descuentos=[] ",
+   "ok": true,
+   "ms": null,
+   "ref": "PC-10, PC-11"
+  },
+  {
+   "id": "PF-32",
+   "tipo": "Fiabilidad",
+   "nombre": "Aviso 10:00 registrado a las 10:07 (cita 14:00)",
+   "esperado": "Conserva la sesión; se guardan la hora del aviso y la de captura",
+   "obtenido": "A tiempo · 4 h 00 min de anticipación · aviso=10:00 · captura=10:07 · descuentos=[]",
+   "ok": true,
+   "ms": null,
+   "ref": "PC-12, RN-27, CA-25"
+  },
+  {
+   "id": "PF-33",
+   "tipo": "Fiabilidad",
+   "nombre": "Reversión de un descuento justificado (administración)",
+   "esperado": "Movimiento original conservado; registra quién, cuándo y por qué",
+   "obtenido": "registros=1 · válidos=0 · quién=Miguel Herrera · Administración · cuándo=10:01 · motivo=Emergencia médica comprobada · movimientos=['Descuento revertido', 'Cancelación tardía · descuento']",
+   "ok": true,
+   "ms": null,
+   "ref": "PC-13, RN-25, CA-22"
+  },
+  {
+   "id": "PI-01",
+   "tipo": "Interfaz",
+   "nombre": "Navegación por rol",
+   "esperado": "Admin. y recepción: 5 pantallas; terapeuta: Agenda y Reglas",
+   "obtenido": "admin=5 · recepción=5 · terapeuta=['Agenda', 'Reglas y equipo']",
+   "ok": true,
+   "ms": null,
+   "ref": "PER-04"
+  },
+  {
+   "id": "PI-02",
+   "tipo": "Interfaz",
+   "nombre": "Todas las vistas se dibujan para cada rol (15 combinaciones)",
+   "esperado": "Sin errores; contenido visible",
+   "obtenido": "fallas=ninguna · errores JS=0",
+   "ok": true,
+   "ms": null,
+   "ref": "INT-01 a INT-05"
+  },
+  {
+   "id": "PI-03",
+   "tipo": "Interfaz",
+   "nombre": "El terapeuta no ve importes",
+   "esperado": "Ningún monto en agenda ni en detalle",
+   "obtenido": "agenda con $=False · detalle con $=False",
+   "ok": true,
+   "ms": null,
+   "ref": "PER-03, PER-15"
+  },
+  {
+   "id": "PI-04",
+   "tipo": "Interfaz",
+   "nombre": "Campos de formularios con etiqueta asociada",
+   "esperado": "Todos los campos tienen <label for> o aria-label",
+   "obtenido": "Nueva cita: ok; Paciente: ok; Abono: ok; Cancelación: ok; Bloqueo: ok; Adquisición: ok",
+   "ok": true,
+   "ms": null,
+   "ref": "CAL-04 (accesibilidad)"
+  },
+  {
+   "id": "PI-05",
+   "tipo": "Interfaz",
+   "nombre": "Botones con texto o nombre accesible",
+   "esperado": "Ningún botón vacío",
+   "obtenido": "botones sin nombre=0",
+   "ok": true,
+   "ms": null,
+   "ref": "Accesibilidad"
+  },
+  {
+   "id": "PI-06",
+   "tipo": "Interfaz",
+   "nombre": "Cerrar diálogo con Escape",
+   "esperado": "El diálogo se cierra",
+   "obtenido": "cerrado=True",
+   "ok": true,
+   "ms": null,
+   "ref": "Usabilidad"
+  },
+  {
+   "id": "PI-07",
+   "tipo": "Interfaz",
+   "nombre": "La vista previa cambia al elegir quién cancela",
+   "esperado": "Rojo (tardía) → neutro (centro)",
+   "obtenido": "paciente=«verdict red» · centro=«verdict »",
+   "ok": true,
+   "ms": null,
+   "ref": "RF-27"
+  },
+  {
+   "id": "PI-08",
+   "tipo": "Interfaz",
+   "nombre": "Mensaje de error al omitir el motivo",
+   "esperado": "Error visible junto al formulario; datos conservados",
+   "obtenido": "«(validación nativa del navegador)» · diálogo abierto=True",
+   "ok": true,
+   "ms": null,
+   "ref": "ERR-01"
+  },
+  {
+   "id": "PI-09",
+   "tipo": "Interfaz",
+   "nombre": "Simulador de la regla de 4 horas (6 ejemplos)",
+   "esperado": "Cada botón muestra el resultado esperado",
+   "obtenido": "A tiempo · 6 h 00 min de anticipación · A tiempo · 4 h 00 min de anticipación · Cancelación tardía · 3 h 59 min de anticipación · Inasistencia · se descuenta 1 sesión · Canceló el centro · sin descuento",
+   "ok": true,
+   "ms": null,
+   "ref": "INT-05"
+  },
+  {
+   "id": "PI-10",
+   "tipo": "Interfaz",
+   "nombre": "Aviso (toast) de confirmación tras cancelar",
+   "esperado": "Mensaje visible con el resultado",
+   "obtenido": "«Cancelación registrada sin descuento. El horario quedó disponible.»",
+   "ok": true,
+   "ms": null,
+   "ref": "RF-27"
+  },
+  {
+   "id": "PI-11",
+   "tipo": "Interfaz",
+   "nombre": "Diseño adaptable a 1440×900",
+   "esperado": "Sin desplazamiento horizontal; diálogo dentro de pantalla",
+   "obtenido": "desborde máx.=0px (ninguno) · diálogo x=400–1040 de 1440",
+   "ok": true,
+   "ms": null,
+   "ref": "RES-01, CAL-08"
+  },
+  {
+   "id": "PI-12",
+   "tipo": "Interfaz",
+   "nombre": "Diseño adaptable a 1024×768",
+   "esperado": "Sin desplazamiento horizontal; diálogo dentro de pantalla",
+   "obtenido": "desborde máx.=0px (ninguno) · diálogo x=192–832 de 1024",
+   "ok": true,
+   "ms": null,
+   "ref": "RES-01, CAL-08"
+  },
+  {
+   "id": "PI-13",
+   "tipo": "Interfaz",
+   "nombre": "Diseño adaptable a 768×1024",
+   "esperado": "Sin desplazamiento horizontal; diálogo dentro de pantalla",
+   "obtenido": "desborde máx.=0px (ninguno) · diálogo x=64–704 de 768",
+   "ok": true,
+   "ms": null,
+   "ref": "RES-01, CAL-08"
+  },
+  {
+   "id": "PI-14",
+   "tipo": "Interfaz",
+   "nombre": "Diseño adaptable a 390×844",
+   "esperado": "Sin desplazamiento horizontal; diálogo dentro de pantalla",
+   "obtenido": "desborde máx.=0px (ninguno) · diálogo x=17–373 de 390",
+   "ok": true,
+   "ms": null,
+   "ref": "RES-01, CAL-08"
+  },
+  {
+   "id": "PI-15",
+   "tipo": "Interfaz",
+   "nombre": "Contraste de color (WCAG 2.1 AA, texto normal ≥ 4.5:1)",
+   "esperado": "Todas las combinaciones ≥ 4.5:1",
+   "obtenido": "Texto principal 11.61:1 · Texto secundario 5.63:1 · Texto secundario s/ fondo 5.23:1 · Botón primario 6.32:1 · Etiqueta de estado 6.22:1 · Aviso ámbar 6.09:1 · Etiqueta −1 sesión 7.14:1 · Celda vacía «+ Reservar» 5.27:1",
+   "ok": true,
+   "ms": null,
+   "ref": "Accesibilidad"
+  },
+  {
+   "id": "SES-01",
+   "tipo": "Sesión",
+   "nombre": "Al abrir el prototipo se pide iniciar sesión",
+   "esperado": "Pantalla de inicio visible; ningún dato del centro en pantalla",
+   "obtenido": "inicio visible=True · texto de la aplicación=0 caracteres",
+   "ok": true,
+   "ms": null,
+   "ref": "RF-01, PER-01"
+  },
+  {
+   "id": "SES-02",
+   "tipo": "Sesión",
+   "nombre": "Inicio de sesión de las cinco cuentas (usuario + PIN)",
+   "esperado": "Cada persona entra con su cuenta y ve las pantallas de su rol",
+   "obtenido": "miguel: Miguel Herrera · Administración (5 pantallas) | elena: Elena Ramírez · Recepción (5 pantallas) | ana: Ana López · Terapeuta (2 pantallas) | diego: Diego Ruiz · Terapeuta (2 pantallas) | sofia: Sofía Pérez · Terapeuta (2 pantallas)",
+   "ok": true,
+   "ms": null,
+   "ref": "RF-01, AC-09"
+  },
+  {
+   "id": "SES-03",
+   "tipo": "Sesión",
+   "nombre": "Cada terapeuta ve solo sus citas",
+   "esperado": "Ana, Diego y Sofía ven únicamente las citas asignadas a cada uno",
+   "obtenido": "visibles={'ana': 2, 'diego': 2, 'sofia': 1} · asignadas={'ana': 2, 'diego': 2, 'sofia': 1}",
+   "ok": true,
+   "ms": null,
+   "ref": "PER-04, AC-09"
+  },
+  {
+   "id": "SES-04",
+   "tipo": "Sesión",
+   "nombre": "PIN incorrecto o usuario inexistente",
+   "esperado": "Mismo mensaje genérico (no revela qué cuentas existen); sin sesión",
+   "obtenido": "PIN incorrecto=«Usuario o PIN incorrectos.» · usuario inexistente=«Usuario o PIN incorrectos.» · sin sesión=True",
+   "ok": true,
+   "ms": null,
+   "ref": "Seguridad"
+  },
+  {
+   "id": "SES-05",
+   "tipo": "Sesión",
+   "nombre": "Cinco intentos fallidos bloquean la cuenta",
+   "esperado": "Bloqueo de 60 s; el PIN correcto se rechaza mientras dura",
+   "obtenido": "5.º intento=«Demasiados intentos. La cuenta queda bloqueada 60 s.» · PIN correcto durante el bloqueo=«Cuenta bloqueada por intentos fallidos. Intenta de nuevo en 60 s.» · sin sesión=True",
+   "ok": true,
+   "ms": null,
+   "ref": "Seguridad"
+  },
+  {
+   "id": "SES-06",
+   "tipo": "Sesión",
+   "nombre": "El bloqueo se conserva al recargar la página",
+   "esperado": "Sigue bloqueada tras recargar",
+   "obtenido": "tras recargar=«Cuenta bloqueada por intentos fallidos. Intenta de nuevo en 60 s.»",
+   "ok": true,
+   "ms": null,
+   "ref": "Seguridad"
+  },
+  {
+   "id": "SES-07",
+   "tipo": "Sesión",
+   "nombre": "Recargar la página cierra la sesión",
+   "esperado": "La sesión no se guarda en el navegador; se vuelve a pedir el PIN",
+   "obtenido": "inicio visible tras recargar=True · sesión en almacenamiento=False",
+   "ok": true,
+   "ms": null,
+   "ref": "Seguridad"
+  },
+  {
+   "id": "SES-08",
+   "tipo": "Sesión",
+   "nombre": "Cierre automático tras 5 minutos sin uso (tableta)",
+   "esperado": "A los 4 min 30 s sigue abierta; a los 5 min 30 s se cierra y queda registrado",
+   "obtenido": "4:30 abierta=True · 5:30 cerrada=True · aviso=«La sesión se cerró tras 5 minutos sin uso.» · movimiento=«Sesión cerrada por inactividad»",
+   "ok": true,
+   "ms": null,
+   "ref": "AC-09, FUE-10"
+  },
+  {
+   "id": "SES-09",
+   "tipo": "Sesión",
+   "nombre": "Inicio y cierre de sesión quedan en Movimientos",
+   "esperado": "Dos movimientos con la persona",
+   "obtenido": "['Cierre de sesión · Elena Ramírez · Recepción', 'Inicio de sesión · Elena Ramírez · Recepción']",
+   "ok": true,
+   "ms": null,
+   "ref": "AC-09, RF-22"
+  },
+  {
+   "id": "SES-10",
+   "tipo": "Sesión",
+   "nombre": "Sin sesión no se puede operar",
+   "esperado": "Toda operación pide iniciar sesión",
+   "obtenido": "registrar paciente: Inicia sesión para continuar. · cancelar: Inicia sesión para continuar.",
+   "ok": true,
+   "ms": null,
+   "ref": "PER-01"
+  },
+  {
+   "id": "SES-11",
+   "tipo": "Sesión",
+   "nombre": "El historial identifica quién realizó cada operación",
+   "esperado": "Cada movimiento lleva persona y rol (Elena, Ana, Miguel)",
+   "obtenido": "Descuento revertido · Miguel Herrera · Administración | Atención confirmada · Ana López · Terapeuta | Llegada registrada · Elena Ramírez · Recepción | Cancelación tardía · descuento · Elena Ramírez · Recepción",
+   "ok": true,
+   "ms": null,
+   "ref": "AC-09 (FUE-12), RF-22"
+  },
+  {
+   "id": "SES-12",
+   "tipo": "Sesión",
+   "nombre": "Un terapeuta no consulta ni confirma citas de otro",
+   "esperado": "Diego no abre la cita de Ana ni confirma su atención",
+   "obtenido": "detalle: Solo puedes consultar tu propia agenda. · confirmar: Solo puedes confirmar tus propias atenciones.",
+   "ok": true,
+   "ms": null,
+   "ref": "PER-07"
+  },
+  {
+   "id": "MOD-01",
+   "tipo": "Pacientes",
+   "nombre": "Registrar un paciente válido",
+   "esperado": "Se crea el paciente y el movimiento con la persona",
+   "obtenido": "pacientes=5 · registrado por=Miguel Herrera · Administración",
+   "ok": true,
+   "ms": null,
+   "ref": "RF-02"
+  },
+  {
+   "id": "MOD-02",
+   "tipo": "Pacientes",
+   "nombre": "Posible duplicado (mismo nombre sin acentos y fecha)",
+   "esperado": "Aviso de coincidencia; no se crea sin confirmar",
+   "obtenido": "aviso=sí · pacientes=5",
+   "ok": true,
+   "ms": null,
+   "ref": "RN-18 (datos), CA-07"
+  },
+  {
+   "id": "MOD-03",
+   "tipo": "Pacientes",
+   "nombre": "Datos inválidos (fecha futura y teléfono con letras)",
+   "esperado": "El formulario no se envía",
+   "obtenido": "campos inválidos=['dob', 'phone'] · pacientes=5",
+   "ok": true,
+   "ms": null,
+   "ref": "DAT-01"
+  },
+  {
+   "id": "MOD-04",
+   "tipo": "Paquetes y pagos",
+   "nombre": "Registrar la compra de un paquete de 5",
+   "esperado": "Compra con el precio vigente y saldo pendiente completo",
+   "obtenido": "compras de PAC-003=2 · precio=1800.0 · saldo=1800.0",
+   "ok": true,
+   "ms": null,
+   "ref": "RF-15"
+  },
+  {
+   "id": "MOD-05",
+   "tipo": "Paquetes y pagos",
+   "nombre": "Abono de cero o negativo",
+   "esperado": "Rechazado; el saldo no cambia",
+   "obtenido": "cero rechazado=True · negativo rechazado=True · saldo=1700.0",
+   "ok": true,
+   "ms": null,
+   "ref": "RF-17, ERR-06"
+  },
+  {
+   "id": "MOD-06",
+   "tipo": "Reglas y equipo",
+   "nombre": "Bloqueo de un terapeuta sobre una cita existente",
+   "esperado": "La cita se conserva y queda señalada para reorganizar",
+   "obtenido": "bloqueos=1 · citas señaladas=['CIT-001']",
+   "ok": true,
+   "ms": null,
+   "ref": "RN-09"
+  },
+  {
+   "id": "MOD-07",
+   "tipo": "Reglas y equipo",
+   "nombre": "Recepción intenta bloquear horarios o cambiar precios",
+   "esperado": "Rechazo por permisos",
+   "obtenido": "bloqueo: Este rol no tiene permiso para realizar la operación. · precio: Este rol no tiene permiso para realizar la operación.",
+   "ok": true,
+   "ms": null,
+   "ref": "PER-12, PER-18"
+  },
+  {
+   "id": "SEG-01",
+   "tipo": "Seguridad",
+   "nombre": "Inyección de HTML/JS en nombre, motivo, referencia y bloqueo (4 cargas)",
+   "esperado": "Se muestra como texto; no se ejecuta código",
+   "obtenido": "código ejecutado=False · elementos inyectados=0 · pacientes con carga=3",
+   "ok": true,
+   "ms": null,
+   "ref": "XSS · CAL-05"
+  },
+  {
+   "id": "SEG-02",
+   "tipo": "Seguridad",
+   "nombre": "Carga maliciosa guardada directamente en el almacenamiento",
+   "esperado": "Al cargarla y mostrarla no se ejecuta",
+   "obtenido": "código ejecutado=False · imágenes inyectadas=0",
+   "ok": true,
+   "ms": null,
+   "ref": "XSS almacenado"
+  },
+  {
+   "id": "SEG-03",
+   "tipo": "Seguridad",
+   "nombre": "Datos manipulados en el almacenamiento (más sesiones consumidas que adquiridas)",
+   "esperado": "Se rechazan: aviso y demostración temporal sin los datos alterados",
+   "obtenido": "aviso=sí · consumos cargados=0",
+   "ok": true,
+   "ms": null,
+   "ref": "Integridad · CAL-01"
+  },
+  {
+   "id": "SEG-04",
+   "tipo": "Seguridad",
+   "nombre": "Intento de escalar privilegios o contaminar objetos desde el almacenamiento",
+   "esperado": "No hay sesión ni rol cargados; Object.prototype intacto",
+   "obtenido": "inicio visible=True · sesión=None · contaminado=None",
+   "ok": true,
+   "ms": null,
+   "ref": "Seguridad"
+  },
+  {
+   "id": "SEG-05",
+   "tipo": "Seguridad",
+   "nombre": "Recepción intenta ajustar el reloj, reiniciar datos, revertir o cambiar precios",
+   "esperado": "Rechazado; el reloj y los datos no cambian",
+   "obtenido": "{'reloj': 'Este rol no tiene permiso para realizar la operación.', 'reiniciar': 'clic', 'revertir': 'Este rol no tiene permiso para realizar la operación.', 'precio': 'Este rol no tiene permiso para realizar la operación.'} · reloj=08:30 · citas=5",
+   "ok": true,
+   "ms": null,
+   "ref": "Integridad de la regla de 4 h"
+  },
+  {
+   "id": "SEG-06",
+   "tipo": "Seguridad",
+   "nombre": "Terapeuta intenta registrar pacientes, compras, abonos o cancelar",
+   "esperado": "Todas las operaciones rechazadas por permisos",
+   "obtenido": "{'paciente': 'Este rol no tiene permiso para realizar la operación.', 'compra': 'Este rol no tiene permiso para realizar la operación.', 'abono': 'Este rol no tiene permiso para realizar la operación.', 'cancelar': 'Este rol no tiene permiso para realizar la operación.'}",
+   "ok": true,
+   "ms": null,
+   "ref": "PER-02, PER-05, PER-13"
+  },
+  {
+   "id": "SEG-07",
+   "tipo": "Seguridad",
+   "nombre": "Entradas extremas (nombre de 300 caracteres, importe 1e9)",
+   "esperado": "El nombre se limita a 100 caracteres; el importe se rechaza",
+   "obtenido": "longitud aceptada=100 · importe rechazado=True · saldo=1700.0",
+   "ok": true,
+   "ms": null,
+   "ref": "DAT-01, ERR-06"
+  },
+  {
+   "id": "SEG-08",
+   "tipo": "Seguridad",
+   "nombre": "Los PIN no aparecen en claro en el código ni en el almacenamiento",
+   "esperado": "Solo se guardan hashes SHA-256; nada en localStorage",
+   "obtenido": "PIN en el código=ninguno · claves en almacenamiento=['proto:rehabilita-agenda:v3']",
+   "ok": true,
+   "ms": null,
+   "ref": "Seguridad"
+  }
+ ],
+ "hallazgos": {
+  "offline_crack_ms": 2.6,
+  "offline_crack_found": true
+ }
+}

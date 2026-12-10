@@ -1,0 +1,880 @@
+﻿<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rehabilita Agenda v2 · Pitch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#183e43;--muted:#566b6f;--teal:#176b64;--teal-d:#12564f;--teal-l:#2bb59b;--mint:#e4f0e9;--mint2:#7ee2c6;
+  --blue:#e7effa;--line:#dde5e2;--bg:#f6f7f3;--amber:#895719;--amber-l:#fbf0dc;--red:#a33636;--red-l:#fbe9e9;
+  --sky:#7fb0b5;--night:#102a2e;--night2:#0c2124;--night3:#16373c;--ease:cubic-bezier(.16,1,.3,1)
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night2);color:var(--ink);font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.display{font-family:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;margin:0}
+p{margin:0}
+button{font:inherit;cursor:pointer}
+
+/* ---------- Escenario 16:9 ---------- */
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%;overflow:hidden;background:var(--bg);transition:background-color 1.1s ease;box-shadow:0 30px 120px rgba(0,0,0,.5)}
+#stage.dark{background:var(--night)}
+
+/* Fondo que se transforma entre diapositivas (efecto «morph») */
+.bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75;transition:transform 1.5s cubic-bezier(.65,0,.35,1),background-color 1.5s ease,opacity 1.5s ease;will-change:transform}
+.b1{width:760px;height:760px;background:#d8ece3}
+.b2{width:620px;height:620px;background:#dfe9f7}
+.b3{width:520px;height:520px;background:#f3e9d6}
+#stage.dark .b1{background:#1d5a55;opacity:.55}
+#stage.dark .b2{background:#173f52;opacity:.5}
+#stage.dark .b3{background:#2a4a3c;opacity:.35}
+.mark{position:absolute;width:560px;height:620px;transition:transform 1.6s cubic-bezier(.65,0,.35,1),opacity 1.2s ease;opacity:.16}
+.mark i{position:absolute;width:350px;height:490px;border:96px solid var(--teal);border-radius:50%;transform:rotate(30deg)}
+.mark i+i{left:170px;top:170px;border-color:var(--sky)}
+#stage.dark .mark{opacity:.22}
+.grain{position:absolute;inset:0;background-image:radial-gradient(rgba(24,62,67,.08) 1.2px,transparent 1.2px);background-size:28px 28px;opacity:.6;transition:opacity 1s}
+#stage.dark .grain{background-image:radial-gradient(rgba(255,255,255,.06) 1.2px,transparent 1.2px)}
+
+/* ---------- Diapositivas ---------- */
+.slide{position:absolute;inset:0;padding:96px 140px 110px;display:none;flex-direction:column;will-change:transform,opacity}
+.slide.on,.slide.leaving{display:flex}
+.slide.dark{color:#eef6f3}
+.slide .notes{display:none}
+.kicker{font:800 17px/1 "Plus Jakarta Sans",system-ui;letter-spacing:4px;text-transform:uppercase;color:var(--teal);display:flex;align-items:center;gap:14px}
+.kicker:before{content:"";width:34px;height:3px;border-radius:3px;background:currentColor}
+.dark .kicker{color:var(--mint2)}
+h2.t{font-size:70px;line-height:1.05;letter-spacing:-2.4px;margin-top:22px;font-weight:800}
+h2.t em{font-style:normal;color:var(--teal)}
+.dark h2.t em{color:var(--mint2)}
+.lead{font-size:27px;line-height:1.45;color:var(--muted);max-width:1180px}
+.dark .lead{color:#b9d3cd}
+.card{background:#fff;border:1px solid var(--line);border-radius:26px;padding:32px 34px;box-shadow:0 18px 50px rgba(21,62,67,.08)}
+.dark .card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);box-shadow:none}
+.row{display:flex;gap:28px}
+.grid{display:grid;gap:26px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 16px;font-weight:700;font-size:17px;background:var(--mint);color:var(--teal-d)}
+.pill.dark{background:rgba(126,226,198,.14);color:var(--mint2)}
+.num{font-family:"Plus Jakarta Sans";font-weight:800;letter-spacing:-2px;line-height:1}
+.muted{color:var(--muted)}
+.dark .muted{color:#a9c6bf}
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-size:19px;color:var(--muted)}
+.dark .foot{color:#a9c6bf}
+.step{visibility:hidden}
+.step.shown{visibility:visible}
+
+/* 1 · Portada */
+.cover-title{font-size:150px;line-height:.92;letter-spacing:-6px;font-weight:800;margin-top:40px}
+.cover-title em{display:block;font-style:normal;color:var(--mint2)}
+.cover-sub{font-size:32px;color:#cfe3dd;margin-top:34px;max-width:900px;line-height:1.4}
+.utm{width:76px;height:76px;border-radius:16px;background:#fff;padding:6px;object-fit:contain}
+.float-stack{position:absolute;right:110px;top:150px;width:760px;height:760px}
+.float-stack .shot{position:absolute;border-radius:22px;box-shadow:0 40px 90px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.18);background:#fff;object-fit:cover;object-position:top}
+.fs1{width:640px;height:470px;right:0;top:40px;animation:float1 9s ease-in-out infinite}
+.fs2{width:330px;height:365px;left:0;top:330px;animation:float2 8s ease-in-out infinite}
+.fs3{width:300px;height:332px;right:40px;top:390px;animation:float1 10s ease-in-out -3s infinite}
+@keyframes float1{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-16px) rotate(.6deg)}}
+@keyframes float2{0%,100%{transform:translateY(0) rotate(2deg)}50%{transform:translateY(14px) rotate(.4deg)}}
+.badge-live{display:inline-flex;align-items:center;gap:10px;background:rgba(126,226,198,.12);border:1px solid rgba(126,226,198,.35);color:var(--mint2);border-radius:999px;padding:10px 18px;font-weight:700;font-size:18px;margin-top:36px}
+.badge-live i{width:10px;height:10px;border-radius:50%;background:var(--mint2);box-shadow:0 0 0 0 rgba(126,226,198,.6);animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(126,226,198,.55)}80%,100%{box-shadow:0 0 0 14px rgba(126,226,198,0)}}
+
+/* 2 · Problema */
+.pain{display:flex;flex-direction:column;gap:16px}
+.pain .ico{width:72px;height:72px;border-radius:20px;display:grid;place-items:center;font-size:34px;background:var(--red-l);color:var(--red)}
+.pain h3{font-size:30px;letter-spacing:-.6px}
+.pain p{font-size:20px;color:var(--muted);line-height:1.45}
+.spark{margin-top:34px;display:flex;align-items:center;gap:28px;background:var(--night);color:#eef6f3;border-radius:26px;padding:30px 38px}
+.spark b{font-size:30px;font-family:"Plus Jakarta Sans";letter-spacing:-.5px}
+.spark .q{font-size:62px;line-height:1;color:var(--mint2);font-family:Georgia,serif}
+.spark p{font-size:21px;color:#b9d3cd;margin-top:6px}
+
+/* 3 · Avance */
+.tl{position:relative;margin-top:80px;height:330px}
+.tl svg{position:absolute;inset:0;overflow:visible}
+.ms{position:absolute;width:300px}
+.ms .dot{width:30px;height:30px;border-radius:50%;background:#fff;border:7px solid var(--teal);box-shadow:0 0 0 8px rgba(23,107,100,.12)}
+.ms .when{font:800 16px/1 "Plus Jakarta Sans";letter-spacing:2.5px;text-transform:uppercase;color:var(--teal);margin:18px 0 8px}
+.ms h3{font-size:30px;letter-spacing:-.6px}
+.ms p{font-size:20px;color:var(--muted);line-height:1.45;margin-top:8px}
+.ms.now .dot{background:var(--teal);animation:ping2 2s infinite}
+.ms.next .dot{border-style:dashed;border-color:var(--sky)}
+.ms.next .when{color:var(--sky)}
+@keyframes ping2{0%{box-shadow:0 0 0 0 rgba(23,107,100,.45)}80%,100%{box-shadow:0 0 0 22px rgba(23,107,100,0)}}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:auto}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px 28px}
+.kpi .num{font-size:58px;color:var(--teal)}
+.kpi>span{display:block;font-size:18px;color:var(--muted);margin-top:8px}
+
+/* 4 · v1 → v2 */
+.diff{display:grid;grid-template-columns:330px 1fr 70px 1fr;align-items:center;gap:22px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px 26px;margin-top:16px}
+.diff b.k{font-size:23px;font-family:"Plus Jakarta Sans";letter-spacing:-.4px}
+.v1{background:#f3f4f1;border-radius:14px;padding:14px 18px;font-size:19px;color:var(--muted);line-height:1.35}
+.v1 small,.v2 small{display:block;font:800 12px/1 "Plus Jakarta Sans";letter-spacing:2px;margin-bottom:6px}
+.v2{background:var(--mint);border-radius:14px;padding:14px 18px;font-size:19px;color:var(--teal-d);line-height:1.35;font-weight:600}
+.arrow{width:54px;height:54px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:26px;justify-self:center}
+.cr{position:absolute;right:140px;top:100px;text-align:right}
+.cr .num{font-size:120px;color:var(--teal)}
+.cr span{font-size:20px;color:var(--muted)}
+
+/* 5 · Regla de 4 horas */
+.rule{display:grid;grid-template-columns:1.35fr 1fr;gap:34px;margin-top:40px;flex:1;min-height:0}
+.track{position:relative;height:150px;margin:40px 10px 10px}
+.zone{position:absolute;top:44px;height:62px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px}
+.z-ok{background:#dcefe5;color:var(--teal-d)}
+.z-late{background:#f6dcdc;color:var(--red)}
+.z-cita{background:var(--night);color:#fff}
+.tick{position:absolute;top:118px;transform:translateX(-50%);white-space:nowrap;font:700 17px/1 Inter;color:var(--muted)}
+.tick.strong{color:var(--ink);font-size:19px}
+.limit{position:absolute;top:22px;bottom:30px;width:3px;background:var(--ink);border-radius:3px}
+.limit span{position:absolute;top:-28px;left:50%;transform:translateX(-50%);white-space:nowrap;font:800 15px/1 "Plus Jakarta Sans";letter-spacing:1.5px;color:var(--ink)}
+.knob{position:absolute;top:30px;width:0;height:90px;transition:left .55s var(--ease)}
+.knob.drag{transition:none}
+.knob i{position:absolute;left:-17px;top:0;width:34px;height:90px;border-radius:17px;background:#fff;border:4px solid var(--ink);box-shadow:0 10px 24px rgba(24,62,67,.25)}
+.knob b{position:absolute;left:50%;top:-46px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:6px 12px;font-size:18px;white-space:nowrap}
+input.range{width:100%;margin-top:6px;accent-color:var(--teal);height:28px}
+.presets{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.presets button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:12px 20px;font-size:18px;font-weight:600;color:var(--ink);transition:all .25s var(--ease)}
+.presets button:hover{border-color:var(--teal);transform:translateY(-2px)}
+.presets button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.who{display:flex;width:max-content;background:#eef2ef;border-radius:14px;padding:5px;gap:4px;margin-top:18px}
+.who button{border:0;background:transparent;border-radius:10px;padding:10px 18px;font-size:18px;font-weight:600;color:var(--muted);transition:all .25s;white-space:nowrap}
+.who button.on{background:#fff;color:var(--ink);box-shadow:0 4px 12px rgba(24,62,67,.12)}
+.verdict{border-radius:26px;padding:34px 36px;border:2px solid;transition:background-color .45s,border-color .45s,color .45s;display:flex;flex-direction:column;gap:14px}
+.verdict.ok{background:#e6f3ec;border-color:#8cc7ad;color:var(--teal-d)}
+.verdict.late{background:#fbeaea;border-color:#e2a3a3;color:#8d2b2b}
+.verdict.center{background:#e8f0fa;border-color:#9dbbe0;color:#24476e}
+.verdict .vt{font:800 34px/1.12 "Plus Jakarta Sans";letter-spacing:-.8px}
+.verdict .vd{font-size:21px;line-height:1.45;color:inherit;opacity:.9}
+.verdict .delta{font:800 64px/1 "Plus Jakarta Sans";letter-spacing:-2px}
+.dots{display:flex;gap:12px;margin-top:6px}
+.dots i{width:38px;height:38px;border-radius:50%;transition:background-color .45s,transform .45s var(--ease);background:#cfe3d9}
+.dots i.used{background:#8a9b9e}
+.dots i.res{background:#d9a54b}
+.dots i.free{background:var(--teal-l)}
+.dots i.pen{background:var(--red);transform:scale(1.18)}
+.vlegend{display:flex;gap:16px;font-size:15px;color:inherit;opacity:.85;flex-wrap:wrap}
+.vlegend span:before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.flash{animation:flash .6s var(--ease)}
+@keyframes flash{0%{transform:scale(.97)}60%{transform:scale(1.015)}100%{transform:scale(1)}}
+
+/* 6 · Demo */
+.slide.demo{padding:64px 80px 96px}
+.demo-wrap{display:grid;grid-template-columns:1fr 380px;gap:30px;margin-top:26px;flex:1;min-height:0}
+.browser{background:var(--night3);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:12px;display:flex;flex-direction:column;box-shadow:0 40px 100px rgba(0,0,0,.45)}
+.browser .bar{display:flex;align-items:center;gap:10px;padding:4px 10px 12px;color:#b9d3cd;font-size:15px}
+.browser .bar i{width:13px;height:13px;border-radius:50%;display:inline-block}
+.browser .url{flex:1;text-align:center;background:rgba(255,255,255,.07);border-radius:9px;padding:6px 12px;font-family:ui-monospace,Consolas,monospace;font-size:14px;color:var(--mint2)}
+.browser iframe{flex:1;width:100%;border:0;border-radius:14px;background:var(--night2)}
+.side{display:flex;flex-direction:column;gap:16px;min-height:0}
+.chap{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#eef6f3;border-radius:16px;padding:14px 16px;font-size:18px;font-weight:600;transition:all .25s var(--ease)}
+.chap b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(126,226,198,.15);color:var(--mint2);font-size:15px;flex-shrink:0}
+.chap small{display:block;font-weight:500;color:#9fbfb8;font-size:14px;margin-top:2px}
+.chap:hover{background:rgba(255,255,255,.11);transform:translateX(4px)}
+.chap.on{background:var(--teal);border-color:var(--teal-l)}
+.chap.on b{background:#fff;color:var(--teal)}
+.ctrl{display:flex;gap:10px}
+.ctrl button{flex:1;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:12px;font-weight:700;font-size:16px}
+.ctrl button.main{background:var(--teal);border-color:var(--teal-l)}
+.caption{margin-top:auto;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px 18px;font-size:16px;line-height:1.45;color:#dcebe7;min-height:150px}
+.caption b{display:block;font:800 12px/1 "Plus Jakarta Sans";letter-spacing:2px;text-transform:uppercase;color:var(--mint2);margin-bottom:8px}
+.status{display:flex;align-items:center;gap:10px;font-size:15px;color:#9fbfb8}
+.status i{width:10px;height:10px;border-radius:50%;background:#fbbf24}
+.status.play i{background:var(--mint2);animation:ping 2s infinite}
+
+/* 7 · Viabilidad */
+.via{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:26px;margin-top:44px;flex:1;min-height:0}
+.bars{display:flex;flex-direction:column;gap:14px;margin-top:22px}
+.bars .b{display:grid;grid-template-columns:1fr 60px;gap:12px;align-items:center;font-size:17px;color:var(--muted)}
+.bars .b>div{grid-column:1/-1;height:12px;border-radius:8px;background:#eef2ef;overflow:hidden;margin-top:-6px}
+.bars .b>div i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--teal),var(--teal-l));width:0;transition:width 1.2s var(--ease)}
+.bars .b em{font-style:normal;font-weight:700;color:var(--ink);text-align:right}
+.weeks{display:flex;flex-direction:column;gap:22px;margin-top:26px}
+.wk small{display:block;font-size:17px;color:var(--muted);margin-bottom:8px}
+.wk .line{display:flex;height:44px;border-radius:12px;overflow:hidden;background:#eef2ef}
+.wk .line i{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:#fff;width:0;transition:width 1.3s var(--ease);white-space:nowrap;overflow:hidden}
+.check{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-direction:column;gap:16px}
+.check li{display:flex;gap:14px;font-size:20px;line-height:1.4}
+.check li:before{content:"✓";flex-shrink:0;width:32px;height:32px;border-radius:50%;background:var(--mint);color:var(--teal);display:grid;place-items:center;font-weight:800;font-size:17px}
+.risk{margin-top:auto;background:var(--amber-l);border:1px solid #ecd2a4;color:#6d4513;border-radius:18px;padding:18px 20px;font-size:17px;line-height:1.45}
+
+/* 8 · Confianza */
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:44px}
+.tk{background:#fff;border:1px solid var(--line);border-radius:24px;padding:28px 30px;position:relative;overflow:hidden}
+.tk .num{font-size:76px;color:var(--teal)}
+.tk h3{font-size:24px;margin-top:10px;letter-spacing:-.4px}
+.tk p{font-size:18px;color:var(--muted);margin-top:6px;line-height:1.4}
+.ring{position:absolute;right:22px;top:22px;width:92px;height:92px}
+.ring circle{fill:none;stroke-width:10}
+.ring .bgc{stroke:#e8efec}
+.ring .fg{stroke:var(--teal);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;stroke-dasharray:252;stroke-dashoffset:252;transition:stroke-dashoffset 1.6s var(--ease)}
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.chips span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:12px 20px;font-size:18px;font-weight:600}
+.chips span b{color:var(--teal)}
+
+/* 8 · Roles y restricciones */
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:40px}
+.role{background:#fff;border:1px solid var(--line);border-radius:26px;padding:28px 30px;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 50px rgba(21,62,67,.08);position:relative;overflow:hidden}
+.role:before{content:"";position:absolute;left:0;top:0;right:0;height:6px;background:var(--c)}
+.role .who-r{display:flex;align-items:center;gap:16px}
+.role .av{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font:800 24px/1 "Plus Jakarta Sans";color:#fff;background:var(--c);flex-shrink:0}
+.role h3{font-size:30px;letter-spacing:-.7px}
+.role .sub{font-size:17px;color:var(--muted);margin-top:2px}
+.role .lbl{font:800 13px/1 "Plus Jakarta Sans";letter-spacing:2px;text-transform:uppercase;margin-top:6px}
+.role .lbl.yes{color:var(--teal)}
+.role .lbl.no{color:var(--red)}
+.role ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px}
+.role li{display:flex;gap:12px;font-size:18.5px;line-height:1.35}
+.role li:before{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;margin-top:1px}
+.role ul.yes li:before{content:"✓";background:var(--mint);color:var(--teal)}
+.role ul.no li:before{content:"✕";background:var(--red-l);color:var(--red)}
+.rules-all{margin-top:26px;display:flex;align-items:center;gap:22px;background:var(--night);color:#eef6f3;border-radius:22px;padding:22px 30px;font-size:20px}
+.rules-all b{font:800 14px/1 "Plus Jakarta Sans";letter-spacing:2px;text-transform:uppercase;color:var(--mint2);white-space:nowrap}
+.rules-all span{display:flex;align-items:center;gap:10px}
+.rules-all span+span:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mint2);margin-right:12px}
+
+/* 10 · Cierre */
+.close-title{font-size:124px;line-height:.98;letter-spacing:-5px;font-weight:800;margin-top:60px;max-width:1300px}
+.close-title em{font-style:normal;color:var(--mint2)}
+.team{display:flex;gap:16px;flex-wrap:wrap;margin-top:40px}
+.ontrack{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
+.ontrack span{display:inline-flex;align-items:center;gap:10px;background:rgba(126,226,198,.12);border:1px solid rgba(126,226,198,.35);color:var(--mint2);border-radius:999px;padding:11px 20px;font-size:19px;font-weight:700}
+.ontrack span:before{content:"✓";width:24px;height:24px;border-radius:50%;background:var(--mint2);color:var(--night);display:grid;place-items:center;font-size:14px;font-weight:800}
+.team span{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:12px 20px;font-size:19px;color:#dcebe7}
+
+/* ---------- HUD (fuera del escenario) ---------- */
+#progress{position:fixed;left:0;top:0;height:4px;width:0;background:linear-gradient(90deg,var(--teal),var(--mint2));z-index:20;transition:width .8s var(--ease)}
+#hud{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(12,33,36,.78);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:7px 10px;color:#dcebe7;font-size:13px;z-index:20;transition:opacity .4s,transform .4s}
+#hud.idle{opacity:0;transform:translate(-50%,12px);pointer-events:none}
+#hud button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px}
+#hud button:hover{background:rgba(255,255,255,.18)}
+#hud .pips{display:flex;gap:5px;margin:0 4px}
+#hud .pips i{width:7px;height:7px;border-radius:9px;background:rgba(255,255,255,.25);transition:all .4s var(--ease);cursor:pointer}
+#hud .pips i.on{width:22px;background:var(--mint2)}
+#clock{font-variant-numeric:tabular-nums;font-weight:700;min-width:62px;text-align:center}
+#clock.late{color:#f2a3a3}
+#notesBox{position:fixed;right:18px;bottom:70px;width:min(520px,44vw);background:#fffdf3;color:#2f2a17;border-radius:16px;padding:16px 18px;font-size:15px;line-height:1.5;box-shadow:0 20px 60px rgba(0,0,0,.45);z-index:21;display:none}
+#notesBox.on{display:block}
+#notesBox b{display:block;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#8a6d1c;margin-bottom:6px}
+#overview{position:fixed;inset:0;background:rgba(12,33,36,.92);backdrop-filter:blur(8px);z-index:30;display:none;padding:60px;overflow:auto}
+#overview.on{display:block}
+#overview .ov{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;max-width:1300px;margin:0 auto}
+#overview button{text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#eef6f3;border-radius:16px;padding:18px;min-height:120px}
+#overview button b{display:block;color:var(--mint2);font-size:13px;letter-spacing:2px;margin-bottom:8px}
+#overview button.on{border-color:var(--mint2);background:rgba(126,226,198,.12)}
+#overview h3{color:#fff;text-align:center;margin-bottom:24px;font-size:22px}
+#blackout{position:fixed;inset:0;background:#000;z-index:40;opacity:0;pointer-events:none;transition:opacity .5s}
+#blackout.on{opacity:1;pointer-events:auto}
+#help{position:fixed;left:18px;bottom:18px;color:rgba(220,235,231,.55);font-size:12px;z-index:19;transition:opacity .4s}
+#help.idle{opacity:0}
+
+/* ---------- Vista del presentador (?presenter=1) ---------- */
+body.presenter{overflow:auto;background:#0c2124;color:#eef6f3}
+body.presenter #stage,body.presenter #hud,body.presenter #progress,body.presenter #help{display:none}
+#pv{display:none;padding:28px;gap:22px;grid-template-columns:1.4fr 1fr;min-height:100vh}
+body.presenter #pv{display:grid}
+#pv .box{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:22px}
+#pv h1{font-size:34px;letter-spacing:-.8px}
+#pv .lbl{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--mint2);font-weight:800;margin-bottom:8px}
+#pv .nt{font-size:24px;line-height:1.5;color:#eef6f3;margin-top:14px}
+#pv .big{font:800 72px/1 "Plus Jakarta Sans";font-variant-numeric:tabular-nums}
+#pv .obj span{display:inline-block;background:rgba(126,226,198,.14);color:var(--mint2);border-radius:999px;padding:6px 12px;margin:4px 6px 0 0;font-size:14px;font-weight:700}
+#pv button{background:var(--teal);border:0;color:#fff;border-radius:12px;padding:14px 22px;font-size:18px;font-weight:700;margin-right:10px}
+#pv .pace{font-size:20px;margin-top:8px}
+#pv ol{padding-left:22px;font-size:16px;color:#b9d3cd;line-height:1.7}
+#pv ol li.on{color:#fff;font-weight:700}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="stage">
+  <div class="bg">
+    <div class="blob b1" id="bl1"></div><div class="blob b2" id="bl2"></div><div class="blob b3" id="bl3"></div>
+    <div class="mark" id="mk"><i></i><i></i></div>
+    <div class="grain"></div>
+  </div>
+
+  <!-- 1 · PORTADA -->
+  <section class="slide dark" data-title="Portada" data-start="0" data-end="20" data-obj="5" data-tr="zoom">
+    <div class="row" style="align-items:center;gap:18px" data-a="down"><img class="utm" src="assets/utm.png" alt="Universidad Tecnológica de la Mixteca"><div class="kicker" style="margin:0">Grupo 502-B · Equipo 2 · Ingeniería de software</div></div>
+    <h1 class="cover-title" data-a="blur">Rehabilita<em>Agenda</em></h1>
+    <p class="cover-sub" data-a="up">La agenda, las sesiones y los pagos del centro en un solo lugar. Ahora con su regla de 4 horas funcionando.</p>
+    <div class="badge-live" data-a="pop"><i></i>Versión 2 · prototipo listo para probar</div>
+    <div class="foot" data-a="up"><span>Presentación para <b style="color:#fff">Miguel Herrera</b>, administrador del centro</span><span>29 de noviembre de 2026</span></div>
+    <div class="float-stack">
+      <img class="shot fs1" data-a="right" src="assets/01_agenda_admin.png" alt="Agenda del prototipo v2">
+      <img class="shot fs2" data-a="up" src="assets/15_exactamente_4h.png" alt="Cancelación con exactamente 4 horas">
+      <img class="shot fs3" data-a="pop" src="assets/13_cancelar_tardia.png" alt="Cancelación tardía">
+    </div>
+    <aside class="notes">Buenos días, Miguel. Somos el Equipo 2. En cinco minutos le mostramos tres cosas: cuánto avanzó el proyecto, que su regla de 4 horas ya funciona en el prototipo y qué necesitamos de usted para seguir. Tono: seguro y breve.</aside>
+  </section>
+
+  <!-- 2 · PROBLEMA -->
+  <section class="slide" data-title="El problema" data-start="20" data-end="45" data-obj="4" data-tr="push">
+    <div class="kicker" data-a="left">Lo que usted nos contó</div>
+    <h2 class="t" data-a="up">Cada desorden en la agenda<br>es <em>tiempo de terapia que se pierde</em>.</h2>
+    <div class="grid g4" style="margin-top:56px">
+      <div class="card pain" data-a="up"><div class="ico">⧉</div><h3>Horarios encimados</h3><p>Dos citas en el mismo espacio o con el mismo terapeuta.</p></div>
+      <div class="card pain" data-a="up"><div class="ico">↺</div><h3>Cancelaciones sin actualizar</h3><p>El espacio sigue ocupado aunque el paciente ya avisó.</p></div>
+      <div class="card pain" data-a="up"><div class="ico">#</div><h3>Sesiones que no cuadran</h3><p>Nadie sabe con certeza cuántas le quedan a cada paciente.</p></div>
+      <div class="card pain" data-a="up"><div class="ico">$</div><h3>Abonos sin referencia</h3><p>Pagos parciales sin medio, fecha ni responsable.</p></div>
+    </div>
+    <div class="spark step" data-a="rise"><span class="q">“</span><div><b>Y su nueva petición: cancelaciones de último minuto.</b><p>Un aviso tardío deja un espacio que ya no se alcanza a ofrecer, y en la versión 1 cancelar tarde o faltar no tenía ninguna consecuencia.</p></div></div>
+    <aside class="notes">Repetir sus palabras: horarios encimados, cancelaciones sin actualizar, sesiones que no cuadran, abonos sin referencia. Pulsar → para mostrar la tarjeta oscura: su petición SC-01 sobre las cancelaciones de último minuto. Mensaje: entendimos el problema de su negocio, no solo la parte técnica.</aside>
+  </section>
+
+  <!-- 3 · AVANCE -->
+  <section class="slide" data-title="Avance del proyecto" data-start="45" data-end="75" data-obj="1" data-tr="rise">
+    <div class="kicker" data-a="left">Avance del proyecto</div>
+    <h2 class="t" data-a="up">De su entrevista a un prototipo <em>probado</em>.</h2>
+    <div class="tl">
+      <svg viewBox="0 0 1640 420" preserveAspectRatio="none"><path data-a="draw" d="M15 60 C 300 60, 300 60, 345 60 S 640 60, 690 60 S 990 60, 1035 60 S 1330 60, 1380 60 L 1625 60" fill="none" stroke="#176b64" stroke-width="5" stroke-linecap="round"/><path d="M1380 60 L 1625 60" fill="none" stroke="#7fb0b5" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round" data-a="fade"/></svg>
+      <div class="ms" style="left:0;top:45px" data-a="up"><div class="dot"></div><div class="when">3 nov · Inicio</div><h3>Entrevista por Slack</h3><p>20 preguntas, respondidas el mismo día. 9 acuerdos con usted.</p></div>
+      <div class="ms" style="left:330px;top:45px" data-a="up"><div class="dot"></div><div class="when">Versión 1</div><h3>SRS 0.3 y prototipo v1</h3><p>24 requisitos, documento guía de 178 páginas.</p></div>
+      <div class="ms" style="left:675px;top:45px" data-a="up"><div class="dot"></div><div class="when">Minuta 0.3</div><h3>Su solicitud SC-01</h3><p>Regla de 4 horas para paquetes. Analizamos el impacto: es viable.</p></div>
+      <div class="ms now" style="left:1020px;top:45px" data-a="up"><div class="dot"></div><div class="when">30 nov · Hoy</div><h3>Versión 2 aprobada</h3><p>SRS 0.4 y decisiones aprobadas; prototipo v2.2 probado.</p></div>
+      <div class="ms next" style="left:1365px;top:45px" data-a="up"><div class="dot"></div><div class="when">Siguiente</div><h3>Entrega 5</h3><p>«Asistencia y cambios», con la regla ya especificada.</p></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi" data-a="up"><div class="num" data-count="27">0</div><span>requisitos funcionales (3 nuevos)</span></div>
+      <div class="kpi" data-a="up"><div class="num" data-count="18">0</div><span>cambios aprobados por el cliente</span></div>
+      <div class="kpi" data-a="up"><div class="num"><span data-count="48">0</span>/48</div><span>pruebas aprobadas en el prototipo</span></div>
+      <div class="kpi" data-a="up"><div class="num" data-count="101">0</div><span>páginas del documento guía v2</span></div>
+    </div>
+    <aside class="notes">Recorrer la línea de izquierda a derecha. Remarcar: en menos de un mes pasamos de la entrevista a una segunda versión que ya incorpora su cambio. Las cifras de abajo se cuentan solas; mencionar solo 18 cambios aprobados y 48 de 48 pruebas.</aside>
+  </section>
+
+  <!-- 4 · QUÉ CAMBIÓ -->
+  <section class="slide" data-title="Qué cambió de v1 a v2" data-start="75" data-end="105" data-obj="1" data-tr="push">
+    <div class="kicker" data-a="left">Qué cambió de la versión 1 a la 2</div>
+    <h2 class="t" data-a="up">Su regla, convertida<br>en <em>comportamiento del sistema</em>.</h2>
+    <div class="cr" data-a="pop"><div class="num" data-count="18">0</div><span>cambios trazados<br>CR-01 a CR-18</span></div>
+    <div style="margin-top:34px">
+      <div class="diff" data-a="left"><b class="k">Cancelación con menos de 4 h</b><div class="v1"><small>VERSIÓN 1</small>No tenía consecuencia.</div><div class="arrow">→</div><div class="v2"><small>VERSIÓN 2</small>Se descuenta 1 sesión del paquete: «cancelación tardía».</div></div>
+      <div class="diff" data-a="left"><b class="k">El paciente no se presenta</b><div class="v1"><small>VERSIÓN 1</small>No tenía consecuencia.</div><div class="arrow">→</div><div class="v2"><small>VERSIÓN 2</small>Se descuenta 1 sesión: «inasistencia».</div></div>
+      <div class="diff step" data-a="left"><b class="k">Cancela el centro</b><div class="v1"><small>VERSIÓN 1</small>No se registraba quién cancelaba.</div><div class="arrow">→</div><div class="v2"><small>VERSIÓN 2</small>Recepción indica quién canceló. Si fue el centro, nunca hay descuento.</div></div>
+      <div class="diff step" data-a="left"><b class="k">Historial y recepción</b><div class="v1"><small>VERSIÓN 1</small>Solo el estado de la cita.</div><div class="arrow">→</div><div class="v2"><small>VERSIÓN 2</small>Vista previa con color antes de confirmar; un solo descuento por cita, con su tipo.</div></div>
+    </div>
+    <aside class="notes">Dos filas visibles al entrar: cancelación tardía e inasistencia. Pulsar → dos veces: el centro y el historial. Cerrar con: el horario se sigue liberando de inmediato en cualquier cancelación; eso no cambió. Todo está trazado en el documento «Cambios realizados v2».</aside>
+  </section>
+
+  <!-- 5 · REGLA INTERACTIVA -->
+  <section class="slide" data-title="La regla de 4 horas" data-start="105" data-end="135" data-obj="2" data-tr="wipe">
+    <div class="kicker" data-a="left">Pruébela usted · cita de las 14:00</div>
+    <h2 class="t" data-a="up">¿A qué hora avisó el paciente?</h2>
+    <div class="rule">
+      <div class="card" data-a="up">
+        <div class="track" id="track">
+          <div class="zone z-ok" id="zOk">Conserva su sesión</div>
+          <div class="zone z-late" id="zLate">−1 sesión</div>
+          <div class="zone z-cita" id="zCita">Cita</div>
+          <div class="limit" id="lim"></div>
+          <div class="knob" id="knob"><b id="knobLbl">10:00</b><i></i></div>
+        </div>
+        <input class="range" id="aviso" type="range" min="360" max="839" step="1" value="600" aria-label="Hora del aviso del paciente">
+        <div class="who" id="who"><button data-who="paciente" class="on">Canceló el paciente</button><button data-who="centro">Canceló el centro</button><button data-who="falta">No se presentó</button></div>
+        <div class="presets" id="presets">
+          <button data-p="510|paciente">Avisó 08:30</button>
+          <button data-p="600|paciente" class="on">10:00 · 4 h exactas</button>
+          <button data-p="601|paciente">10:01 · 3 h 59 min</button>
+          <button data-p="720|centro">El centro canceló</button>
+          <button data-p="840|falta">No llegó</button>
+        </div>
+      </div>
+      <div class="verdict ok" id="verdict" data-a="right">
+        <div class="vlegend" style="justify-content:space-between"><span style="--c:transparent;font-weight:700;opacity:1">Paquete de 5 sesiones · Daniel Ortega</span></div>
+        <div class="vt" id="vt">A tiempo · 4 h 00 min antes</div>
+        <div class="vd" id="vd">Conserva su sesión. El horario de las 14:00 queda libre de inmediato.</div>
+        <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="vlegend"><span style="--c:#8a9b9e">Utilizada</span><span style="--c:#2bb59b">Libre</span><span style="--c:#a33636">Descontada por la regla</span></div>
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:auto"><div class="delta" id="delta">0</div><div style="font-size:17px;opacity:.85;text-align:right" id="left">Le quedan 3 sesiones libres</div></div>
+      </div>
+    </div>
+    <aside class="notes">Mostrar el caso que él pidió: 10:00 exactas para una cita de 14:00 conserva la sesión; 10:01 ya descuenta. Pulsar «El centro canceló» (azul, sin descuento) y «No llegó» (inasistencia). Si pregunta por otro horario, arrastrar el control. Mensaje de viabilidad: la regla usa solo datos que el sistema ya tiene.</aside>
+  </section>
+
+  <!-- 6 · VIABILIDAD -->
+  <section class="slide" data-title="Viabilidad" data-start="135" data-end="165" data-obj="2" data-tr="rise">
+    <div class="kicker" data-a="left">Viabilidad</div>
+    <h2 class="t" data-a="up">Viable, medido <em>y sin retrabajo</em>.</h2>
+    <div class="via">
+      <div class="card" data-a="up">
+        <div class="num" style="font-size:84px;color:var(--teal)">≈ <span data-count="26">0</span> h</div>
+        <div class="muted" style="font-size:20px;margin-top:6px">de trabajo del equipo para incorporar su regla</div>
+        <div class="bars" id="effort">
+          <div class="b"><span>Pantalla de recepción con vista previa</span><em>6 h</em><div><i data-w="100"></i></div></div>
+          <div class="b"><span>Reglas: 4 h, descuento único, inasistencia</span><em>6 h</em><div><i data-w="100"></i></div></div>
+          <div class="b"><span>Pruebas (incluye 4:00 y 3:59)</span><em>5 h</em><div><i data-w="83"></i></div></div>
+          <div class="b"><span>Datos, historial y documentación</span><em>9 h</em><div><i data-w="100"></i></div></div>
+        </div>
+      </div>
+      <div class="card" data-a="up">
+        <h3 style="font-size:30px;letter-spacing:-.6px">Impacto en el calendario</h3>
+        <div class="weeks" id="weeks">
+          <div class="wk"><small>Entrega 5 · antes</small><div class="line"><i data-w="40" style="background:#8a9b9e">1 semana</i></div></div>
+          <div class="wk"><small>Entrega 5 · con la regla</small><div class="line"><i data-w="60" style="background:var(--teal)">1.5 semanas</i></div></div>
+          <div class="wk"><small>Plan completo</small><div class="line"><i data-w="95.2" style="background:linear-gradient(90deg,#176b64,#2bb59b)">10 → 10.5 semanas</i></div></div>
+        </div>
+        <p class="muted" style="font-size:18px;margin-top:22px;line-height:1.45">9 entregas planeadas. Solo la entrega 5 crece media semana.</p>
+      </div>
+      <div class="card" data-a="up" style="display:flex;flex-direction:column">
+        <h3 style="font-size:30px;letter-spacing:-.6px">Por qué es seguro</h3>
+        <ul class="check">
+          <li>Ya funciona en el prototipo v2.2.</li>
+          <li>Usa solo datos que el sistema ya guarda.</li>
+          <li>Aprobada el 30 nov, antes de la entrega 5: no se rehace nada.</li>
+        </ul>
+        <div class="risk"><b>Riesgo resuelto:</b> en citas de 9:00 y 10:00 el límite cae a las 5:00 y 6:00, con el centro cerrado. Cuenta la hora del mensaje del paciente y se guarda la de captura (PC-12, aprobado).</div>
+      </div>
+    </div>
+    <aside class="notes">Responder directo lo que pidió: esfuerzo e impacto. ≈ 26 horas, la entrega 5 pasa de 1 a 1.5 semanas y el plan total de 10 a 10.5. Mencionar el riesgo de las citas tempranas: demuestra que lo pensamos antes de que ocurra.</aside>
+  </section>
+
+  <!-- 7 · CONFIANZA -->
+  <section class="slide" data-title="Calidad y confianza" data-start="165" data-end="190" data-obj="5" data-tr="push">
+    <div class="kicker" data-a="left">Calidad</div>
+    <h2 class="t" data-a="up">Antes de pedirle que lo apruebe, <em>lo probamos</em>.</h2>
+    <div class="trust">
+      <div class="tk" data-a="up"><svg class="ring" viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="40"/><circle class="fg" cx="50" cy="50" r="40" data-ring="1"/></svg><div class="num"><span data-count="48">0</span>/48</div><h3>Pruebas aprobadas</h3><p>Fiabilidad, interfaz y seguridad, automatizadas.</p></div>
+      <div class="tk" data-a="up"><div class="num" data-count="300">0</div><h3>Operaciones de estrés</h3><p>Sin fallas ni datos inconsistentes.</p></div>
+      <div class="tk" data-a="up"><div class="num" data-count="0">0</div><h3>Errores de ejecución</h3><p>En todo el recorrido de pruebas.</p></div>
+      <div class="tk" data-a="up"><div class="num" data-count="11">0</div><h3>Criterios de aceptación nuevos</h3><p>CA-15 a CA-25, con su prueba cada uno.</p></div>
+      <div class="tk" data-a="up"><div class="num" data-count="5">0</div><h3>Defectos corregidos</h3><p>Encontrados por nuestras propias pruebas (COR-01 a COR-05).</p></div>
+      <div class="tk" data-a="up"><div class="num">AA</div><h3>Contraste accesible</h3><p>Textos y botones cumplen WCAG AA en la versión 2.1.</p></div>
+    </div>
+    <div class="chips" data-a="up"><span><b>IEEE 830</b> · especificación de requisitos</span><span><b>Scrum + Kanban</b> · método de trabajo</span><span><b>5 métricas</b> de calidad</span><span><b>Control de cambios</b> · SC-01 trazado</span></div>
+    <aside class="notes">Mensaje de profesionalismo: no le pedimos confianza a ciegas. Probamos el prototipo, encontramos 5 defectos y los corregimos antes de mostrárselo. Todo está documentado y trazado.</aside>
+  </section>
+
+  <!-- 8 · ROLES -->
+  <section class="slide" data-title="Roles y restricciones" data-start="190" data-end="220" data-obj="3,5" data-tr="wipe">
+    <div class="kicker" data-a="left">Quién hace qué</div>
+    <h2 class="t" data-a="up">Tres roles, <em>cada uno con sus límites</em>.</h2>
+    <div class="roles">
+      <div class="role" style="--c:#176b64" data-a="up">
+        <div class="who-r"><div class="av">AD</div><div><h3>Administrador</h3><div class="sub">Dirige el centro · en la demo: Miguel</div></div></div>
+        <div class="lbl yes">Puede</div>
+        <ul class="yes"><li>Todo lo que hace recepción</li><li>Horarios y bloqueos del equipo</li><li>Autorizar adeudos y corregir pagos o consumos</li><li>Revertir un descuento de la regla de 4 h, con motivo</li><li>Cambiar precios de compras futuras</li></ul>
+        <div class="lbl no">No puede</div>
+        <ul class="no"><li>Confirmar la atención terminada: eso solo lo hace el terapeuta</li></ul>
+      </div>
+      <div class="role" style="--c:#2c7a9a" data-a="up">
+        <div class="who-r"><div class="av">RE</div><div><h3>Recepcionista</h3><div class="sub">Opera el día a día · en la demo: Elena</div></div></div>
+        <div class="lbl yes">Puede</div>
+        <ul class="yes"><li>Registrar pacientes, compras y abonos</li><li>Agendar, reprogramar y cancelar, indicando quién canceló</li><li>Registrar llegadas e inasistencias</li><li>Consultar saldos e historial</li></ul>
+        <div class="lbl no">No puede</div>
+        <ul class="no"><li>Autorizar adeudos, corregir pagos ni revertir descuentos</li><li>Cambiar precios, horarios ni bloqueos</li></ul>
+      </div>
+      <div class="role" style="--c:#7a5a2c" data-a="up">
+        <div class="who-r"><div class="av">TE</div><div><h3>Terapeuta</h3><div class="sub">Atiende a los pacientes · en la demo: Ana</div></div></div>
+        <div class="lbl yes">Puede</div>
+        <ul class="yes"><li>Ver solo su propia agenda</li><li>Confirmar la atención terminada de sus citas: así se consume la sesión</li></ul>
+        <div class="lbl no">No puede</div>
+        <ul class="no"><li>Ver pagos, montos ni datos administrativos</li><li>Agendar, cancelar o modificar citas</li><li>Registrar pacientes o compras</li></ul>
+      </div>
+    </div>
+    <div class="rules-all step" data-a="rise"><b>Para todos</b><span>Cuenta individual</span><span>Cada acción queda en Movimientos con responsable y hora</span><span>Toda corrección exige motivo</span></div>
+    <aside class="notes">Explicar que cada persona entra con su propia cuenta y ve solo lo que le corresponde. Administrador: control total, pero no confirma atenciones. Recepcionista: opera la agenda y los cobros, sin autorizar excepciones. Terapeuta: solo su agenda y confirmar la atención, que es lo que consume la sesión; no ve dinero. Pulsar → para mostrar las reglas para todos. Enlazar con la demo: «ahora veámoslo funcionando».</aside>
+  </section>
+
+  <!-- 9 · DEMO -->
+  <section class="slide dark demo" data-title="Demostración del prototipo" data-start="220" data-end="285" data-obj="3" data-tr="zoom">
+    <div class="row" style="justify-content:space-between;align-items:flex-end">
+      <div><div class="kicker" data-a="left">Demostración · prototipo v2</div><h2 class="t" style="font-size:54px;margin-top:14px" data-a="up">Así lo usará su equipo.</h2></div>
+      <div class="status" id="dStatus" data-a="fade"><i></i><span>Listo para reproducir</span></div>
+    </div>
+    <div class="demo-wrap">
+      <div class="browser" data-a="zoom">
+        <div class="bar"><i style="background:#e5675f"></i><i style="background:#e9b44c"></i><i style="background:#5bbf86"></i><div class="url">rehabilita-agenda · prototipo v2 · datos ficticios</div></div>
+        <iframe id="demo" title="Demostración interactiva de Rehabilita Agenda v2" src="video/Demo_Interactiva_v2.html?embed=1"></iframe>
+      </div>
+      <div class="side" data-a="right">
+        <button class="chap" data-play="pitch"><b>▶</b><span>Recorrido del pitch<small>Agenda · cita · regla 4 h · historial</small></span></button>
+        <button class="chap" data-scene="0"><b>1</b><span>Agenda diaria<small>2 espacios, bloques de 1 h</small></span></button>
+        <button class="chap" data-scene="3"><b>2</b><span>Agendar una cita<small>Reservar no es consumir</small></span></button>
+        <button class="chap" data-scene="5"><b>3</b><span>Regla de 4 horas<small>A tiempo vs. tardía</small></span></button>
+        <button class="chap" data-scene="7"><b>4</b><span>Movimientos<small>Cada cambio deja huella</small></span></button>
+        <div class="ctrl"><button class="main" id="dPause">⏸ Pausar</button><button id="dFree">Explorar</button></div>
+        <div class="caption" id="dCap"><b>Narración</b>El recorrido inicia al llegar a esta diapositiva. Puede pausarlo o elegir un capítulo.</div>
+      </div>
+    </div>
+    <aside class="notes">El recorrido arranca solo (agenda → nueva cita → regla de 4 h → movimientos, ≈ 60 s). Narrar encima, sin leer los subtítulos. Puntos clave: reservar no consume; en la regla, verde a tiempo y rojo tardía; el historial dice el tipo de descuento. Si algo falla, pasar a la siguiente diapositiva.</aside>
+  </section>
+
+  <!-- 10 · CIERRE -->
+  <section class="slide dark" data-title="Cierre y preguntas" data-start="285" data-end="300" data-obj="5" data-tr="wipe">
+    <div class="row" style="align-items:center;gap:18px" data-a="down"><img class="utm" src="assets/utm.png" alt="UTM"><div class="kicker" style="margin:0">Rehabilita Agenda · versión 2</div></div>
+    <h2 class="close-title" data-a="blur">¿Tiene alguna<br><em>duda?</em></h2>
+    <p class="cover-sub" data-a="up">El proyecto avanza conforme a los lineamientos, <b style="color:#fff">en tiempo y forma</b>.</p>
+    <div class="ontrack" data-a="up"><span>Versión 2 aprobada</span><span>SRS 0.4 y minuta aprobados</span><span>Prototipo probado: 48/48</span><span>Entrega 5 dentro del plan</span></div>
+    <div class="team" data-a="up"><span>Sánchez Aguilar Luis Angel</span><span>López Osorio Haniel</span><span>Martínez Cesar Zaid</span><span>Álvarez Olivera Irving Damian</span></div>
+    <div class="foot" data-a="up"><span>Grupo 502-B · Equipo 2 · Universidad Tecnológica de la Mixteca</span><span style="color:var(--mint2);font-weight:700">Gracias</span></div>
+    <aside class="notes">Preguntar directamente: ¿tiene alguna duda? Remarcar que el proyecto va conforme a los lineamientos, en tiempo y forma: la versión 2 está completa y la entrega 5 sigue dentro del plan. Si no hay preguntas, agradecer.</aside>
+  </section>
+</div>
+
+<div id="hud">
+  <button id="bPrev" aria-label="Anterior">‹</button>
+  <div class="pips" id="pips"></div>
+  <button id="bNext" aria-label="Siguiente">›</button>
+  <span id="clock" title="Cronómetro (T inicia o pausa · R reinicia)">0:00</span>
+  <button id="bNotes" title="Notas (N)">Notas</button>
+  <button id="bPres" title="Vista del presentador (P)">Presentador</button>
+  <button id="bFs" title="Pantalla completa (F)">⛶</button>
+</div>
+<div id="help">← → avanzar · N notas · P presentador · O índice · F pantalla completa · B pausa en negro</div>
+<div id="notesBox"><b id="notesTitle">Notas</b><div id="notesText"></div></div>
+<div id="overview"><h3>Índice de la presentación</h3><div class="ov" id="ovGrid"></div></div>
+<div id="blackout"></div>
+
+<div id="pv">
+  <div style="display:flex;flex-direction:column;gap:22px">
+    <div class="box"><div class="lbl" id="pvPos">Diapositiva 1 de 10</div><h1 id="pvTitle"></h1><div class="obj" id="pvObj"></div><div class="nt" id="pvNotes"></div></div>
+    <div class="box"><div class="lbl">Siguiente</div><div style="font-size:24px;font-weight:700" id="pvNext"></div></div>
+    <div><button id="pvPrev">‹ Anterior</button><button id="pvNextBtn">Siguiente ›</button><button id="pvTimer" style="background:#2a4a4f">Iniciar cronómetro</button></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:22px">
+    <div class="box"><div class="lbl">Tiempo transcurrido</div><div class="big" id="pvClock">0:00</div><div class="pace" id="pvPace"></div></div>
+    <div class="box"><div class="lbl">Guion · 5 minutos</div><ol id="pvList"></ol></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const stage = $('#stage');
+const slides = $$('.slide');
+const OBJ = { 1: 'Mostrar cambios y avance', 2: 'Viabilidad', 3: 'Presentar el prototipo', 4: 'Vender la idea', 5: 'Profesionalismo y confianza' };
+const EASE = 'cubic-bezier(.16,1,.3,1)';
+const params = new URLSearchParams(location.search);
+const PRESENTER = params.get('presenter') === '1';
+let cur = 0, busy = null, timerOn = false, elapsed = 0, tick = null, presenterWin = null;
+const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+/* ---------- Escala del escenario ---------- */
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+
+/* ---------- Fondo «morph» por diapositiva ---------- */
+const BG = [
+  { b1: [-180, 520, 1.2], b2: [1300, -200, 1], b3: [700, 820, .8], mk: [1380, 560, 1.15, -8] },
+  { b1: [1250, -260, 1], b2: [-200, 600, 1.1], b3: [900, 760, .9], mk: [1500, -140, .7, 10] },
+  { b1: [-260, -260, 1.1], b2: [1200, 600, 1.2], b3: [400, 760, .7], mk: [-200, 620, .8, -18] },
+  { b1: [1300, 500, 1.1], b2: [-160, -200, .9], b3: [700, -300, .8], mk: [1550, 640, .8, 12] },
+  { b1: [-100, 600, 1], b2: [1300, -100, 1.1], b3: [1100, 760, .7], mk: [-260, -220, .7, 0] },
+  { b1: [-200, -200, 1.2], b2: [1350, 600, 1.1], b3: [700, 900, .9], mk: [1480, -260, .9, 20] },
+  { b1: [1300, -240, 1], b2: [-220, 640, 1], b3: [800, 800, .8], mk: [1540, 600, .75, -6] },
+  { b1: [-240, 560, 1], b2: [1280, -240, 1], b3: [500, -260, .7], mk: [-240, 560, .75, 14] },
+  { b1: [1250, 560, 1.1], b2: [-200, -240, 1], b3: [700, 820, .8], mk: [1500, -200, .7, -14] },
+  { b1: [-150, 500, 1.3], b2: [1250, -150, 1.1], b3: [800, 760, .9], mk: [1300, 420, 1.3, -8] }
+];
+function setBg(i) {
+  const c = BG[i % BG.length];
+  ['b1', 'b2', 'b3'].forEach((k, n) => { const [x, y, s] = c[k]; $('#bl' + (n + 1)).style.transform = `translate(${x}px,${y}px) scale(${s})`; });
+  const [x, y, s, r] = c.mk; $('#mk').style.transform = `translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;
+  stage.classList.toggle('dark', slides[i].classList.contains('dark'));
+}
+
+/* ---------- Animaciones de entrada ---------- */
+const KF = {
+  up: [{ opacity: 0, transform: 'translateY(46px)' }, { opacity: 1, transform: 'none' }],
+  down: [{ opacity: 0, transform: 'translateY(-30px)' }, { opacity: 1, transform: 'none' }],
+  left: [{ opacity: 0, transform: 'translateX(-70px)' }, { opacity: 1, transform: 'none' }],
+  right: [{ opacity: 0, transform: 'translateX(80px)' }, { opacity: 1, transform: 'none' }],
+  rise: [{ opacity: 0, transform: 'translateY(60px) scale(.97)' }, { opacity: 1, transform: 'none' }],
+  zoom: [{ opacity: 0, transform: 'scale(.88)' }, { opacity: 1, transform: 'none' }],
+  pop: [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.04)', offset: .7 }, { opacity: 1, transform: 'none' }],
+  blur: [{ opacity: 0, filter: 'blur(18px)', transform: 'scale(1.04)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }],
+  fade: [{ opacity: 0 }, { opacity: 1 }]
+};
+function animIn(el, delay) {
+  const type = el.dataset.a;
+  if (type === 'draw') {
+    const len = el.getTotalLength();
+    el.style.strokeDasharray = len; el.style.strokeDashoffset = len;
+    return el.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 1800, delay, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'both' });
+  }
+  return el.animate(KF[type] || KF.up, { duration: type === 'blur' ? 1100 : 850, delay, easing: type === 'pop' ? 'cubic-bezier(.34,1.56,.64,1)' : EASE, fill: 'both' });
+}
+function enterSlide(s, base = 280) {
+  let k = 0;
+  $$('[data-a]', s).forEach(el => {
+    if (el.classList.contains('step') && !el.classList.contains('shown')) { el.style.opacity = 0; return; }
+    el.style.opacity = '';
+    animIn(el, base + (k++) * 85);
+  });
+  setTimeout(() => runCounters(s), base + 200);
+  setTimeout(() => runBars(s), base + 500);
+}
+function runCounters(s) {
+  $$('[data-count]', s).forEach(el => {
+    const to = +el.dataset.count, t0 = performance.now(), d = 1500;
+    const f = now => { const t = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - t, 4); el.textContent = Math.round(to * e); if (t < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  });
+  $$('[data-ring]', s).forEach(c => { c.style.strokeDashoffset = 252; requestAnimationFrame(() => requestAnimationFrame(() => c.style.strokeDashoffset = 0)); });
+}
+function runBars(s) { $$('[data-w]', s).forEach(i => { i.style.width = '0'; requestAnimationFrame(() => requestAnimationFrame(() => i.style.width = i.dataset.w + '%')); }); }
+function resetSlide(s) {
+  $$('[data-w]', s).forEach(i => i.style.width = '0');
+  $$('[data-ring]', s).forEach(c => c.style.strokeDashoffset = 252);
+}
+
+/* ---------- Transiciones entre diapositivas ---------- */
+function transition(outEl, inEl, type, dir) {
+  const d = dir > 0 ? 1 : -1;
+  const T = {
+    zoom: [[{ opacity: 1, transform: 'none', filter: 'blur(0)' }, { opacity: 0, transform: 'scale(1.08)', filter: 'blur(10px)' }], [{ opacity: 0, transform: 'scale(.94)', filter: 'blur(10px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }]],
+    push: [[{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-240 * d}px)` }], [{ opacity: 0, transform: `translateX(${240 * d}px)` }, { opacity: 1, transform: 'none' }]],
+    rise: [[{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateY(${-120 * d}px) scale(.98)` }], [{ opacity: 0, transform: `translateY(${140 * d}px) scale(.98)` }, { opacity: 1, transform: 'none' }]],
+    wipe: [[{ opacity: 1 }, { opacity: 0 }], [{ clipPath: `circle(0% at ${d > 0 ? '92% 88%' : '8% 12%'})` }, { clipPath: `circle(150% at ${d > 0 ? '92% 88%' : '8% 12%'})` }]]
+  }[type] || null;
+  const kf = T || [[{ opacity: 1 }, { opacity: 0 }], [{ opacity: 0 }, { opacity: 1 }]];
+  const anims = [];
+  if (outEl) anims.push(outEl.animate(kf[0], { duration: 620, easing: 'cubic-bezier(.7,0,.84,0)', fill: 'forwards' }));
+  anims.push(inEl.animate(kf[1], { duration: type === 'wipe' ? 1100 : 950, delay: type === 'wipe' ? 80 : 160, easing: type === 'wipe' ? 'cubic-bezier(.65,0,.35,1)' : EASE, fill: 'both' }));
+  return anims;
+}
+
+function go(n, dir = n > cur ? 1 : -1, revealAll = false) {
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  if (n === cur && slides[cur].classList.contains('on')) return;
+  if (busy) busy.forEach(a => a.finish());
+  const outEl = slides[cur], inEl = slides[n];
+  const leaving = outEl !== inEl && outEl.classList.contains('on') ? outEl : null;
+  onLeave(cur);
+  $$('.step', inEl).forEach(s => s.classList.toggle('shown', revealAll));
+  if (leaving) { leaving.classList.add('leaving'); leaving.classList.remove('on'); }
+  inEl.classList.add('on');
+  resetSlide(inEl);
+  cur = n;
+  setBg(n);
+  busy = transition(leaving, inEl, inEl.dataset.tr, dir);
+  enterSlide(inEl);
+  Promise.all(busy.map(a => a.finished.catch(() => {}))).then(() => {
+    if (leaving) { leaving.classList.remove('leaving'); leaving.getAnimations().forEach(a => a.cancel()); }
+    inEl.getAnimations().forEach(a => { if (a.effect && a.effect.target === inEl) a.cancel(); });
+    busy = null;
+  });
+  onEnter(n);
+  updateChrome();
+}
+function next() {
+  const hidden = $$('.step:not(.shown)', slides[cur]);
+  if (hidden.length) { const el = hidden[0]; el.classList.add('shown'); el.style.opacity = ''; animIn(el, 0); sync(); return; }
+  if (cur < slides.length - 1) go(cur + 1, 1);
+}
+function prev() { if (cur > 0) go(cur - 1, -1, true); }
+
+/* ---------- Interfaz: HUD, notas, índice, cronómetro ---------- */
+const pips = $('#pips');
+slides.forEach((s, i) => { const p = document.createElement('i'); p.title = (i + 1) + ' · ' + s.dataset.title; p.onclick = () => go(i); pips.appendChild(p); });
+$('#ovGrid').innerHTML = slides.map((s, i) => `<button data-go="${i}"><b>${String(i + 1).padStart(2, '0')} · ${fmt(+s.dataset.start)}–${fmt(+s.dataset.end)}</b>${s.dataset.title}</button>`).join('');
+$('#ovGrid').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { go(+b.dataset.go); $('#overview').classList.remove('on'); } });
+
+function updateChrome() {
+  $$('i', pips).forEach((p, i) => p.classList.toggle('on', i === cur));
+  $$('#ovGrid button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $('#progress').style.width = ((cur + 1) / slides.length * 100) + '%';
+  const s = slides[cur];
+  $('#notesTitle').textContent = `${cur + 1} · ${s.dataset.title} · ${fmt(+s.dataset.start)}–${fmt(+s.dataset.end)}`;
+  $('#notesText').textContent = $('.notes', s)?.textContent || '';
+  try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) {}
+  sync();
+}
+function paintClock() {
+  const c = $('#clock'); c.textContent = fmt(elapsed);
+  c.classList.toggle('late', elapsed > +slides[cur].dataset.end + 10);
+}
+function toggleTimer(force) {
+  timerOn = force ?? !timerOn; clearInterval(tick);
+  if (timerOn) tick = setInterval(() => { elapsed++; paintClock(); sync(); }, 1000);
+  paintClock(); sync();
+}
+function resetTimer() { elapsed = 0; paintClock(); sync(); }
+function fullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+function openPresenter() {
+  presenterWin = window.open(location.pathname + '?presenter=1', 'rehabilita-presentador', 'width=1200,height=760');
+  setTimeout(sync, 600);
+}
+$('#bPrev').onclick = prev; $('#bNext').onclick = next;
+$('#bNotes').onclick = () => $('#notesBox').classList.toggle('on');
+$('#bPres').onclick = openPresenter; $('#bFs').onclick = fullscreen;
+$('#clock').onclick = () => toggleTimer();
+
+function handleKey(key, e) {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(key)) { e?.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(key)) { e?.preventDefault(); prev(); }
+  else if (key === 'Home') go(0); else if (key === 'End') go(slides.length - 1);
+  else if (/^[nN]$/.test(key)) $('#notesBox').classList.toggle('on');
+  else if (/^[oO]$/.test(key) || key === 'Escape' && $('#overview').classList.contains('on')) $('#overview').classList.toggle('on');
+  else if (/^[fF]$/.test(key)) fullscreen();
+  else if (/^[pP]$/.test(key)) openPresenter();
+  else if (/^[tT]$/.test(key)) toggleTimer();
+  else if (/^[rR]$/.test(key)) resetTimer();
+  else if (/^[bB.]$/.test(key)) $('#blackout').classList.toggle('on');
+}
+document.addEventListener('keydown', e => {
+  if (PRESENTER) { if (['ArrowRight', 'ArrowLeft', 'PageDown', 'PageUp', ' '].includes(e.key)) { e.preventDefault(); send({ type: 'deck-cmd', key: e.key }); } return; }
+  if (e.target.closest('input, select, textarea')) { if (e.target.type === 'range' && ['ArrowRight', 'ArrowLeft'].includes(e.key)) return; if (e.target.type !== 'range') return; }
+  if (!timerOn && elapsed === 0 && ['ArrowRight', 'PageDown', ' '].includes(e.key)) toggleTimer(true);
+  handleKey(e.key, e);
+});
+
+let idleT;
+function wake() { $('#hud').classList.remove('idle'); $('#help').classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { $('#hud').classList.add('idle'); $('#help').classList.add('idle'); }, 2600); }
+addEventListener('mousemove', wake); wake();
+
+/* ---------- Vista del presentador (otra ventana) ---------- */
+function send(m) { try { (PRESENTER ? window.opener : presenterWin)?.postMessage(m, '*'); } catch (e) {} }
+function sync() { if (!PRESENTER && presenterWin && !presenterWin.closed) send({ type: 'deck-state', cur, elapsed, timerOn, steps: $$('.step:not(.shown)', slides[cur]).length }); }
+window.addEventListener('message', e => {
+  const m = e.data || {};
+  if (m.type === 'deck-cmd' && !PRESENTER) {
+    if (m.key) handleKey(m.key);
+    if (m.timer) toggleTimer();
+    if (m.hello) sync();
+  }
+  if (m.type === 'deck-state' && PRESENTER) renderPresenter(m);
+  if (m.type === 'rehabilita-demo') onDemo(m);
+  if (m.type === 'rehabilita-demo-key' && !PRESENTER) handleKey(m.key);
+});
+function renderPresenter(m) {
+  const s = slides[m.cur], nx = slides[m.cur + 1];
+  $('#pvPos').textContent = `Diapositiva ${m.cur + 1} de ${slides.length} · ${fmt(+s.dataset.start)}–${fmt(+s.dataset.end)}` + (m.steps ? ` · ${m.steps} elemento(s) por mostrar` : '');
+  $('#pvTitle').textContent = s.dataset.title;
+  $('#pvObj').innerHTML = s.dataset.obj.split(',').map(o => `<span>Objetivo ${o} · ${OBJ[o]}</span>`).join('');
+  $('#pvNotes').textContent = $('.notes', s)?.textContent || '';
+  $('#pvNext').textContent = nx ? nx.dataset.title : 'Fin · preguntas';
+  $('#pvClock').textContent = fmt(m.elapsed);
+  const diff = m.elapsed - +s.dataset.end;
+  $('#pvPace').innerHTML = !m.timerOn && m.elapsed === 0 ? 'El cronómetro inicia al avanzar la primera diapositiva.' : diff > 10 ? `<span style="color:#f2a3a3">Vas ${fmt(diff)} tarde: resume.</span>` : m.elapsed < +s.dataset.start - 10 ? '<span style="color:#7ee2c6">Vas adelantado.</span>' : '<span style="color:#7ee2c6">A tiempo.</span>';
+  $('#pvTimer').textContent = m.timerOn ? 'Pausar cronómetro' : 'Iniciar cronómetro';
+  $$('#pvList li').forEach((li, i) => li.classList.toggle('on', i === m.cur));
+}
+if (PRESENTER) {
+  document.body.classList.add('presenter');
+  document.title = 'Presentador · Rehabilita Agenda v2';
+  $('#pvList').innerHTML = slides.map(s => `<li>${fmt(+s.dataset.start)}–${fmt(+s.dataset.end)} · ${s.dataset.title}</li>`).join('');
+  $('#pvPrev').onclick = () => send({ type: 'deck-cmd', key: 'ArrowLeft' });
+  $('#pvNextBtn').onclick = () => send({ type: 'deck-cmd', key: 'ArrowRight' });
+  $('#pvTimer').onclick = () => send({ type: 'deck-cmd', timer: true });
+  $('#demo').removeAttribute('src');
+  send({ type: 'deck-cmd', hello: true });
+  renderPresenter({ cur: 0, elapsed: 0, timerOn: false, steps: 0 });
+}
+
+/* ---------- Diapositiva 5: simulador de la regla ---------- */
+const R = { min: 360, max: 900 };   // 06:00 a 15:00
+const pct = m => (m - R.min) / (R.max - R.min) * 100;
+function layoutTrack() {
+  $('#zOk').style.cssText += `;left:0;width:${pct(600)}%`;
+  $('#zLate').style.cssText += `;left:${pct(600)}%;width:${pct(840) - pct(600)}%`;
+  $('#zCita').style.cssText += `;left:${pct(840)}%;width:${100 - pct(840)}%`;
+  $('#lim').style.left = pct(600) + '%';
+  const tr = $('#track');
+  [[360, '06:00'], [480, '08:00'], [600, '10:00 · límite de 4 h', 1], [720, '12:00'], [840, '14:00 · cita', 1]].forEach(([m, t, s]) => {
+    const d = document.createElement('div'); d.className = 'tick' + (s ? ' strong' : ''); d.style.left = pct(m) + '%'; d.textContent = t; tr.appendChild(d);
+  });
+}
+let who = 'paciente', lastKey = '';
+const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const hmin = m => Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min';
+function rule(drag) {
+  const v = +$('#aviso').value, mins = 840 - v;
+  const knob = $('#knob');
+  knob.classList.toggle('drag', !!drag);
+  const pos = who === 'falta' ? 840 : v;
+  knob.style.left = pct(pos) + '%';
+  $('#knobLbl').textContent = who === 'falta' ? 'No llegó' : who === 'centro' ? 'Centro · ' + hhmm(v) : hhmm(v);
+  let cls, t, d, pen = false;
+  if (who === 'centro') { cls = 'center'; t = 'Canceló el centro · sin descuento'; d = 'El paciente conserva su sesión. El horario queda libre de inmediato y recepción lo contacta para reprogramar.'; }
+  else if (who === 'falta') { cls = 'late'; pen = true; t = 'Inasistencia · se descuenta 1 sesión'; d = 'No se presentó: se descuenta 1 sesión del paquete y el historial lo registra como «inasistencia».'; }
+  else if (mins >= 240) { cls = 'ok'; t = 'A tiempo · ' + hmin(mins) + ' antes'; d = 'Cumple la regla de al menos 4 horas. Conserva su sesión y el horario de las 14:00 queda libre de inmediato.'; }
+  else { cls = 'late'; pen = true; t = 'Cancelación tardía · ' + hmin(mins) + ' antes'; d = 'Faltan menos de 4 horas: se descuenta 1 sesión y el historial dice «cancelación tardía». El horario queda libre de inmediato.'; }
+  const vEl = $('#verdict');
+  vEl.className = 'verdict ' + cls;
+  $('#vt').textContent = t; $('#vd').textContent = d;
+  const states = pen ? ['used', 'used', 'pen', 'free', 'free'] : ['used', 'used', 'free', 'free', 'free'];
+  $$('#dots i').forEach((el, i) => el.className = states[i]);
+  $('#delta').textContent = pen ? '−1 sesión' : 'Sin descuento';
+  $('#left').textContent = 'Le quedan ' + (pen ? 2 : 3) + ' sesiones libres';
+  const key = cls + pen;
+  if (key !== lastKey && !drag) { vEl.classList.remove('flash'); void vEl.offsetWidth; vEl.classList.add('flash'); }
+  lastKey = key;
+}
+function setWho(w) { who = w; $$('#who button').forEach(b => b.classList.toggle('on', b.dataset.who === w)); }
+$('#aviso').addEventListener('input', () => { $$('#presets button').forEach(b => b.classList.remove('on')); if (who === 'falta') setWho('paciente'); rule(true); });
+$('#aviso').addEventListener('change', () => rule(false));
+$('#who').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setWho(b.dataset.who); $$('#presets button').forEach(x => x.classList.remove('on')); rule(); });
+$('#presets').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const [m, w] = b.dataset.p.split('|');
+  $$('#presets button').forEach(x => x.classList.toggle('on', x === b));
+  if (w !== 'falta') $('#aviso').value = m;
+  setWho(w); rule();
+});
+layoutTrack();
+// Estado inicial: reservada (antes de cancelar)
+function ruleInitial() { setWho('paciente'); $('#aviso').value = 600; $$('#presets button').forEach(x => x.classList.toggle('on', x.dataset.p === '600|paciente')); rule(); }
+
+/* ---------- Diapositiva 6: demo embebida ---------- */
+const demo = $('#demo');
+const PITCH = [0, 3, 5, 7];
+let demoReady = false, demoQueue = null, demoPlaying = false;
+demo.addEventListener('load', () => { demoReady = true; if (demoQueue) { const q = demoQueue; demoQueue = null; demoCmd(q); } });
+// El video pudo cargar antes que este script: se le pregunta su estado hasta que responda
+const probe = setInterval(() => {
+  if (demoReady || PRESENTER) return clearInterval(probe);
+  try { demo.contentWindow.postMessage({ type: 'rehabilita-demo-cmd', cmd: 'status' }, '*'); } catch (e) {}
+}, 400);
+function demoCmd(m) {
+  m = Object.assign({ type: 'rehabilita-demo-cmd' }, m);
+  if (!demoReady) { demoQueue = m; return; }
+  demo.contentWindow.postMessage(m, '*');
+}
+function playPitch() { setChap('pitch'); demoCmd({ cmd: 'play', reset: true, playlist: PITCH, speed: 1 }); }
+function setChap(k) { $$('.chap').forEach(c => c.classList.toggle('on', (c.dataset.play || c.dataset.scene) === String(k))); }
+$$('.chap').forEach(c => c.addEventListener('click', () => {
+  if (c.dataset.play) return playPitch();
+  setChap(c.dataset.scene);
+  demoCmd({ cmd: 'play', reset: true, playlist: [+c.dataset.scene], speed: 1 });
+}));
+$('#dPause').onclick = () => demoCmd({ cmd: demoPlaying ? 'pause' : 'resume' });
+$('#dFree').onclick = () => demoCmd({ cmd: 'explore' });
+function onDemo(m) {
+  if (!demoReady) { demoReady = true; if (demoQueue) { const q = demoQueue; demoQueue = null; demoCmd(q); } }
+  if (m.event === 'subtitle') $('#dCap').innerHTML = '<b>' + m.chapter.replace(/</g, '&lt;') + '</b>' + m.text.replace(/</g, '&lt;');
+  demoPlaying = !!m.playing;
+  const st = $('#dStatus');
+  st.classList.toggle('play', demoPlaying);
+  st.querySelector('span').textContent = demoPlaying ? `Reproduciendo · escena ${m.scene + 1} de ${m.total}` : m.event === 'ended' ? 'Recorrido terminado · puede explorar' : 'En pausa';
+  $('#dPause').textContent = demoPlaying ? '⏸ Pausar' : '▶ Reanudar';
+  if (demoPlaying && PITCH.includes(m.scene) && $('.chap.on')?.dataset.play !== 'pitch') { /* capítulo suelto: se mantiene */ }
+}
+
+/* ---------- Ganchos por diapositiva ---------- */
+function onEnter(i) {
+  const s = slides[i];
+  if (s.dataset.title === 'La regla de 4 horas') ruleInitial();
+  if (s.classList.contains('demo') && !PRESENTER) setTimeout(playPitch, 900);
+}
+function onLeave(i) {
+  const s = slides[i];
+  if (s && s.classList.contains('demo') && !PRESENTER) demoCmd({ cmd: 'pause' });
+}
+
+/* ---------- Inicio ---------- */
+const start = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
+cur = start; go(start, 1); slides[start].classList.add('on');
+paintClock();
+</script>
+</body>
+</html>

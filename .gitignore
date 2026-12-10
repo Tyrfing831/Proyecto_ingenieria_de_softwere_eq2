@@ -1,8 +1,16 @@
 # Material de uso personal: no se publica en el repositorio
-Presentacion/
+Documentacion/CONTEXTO_INTERNO.md
+Documentacion/INFORME_CONTEXTO_SESION.md
+Presentacion/Guion_Pitch_10min.pdf
+Presentacion/Anterior/v2/Guion_Pitch_5min.pdf
 Herramientas/build_video.py
 Herramientas/build_guion.py
 Herramientas/img/pitch/
+Herramientas/img/pitch_v3/
+Herramientas/rec_videos_v3.py
+Herramientas/build_pitch_v3.py
+Herramientas/build_guion_v3.py
+Herramientas/pitch_v3_data.py
 
 # Archivos intermedios y temporales
 Herramientas/html/

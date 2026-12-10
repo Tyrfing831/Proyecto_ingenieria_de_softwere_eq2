@@ -1,0 +1,234 @@
+﻿<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rehabilita Agenda · Pitch v2</title>
+<style>
+:root{--bg:#0b0f17;--panel:#121a27;--line:#23324a;--ink:#eef3fa;--mut:#9fb0c8;--blue:#2a6dd0;--blue2:#4d8de6;--teal:#2bb39b;--teal-d:#176b64;--red:#e06464;--amber:#e0a53c}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;overflow:hidden}
+.deck{height:100%;position:relative}
+.slide{position:absolute;inset:0;padding:5.5vh 6vw 9vh;display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateX(30px);transition:opacity .45s,transform .45s}
+.slide.on{opacity:1;pointer-events:auto;transform:none}
+.kicker{font-size:clamp(11px,1.1vw,15px);letter-spacing:3px;text-transform:uppercase;color:var(--blue2);font-weight:700}
+h1{font-size:clamp(34px,6vw,92px);line-height:.98;margin:.25em 0 .2em;letter-spacing:-2px}
+h1 em{font-style:normal;color:var(--blue2)}
+h2{font-size:clamp(26px,3.6vw,54px);line-height:1.05;margin:.3em 0 .45em;letter-spacing:-1px}
+h2 em{font-style:normal;color:var(--teal)}
+p.lead{font-size:clamp(15px,1.7vw,24px);color:#c9d4e4;max-width:60ch;line-height:1.45;margin:0}
+.grid{display:grid;gap:1.6vw}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.4vw 1.5vw}
+.card b{display:block;font-size:clamp(14px,1.4vw,20px);margin-bottom:.3em}.card span{color:var(--mut);font-size:clamp(12px,1.1vw,16px);line-height:1.4}
+.big{font-size:clamp(40px,7vw,110px);font-weight:800;letter-spacing:-3px;line-height:1}
+.pill{display:inline-block;background:var(--teal-d);color:#fff;border-radius:6px;padding:4px 12px;font-weight:700;font-size:clamp(11px,1vw,14px)}
+.bar{display:flex;border-radius:10px;overflow:hidden;font-weight:700;font-size:clamp(11px,1.15vw,16px);text-align:center;margin:1.2vh 0}
+.bar div{padding:1.6vh .5vw}
+.cases{display:grid;grid-template-columns:repeat(5,1fr);gap:.9vw}
+.case{border-radius:12px;padding:1.1vw;border:1px solid}
+.case b{display:block;font-size:clamp(13px,1.25vw,18px);margin-bottom:.4em}.case small{display:block;color:#d6deea;font-size:clamp(11px,1vw,14px);line-height:1.35}
+.ok{background:#12352f;border-color:#2bb39b}.bad{background:#3a1b1e;border-color:#e06464}.cen{background:#152a47;border-color:#4d8de6}
+.demo{flex:1;display:grid;grid-template-columns:1fr 290px;gap:1.2vw;min-height:0}
+.demo iframe{width:100%;height:100%;border:1px solid var(--line);border-radius:12px;background:#fff}
+.script{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;font-size:13px;color:#c9d4e4}
+.script ol{padding-left:18px;margin:8px 0}.script li{margin:6px 0}
+.shot{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+.calc{display:grid;grid-template-columns:1.1fr 1fr;gap:2vw;align-items:center}
+.calc label{display:block;color:var(--mut);font-size:clamp(12px,1.1vw,16px);margin:1.4vh 0 .4vh}
+.calc input[type=range]{width:100%;accent-color:var(--teal)}
+.calc select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:15px}
+.out{font-size:clamp(14px,1.3vw,19px);color:#c9d4e4}.out .big{color:var(--teal)}
+.sim{display:grid;grid-template-columns:repeat(4,auto) 1fr;gap:10px;align-items:end}
+.sim select,.sim input{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:15px}
+.sim label{color:var(--mut);font-size:12px;display:block;margin-bottom:4px}
+#simOut{margin-top:2vh;border-radius:12px;padding:1.4vw 1.6vw;border:1px solid;font-size:clamp(14px,1.4vw,20px)}
+#simOut b{display:block;font-size:clamp(18px,2vw,30px);margin-bottom:.3em}
+.check li{list-style:none;margin:.55em 0;font-size:clamp(14px,1.45vw,21px)}.check li:before{content:'✓';color:var(--teal);font-weight:800;margin-right:.6em}
+table.t{border-collapse:collapse;width:100%;font-size:clamp(12px,1.15vw,17px)}
+table.t td{border-bottom:1px solid var(--line);padding:1.1vh .6vw}table.t td:last-child{text-align:right;color:var(--teal);font-weight:700}
+.hud{position:fixed;left:0;right:0;bottom:0;height:6vh;min-height:40px;display:flex;align-items:center;gap:14px;padding:0 2vw;background:#070a10e6;border-top:1px solid var(--line);font-size:13px;color:var(--mut);z-index:5}
+.hud button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
+.hud .prog{flex:1;height:4px;background:var(--line);border-radius:3px;overflow:hidden}.hud .prog i{display:block;height:100%;background:var(--blue2);width:0;transition:width .4s}
+#timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);min-width:110px}
+#timer.late{color:var(--red)}
+.tm{color:var(--mut);font-size:12px;margin-left:auto}
+.notes{position:fixed;right:2vw;bottom:7.5vh;width:min(420px,40vw);background:#fffbe9;color:#2a2410;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.45;box-shadow:0 10px 40px #0008;display:none;z-index:6}
+.notes.on{display:block}
+.ring{position:absolute;right:-12vw;top:-10vh;width:55vw;height:55vw;border:1px solid #1b2b44;border-radius:50%;pointer-events:none}
+.ring.b{width:75vw;height:75vw;right:-22vw;top:-20vh}
+@media (max-width:820px){.g3,.cases{grid-template-columns:1fr 1fr}.demo{grid-template-columns:1fr}.script{display:none}.calc{grid-template-columns:1fr}.slide{overflow:auto}}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- 1 -->
+<section class="slide" data-t="0:00–0:20" data-note="Saludo. Una frase: venimos a mostrarle cómo su propia regla de 4 horas ya funciona en el prototipo y por qué le conviene aprobarla hoy.">
+  <div class="ring"></div><div class="ring b"></div>
+  <div style="display:flex;gap:16px;align-items:center"><img src="../assets/utm.png" alt="UTM" style="width:64px;background:#fff;border-radius:8px;padding:3px"><div class="kicker">Grupo 502-B · Equipo 2 · Versión 2</div></div>
+  <h1 style="margin-top:8vh">Rehabilita<br><em>Agenda</em></h1>
+  <p class="lead">Cada espacio cancelado vuelve a la agenda en segundos.<br>Cada sesión, en su lugar. Cada descuento, con su razón.</p>
+  <div style="margin-top:auto;color:var(--mut)">Presentación para Miguel Herrera, administrador del centro · 29 de noviembre de 2026</div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-t="0:20–0:50" data-note="Repetir con sus palabras lo que nos escribió: esta semana varios pacientes cancelaron casi a la hora y no alcanzaron a ofrecer el espacio. Eso es tiempo de terapeuta pagado y sin atender.">
+  <div class="kicker">El problema que usted nos contó</div>
+  <h2>Una cancelación de último minuto<br>es una hora de terapia <em>perdida dos veces</em>.</h2>
+  <div class="grid g3" style="margin-top:3vh">
+    <div class="card"><div class="big" style="color:var(--red)">1 h</div><b>de terapeuta y espacio</b><span>sin atender, porque nadie supo a tiempo que estaba libre.</span></div>
+    <div class="card"><div class="big" style="color:var(--amber)">1</div><b>paciente en espera</b><span>que pudo ocupar ese horario si se hubiera liberado de inmediato.</span></div>
+    <div class="card"><div class="big" style="color:var(--blue2)">0</div><b>consecuencias en v1</b><span>Cancelar o faltar no descontaba nada: no había incentivo para avisar con tiempo.</span></div>
+  </div>
+  <p class="lead" style="margin-top:4vh">Además de lo que ya resolvíamos: horarios encimados, cancelaciones sin actualizar, sesiones que no cuadran y abonos sin referencia.</p>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-t="0:50–1:20" data-note="Recorrido rápido de lo que ya hace. No detenerse: el foco es la regla nueva.">
+  <div class="kicker">La solución</div>
+  <h2>Un solo lugar para la agenda,<br>las sesiones y los pagos.</h2>
+  <div class="grid g3" style="margin-top:2vh">
+    <div class="card"><b>Agenda sin empalmes</b><span>Terapeuta y espacio validados, con los 10 min de preparación.</span></div>
+    <div class="card"><b>Reservar ≠ consumir</b><span>La cita compromete; solo el terapeuta confirma la sesión utilizada.</span></div>
+    <div class="card"><b>Paquetes que cuadran</b><span>Adquiridas, utilizadas, reservadas y libres por compra.</span></div>
+    <div class="card"><b>Abonos con referencia</b><span>Saldo por compra, medio y responsable. Sin cobros reales.</span></div>
+    <div class="card"><b>Cada rol, lo suyo</b><span>Recepción, terapeutas y administración con pantallas distintas.</span></div>
+    <div class="card" style="border-color:var(--teal)"><b style="color:var(--teal)">Nuevo · Regla de 4 horas</b><span>Cancelaciones tardías e inasistencias con descuento en paquetes.</span></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-t="1:20–1:50" data-note="Leer la regla en voz alta tal como él la escribió. Señalar que el límite exacto (10:00 para una cita de 14:00) cuenta como a tiempo.">
+  <div class="kicker">Su regla, implementada</div>
+  <h2>Cita a las 14:00. ¿Cuándo avisó?</h2>
+  <div class="bar"><div style="flex:4;background:#1d7a45">Hasta las 10:00 → conserva su sesión</div><div style="flex:3.9;background:#a33636">10:01 a 13:59 → −1 sesión (cancelación tardía)</div><div style="flex:1;background:#2a3a55">14:00</div><div style="flex:1.2;background:#5b2a2e">No llegó → −1 (inasistencia)</div></div>
+  <div class="grid g3" style="margin-top:3vh">
+    <div class="card"><b>Horario libre de inmediato</b><span>En cualquier cancelación, el bloque vuelve a «+ Reservar» al confirmar.</span></div>
+    <div class="card"><b>Un solo descuento por cita</b><span>Y el historial dice si fue por cancelación tardía o por inasistencia.</span></div>
+    <div class="card"><b>Si cancela el centro</b><span>El paciente conserva su sesión. Recepción elige «el centro» en el mismo diálogo.</span></div>
+  </div>
+  <p class="lead" style="margin-top:3vh"><b>¿Es viable?</b> Sí. Ya funciona en el prototipo v2 y solo usa datos que el sistema tiene.</p>
+</section>
+
+<!-- 5 demo -->
+<section class="slide" data-t="1:50–3:20" data-note="DEMO EN VIVO. Seguir el guion de la derecha. Si algo falla, pasar a la siguiente diapositiva con las capturas.">
+  <div class="kicker">Demostración en vivo · prototipo v2</div>
+  <div class="demo" style="margin-top:1.5vh">
+    <iframe id="proto" title="Prototipo Rehabilita Agenda v2" src="../../Prototipo/Funcional/Version2/Rehabilita_Agenda_v2.html"></iframe>
+    <div class="script"><b style="color:var(--ink)">Guion (90 s)</b><ol>
+      <li>Agenda: señalar el indicador <i>Descuentos por regla 4 h</i>.</li>
+      <li>Abrir <b>Daniel Ortega · 12:00</b> → <i>Cancelar cita…</i>. Son las 08:30: <span style="color:var(--red)">3 h 30 min → tardía, −1</span>.</li>
+      <li>Cambiar a <b>«El centro»</b>: el recuadro pasa a azul, sin descuento.</li>
+      <li>Volver a «el paciente», escribir motivo y confirmar. El 12:00 queda <b>+ Reservar</b>.</li>
+      <li>Abrir <b>Daniel · 14:00</b>: 5 h 30 min → a tiempo.</li>
+      <li><i>Reglas y equipo</i> → simulador → botones <b>Exactamente 4 h</b> y <b>3 h 59 min</b>.</li>
+      <li>Movimientos: el descuento aparece con su tipo.</li>
+    </ol><button onclick="document.getElementById('proto').src+=''" style="background:#1d2a40;color:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer">Recargar prototipo</button></div>
+  </div>
+</section>
+
+<!-- 6 qué ve recepción -->
+<section class="slide" data-t="3:20–3:50" data-note="Esto responde a su petición: qué ve recepción en cada caso, incluido el ejemplo de 4 horas exactas. Usar el simulador si pregunta por otro horario.">
+  <div class="kicker">Lo que pidió ver: qué ve recepción en cada caso</div>
+  <div class="cases" style="margin-top:2vh">
+    <div class="case ok"><b>Avisa 08:30</b><small>5 h 30 min · A tiempo<br>Conserva su sesión</small></div>
+    <div class="case ok"><b>Avisa 10:00</b><small><u>Exactamente 4 h</u> · A tiempo<br>Conserva su sesión</small></div>
+    <div class="case bad"><b>Avisa 10:01</b><small>3 h 59 min · Tardía<br>−1 sesión</small></div>
+    <div class="case bad"><b>No se presenta</b><small>Inasistencia<br>−1 sesión</small></div>
+    <div class="case cen"><b>Cancela el centro</b><small>Sin descuento<br>Contactar al paciente</small></div>
+  </div>
+  <div class="grid g2" style="margin-top:2vh;min-height:0;flex:1">
+    <img class="shot" src="../assets/15_exactamente_4h.png" alt="Aviso exactamente 4 horas antes" style="max-height:36vh;object-fit:contain;background:#fff">
+    <div class="card"><b>Pruébelo usted</b>
+      <div class="sim" style="margin-top:8px">
+        <div><label>Cita</label><select id="sStart"><option>9</option><option>10</option><option>11</option><option>12</option><option selected>14</option><option>15</option><option>16</option><option>17</option></select></div>
+        <div><label>Aviso</label><input id="sNotice" type="time" value="10:00"></div>
+        <div><label>Quién</label><select id="sWho"><option value="p">Paciente</option><option value="c">Centro</option><option value="n">No se presentó</option></select></div>
+        <div><label>Compra</label><select id="sPkg"><option value="1">Paquete</option><option value="0">Individual</option></select></div>
+      </div>
+      <div id="simOut"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 valor -->
+<section class="slide" data-t="3:50–4:20" data-note="Cálculo ilustrativo con los precios de ejemplo que él nos dio. No son mediciones del centro: invitarlo a mover el control con su experiencia de la semana.">
+  <div class="kicker">Por qué le conviene</div>
+  <h2>Avisar a tiempo ahora <em>importa</em>.<br>Y los espacios vuelven a venderse.</h2>
+  <div class="calc">
+    <div>
+      <label>Cancelaciones tardías o inasistencias por semana (estimación suya)</label>
+      <input id="vN" type="range" min="0" max="15" value="4">
+      <label>Paquete más usado</label>
+      <select id="vP"><option value="360">Paquete de 5 · $1,800 → $360 por sesión</option><option value="340">Paquete de 10 · $3,400 → $340 por sesión</option></select>
+      <p style="color:var(--mut);font-size:13px;margin-top:2vh">Ilustrativo, con los precios de ejemplo del proyecto (P11). No es una medición del centro.</p>
+    </div>
+    <div class="out card">
+      <div><span class="big" id="vH">16</span> horas</div><div>de terapia por mes que hoy se pierden sin consecuencia</div>
+      <div style="margin-top:2vh"><span class="big" id="vM" style="font-size:clamp(32px,4.5vw,70px)">$5,760</span></div><div>en sesiones de paquete que dejan de «regalarse» al mes</div>
+      <div style="margin-top:2vh;color:var(--mut);font-size:14px">Y cada espacio liberado con 4 h o más puede ofrecerse a otro paciente.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 impacto -->
+<section class="slide" data-t="4:20–4:45" data-note="Responder directo: cuánto trabajo y qué cambia en la entrega. Mencionar RF-24 y su relación.">
+  <div class="kicker">Impacto en la entrega</div>
+  <h2>≈ 26 horas de trabajo.<br>Medio sprint. Sin retrabajo.</h2>
+  <div class="grid g2">
+    <table class="t">
+      <tr><td>Datos (quién canceló, hora del aviso, tipo de descuento)</td><td>3 h</td></tr>
+      <tr><td>Reglas (4 h, descuento único, inasistencia)</td><td>6 h</td></tr>
+      <tr><td>Pantalla de recepción con vista previa</td><td>6 h</td></tr>
+      <tr><td>Historial e indicadores</td><td>3 h</td></tr>
+      <tr><td>Pruebas (incluye 4:00 y 3:59)</td><td>5 h</td></tr>
+      <tr><td>Documentación</td><td>3 h</td></tr>
+    </table>
+    <div class="card"><b>Calendario</b><span>Entrega 5 «Asistencia y cambios» pasa de 1 a 1.5 semanas. Plan total: de 10 a 10.5 semanas. Si lo aprueba antes de iniciar la entrega 5, no se rehace nada.</span>
+      <b style="margin-top:2vh">RF-24 · respaldo</b><span>Falta que usted fije cuánta información puede perderse (RPO) y en cuánto tiempo debe volver el sistema (RTO). Proponemos: nada confirmado se pierde y ≤ 4 h hábiles. Se relaciona: ahora cada descuento afecta el saldo del paciente.</span></div>
+  </div>
+</section>
+
+<!-- 9 cierre -->
+<section class="slide" data-t="4:45–5:00" data-note="Cierre: pedir la aprobación concreta. Entregar el PDF «Cambios realizados v2» para su firma.">
+  <div class="ring"></div>
+  <div class="kicker">Lo que necesitamos hoy</div>
+  <h2>Aprobar la regla de 4 horas<br>y cerrar la minuta 0.4.</h2>
+  <ul class="check" style="padding:0">
+    <li>Aprobar los cambios CR-01 a CR-18 (documento «Cambios realizados v2»).</li>
+    <li>¿La regla aplica también a la <b>sesión individual</b>? (PC-10)</li>
+    <li>¿Reprogramar con menos de 4 h cuenta como tardía? (PC-11)</li>
+    <li>¿Vale la hora del <b>mensaje</b> del paciente para citas de 9:00 y 10:00? (PC-12)</li>
+    <li>RF-24: aceptar RPO «nada confirmado se pierde» y RTO ≤ 4 h hábiles.</li>
+  </ul>
+  <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:end"><div><span class="pill">Prototipo v2 listo</span> <span class="pill" style="background:#2a3a55">SRS 0.4</span> <span class="pill" style="background:#2a3a55">Minuta 0.4</span></div><div style="color:var(--mut)">Gracias · Equipo 2 · 502-B</div></div>
+</section>
+
+</div>
+<div class="notes" id="notes"></div>
+<div class="hud"><button id="prev" aria-label="Anterior">‹</button><span id="count">1 / 9</span><button id="next" aria-label="Siguiente">›</button><div class="prog"><i id="prog"></i></div><span id="slot" class="tm"></span><span id="timer" title="Clic para iniciar/pausar">▶ 5:00</span><button id="nbtn" title="Notas del presentador (N)">Notas</button><button id="fs" title="Pantalla completa (F)">⛶</button></div>
+<script>
+const S=[...document.querySelectorAll('.slide')];let i=0;
+function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>s.classList.toggle('on',k===i));document.getElementById('count').textContent=(i+1)+' / '+S.length;document.getElementById('prog').style.width=(i/(S.length-1)*100)+'%';document.getElementById('slot').textContent='Tiempo sugerido: '+S[i].dataset.t;document.getElementById('notes').textContent=S[i].dataset.note||'';try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+document.getElementById('prev').onclick=()=>go(i-1);document.getElementById('next').onclick=()=>go(i+1);
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select'))return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(i+1)}if(['ArrowLeft','PageUp'].includes(e.key))go(i-1);if(e.key==='n'||e.key==='N')toggleNotes();if(e.key==='f'||e.key==='F')fs();if(e.key==='t'||e.key==='T')toggleTimer();});
+function toggleNotes(){document.getElementById('notes').classList.toggle('on')}document.getElementById('nbtn').onclick=toggleNotes;
+function fs(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}document.getElementById('fs').onclick=fs;
+let left=300,run=false,tk;const T=document.getElementById('timer');
+function paint(){const a=Math.abs(left),m=Math.floor(a/60),s=String(a%60).padStart(2,'0');T.textContent=(run?'⏸ ':'▶ ')+(left<0?'−':'')+m+':'+s;T.classList.toggle('late',left<0)}
+function toggleTimer(){run=!run;clearInterval(tk);if(run)tk=setInterval(()=>{left--;paint()},1000);paint()}T.onclick=toggleTimer;
+// simulador
+function sim(){const st=+sStart.value,[h,m]=sNotice.value.split(':').map(Number),mins=st*60-(h*60+m),who=sWho.value,pkg=sPkg.value==='1',o=document.getElementById('simOut');const f=x=>Math.floor(x/60)+' h '+String(x%60).padStart(2,'0')+' min';let c,t,d;
+if(who==='c'){c='cen';t='Canceló el centro · sin descuento';d='El paciente conserva su sesión. Recepción lo contacta para otro horario.'}
+else if(who==='n'){c=pkg?'bad':'cen';t=pkg?'Inasistencia · −1 sesión':'Inasistencia · sesión individual';d=pkg?'Se registra como «inasistencia».':'Por confirmar (PC-10): sin descuento.'}
+else if(mins<=0){c='cen';t='La cita ya inició';d='Corresponde registrar inasistencia al terminar el tiempo de atención.'}
+else if(mins>=240){c='ok';t='A tiempo · '+f(mins);d='Conserva su sesión. Horario disponible de inmediato.'}
+else{c=pkg?'bad':'cen';t=(pkg?'Cancelación tardía · ':'Tardía · individual · ')+f(mins);d=pkg?'Se descuenta 1 sesión («cancelación tardía»). Horario disponible de inmediato.':'Por confirmar (PC-10): sin descuento.'}
+o.className=c;o.innerHTML='<b>'+t+'</b>'+d;}
+['sStart','sNotice','sWho','sPkg'].forEach(id=>document.getElementById(id).addEventListener('input',sim));sim();
+// valor
+function val(){const n=+vN.value,p=+vP.value,h=Math.round(n*4);vH.textContent=h;vM.textContent=new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0}).format(h*p)}
+vN.oninput=val;vP.oninput=val;val();
+go((parseInt(location.hash.slice(1))||1)-1);paint();
+</script>
+</body>
+</html>

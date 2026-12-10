@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rehabilita Agenda v3 · Presentación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#183e43;--muted:#566b6f;--teal:#176b64;--teal-d:#12564f;--teal-l:#2bb59b;--mint:#e4f0e9;--mint2:#7ee2c6;
+--line:#dde5e2;--bg:#f6f7f3;--amber:#895719;--amber-l:#fbf0dc;--red:#a33636;--red-l:#fbe9e9;--sky:#7fb0b5;
+--night:#102a2e;--night2:#0c2124;--night3:#16373c;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night2);color:var(--ink);font-family:Inter,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;margin:0}
+p{margin:0}button{font:inherit;cursor:pointer}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;background:var(--bg);transition:background-color 1.1s ease;box-shadow:0 30px 120px rgba(0,0,0,.5)}
+#stage.dark{background:var(--night)}
+.bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75;transition:transform 1.6s cubic-bezier(.65,0,.35,1),background-color 1.5s,opacity 1.5s;will-change:transform}
+.b1{width:760px;height:760px;background:#d8ece3}.b2{width:620px;height:620px;background:#dfe9f7}.b3{width:520px;height:520px;background:#f3e9d6}
+#stage.dark .b1{background:#1d5a55;opacity:.55}#stage.dark .b2{background:#173f52;opacity:.5}#stage.dark .b3{background:#2a4a3c;opacity:.35}
+.mark{position:absolute;width:560px;height:620px;transition:transform 1.7s cubic-bezier(.65,0,.35,1);opacity:.14}
+.mark i{position:absolute;width:350px;height:490px;border:96px solid var(--teal);border-radius:50%;transform:rotate(30deg)}
+.mark i+i{left:170px;top:170px;border-color:var(--sky)}
+.grain{position:absolute;inset:0;background-image:radial-gradient(rgba(24,62,67,.08) 1.2px,transparent 1.2px);background-size:28px 28px;opacity:.6}
+#stage.dark .grain{background-image:radial-gradient(rgba(255,255,255,.06) 1.2px,transparent 1.2px)}
+.slide{position:absolute;inset:0;padding:92px 130px 104px;display:none;flex-direction:column}
+.slide.on,.slide.leaving{display:flex}
+.slide.dark{color:#eef6f3}
+.notes{display:none}
+.kicker{font:800 17px/1 "Plus Jakarta Sans",system-ui;letter-spacing:4px;text-transform:uppercase;color:var(--teal);display:flex;align-items:center;gap:14px}
+.kicker:before{content:"";width:34px;height:3px;border-radius:3px;background:currentColor}
+.dark .kicker{color:var(--mint2)}
+h2.t{font-size:66px;line-height:1.05;letter-spacing:-2.2px;margin-top:20px;font-weight:800}
+h2.t em{font-style:normal;color:var(--teal)}.dark h2.t em{color:var(--mint2)}
+.lead{font-size:25px;line-height:1.45;color:var(--muted)}.dark .lead{color:#b9d3cd}
+.card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:28px 30px;box-shadow:0 18px 50px rgba(21,62,67,.08)}
+.dark .card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);box-shadow:none}
+.row{display:flex;gap:26px}.grid{display:grid;gap:24px}
+.muted{color:var(--muted)}.dark .muted{color:#a9c6bf}
+.step{visibility:hidden}.step.shown{visibility:visible}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 16px;font-weight:700;font-size:17px;background:var(--mint);color:var(--teal-d)}
+.utm{width:76px;height:76px;border-radius:16px;background:#fff;padding:6px;object-fit:contain}
+.num{font-family:"Plus Jakarta Sans";font-weight:800;letter-spacing:-2px;line-height:1}
+/* 1 portada */
+.cover-title{font-size:150px;line-height:.92;letter-spacing:-6px;font-weight:800;margin-top:44px}
+.cover-title em{display:block;font-style:normal;color:var(--mint2)}
+.cover-sub{font-size:31px;color:#cfe3dd;margin-top:30px;max-width:880px;line-height:1.4}
+.badge-live{display:inline-flex;align-items:center;gap:12px;background:rgba(126,226,198,.12);border:1px solid rgba(126,226,198,.35);color:var(--mint2);border-radius:999px;padding:12px 20px;font-weight:700;font-size:19px;margin-top:34px;width:max-content}
+.badge-live i{width:11px;height:11px;border-radius:50%;background:var(--mint2);animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(126,226,198,.55)}80%,100%{box-shadow:0 0 0 14px rgba(126,226,198,0)}}
+.float-stack{position:absolute;right:100px;top:150px;width:780px;height:760px}
+.float-stack img{position:absolute;border-radius:22px;box-shadow:0 40px 90px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.18);background:#fff;object-fit:cover;object-position:top left}
+.fs1{width:660px;height:412px;right:0;top:20px;animation:f1 9s ease-in-out infinite}
+.fs2{width:420px;height:262px;left:0;top:360px;animation:f2 8s ease-in-out infinite}
+.fs3{width:380px;height:238px;right:20px;top:470px;animation:f1 10s ease-in-out -3s infinite}
+@keyframes f1{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-16px) rotate(.6deg)}}
+@keyframes f2{0%,100%{transform:translateY(0) rotate(2deg)}50%{transform:translateY(14px) rotate(.4deg)}}
+.team{display:flex;gap:12px;flex-wrap:wrap;margin-top:auto}
+.team span{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:10px 18px;font-size:18px;color:#dcebe7}
+.team span b{color:var(--mint2);font-weight:700}
+/* 2 problema y método */
+.pm{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:34px;flex:1;min-height:0}
+.pains{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.pain{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px 24px;display:flex;flex-direction:column;gap:10px}
+.pain .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:var(--red-l);color:var(--red)}
+.pain h3{font-size:24px;letter-spacing:-.4px}.pain p{font-size:17px;color:var(--muted);line-height:1.4}
+.spark{margin-top:18px;display:flex;align-items:center;gap:22px;background:var(--night);color:#eef6f3;border-radius:22px;padding:22px 28px}
+.spark .q{font:800 46px/1 "Plus Jakarta Sans";color:var(--mint2);white-space:nowrap}
+.spark b{font-size:22px}.spark p{font-size:17px;color:#b9d3cd;margin-top:4px}
+.method{display:flex;flex-direction:column;gap:18px}
+.cycle{position:relative;height:330px}
+.cycle svg{position:absolute;inset:0}
+.cycle .ring-rot{transform-origin:200px 165px;animation:rot 14s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.node{position:absolute;transform:translate(-50%,-50%);background:#fff;border:2px solid var(--teal);border-radius:16px;padding:10px 14px;font-weight:700;font-size:17px;text-align:center;white-space:nowrap;box-shadow:0 10px 24px rgba(21,62,67,.1)}
+.node small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.cyc-center{position:absolute;left:200px;top:165px;transform:translate(-50%,-50%);text-align:center}
+.cyc-center b{font:800 34px/1 "Plus Jakarta Sans";color:var(--teal)}.cyc-center span{display:block;font-size:15px;color:var(--muted);margin-top:4px}
+.kanban{position:absolute;right:0;top:20px;width:330px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kanban div{background:#eef2ef;border-radius:12px;padding:8px;min-height:200px}
+.kanban h4{margin:0 0 8px;font:800 11px/1 "Plus Jakarta Sans";letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.kanban i{display:block;height:28px;border-radius:8px;background:#fff;border-left:4px solid var(--teal-l);margin-bottom:6px;font:600 12px/28px Inter;font-style:normal;padding-left:6px;color:var(--ink)}
+.kanban i.mv{animation:kmove 6s var(--ease) infinite}
+@keyframes kmove{0%,20%{transform:translateX(0)}40%,60%{transform:translateX(108px)}80%,100%{transform:translateX(216px)}}
+.metrics{display:flex;flex-wrap:wrap;gap:10px}
+.metrics span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:16px;font-weight:600}
+.metrics span b{color:var(--teal)}
+.nocas{font-size:17px;color:var(--muted)}.nocas b{color:var(--red)}
+/* 3-7 video */
+.vs{display:grid;grid-template-columns:500px 1fr;gap:44px;margin-top:26px;flex:1;min-height:0}
+.vleft{display:flex;flex-direction:column;gap:22px}
+.vleft h2.t{font-size:62px}
+.who{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 18px;width:max-content}
+.who .av{width:54px;height:54px;border-radius:16px;background:var(--teal);color:#fff;display:grid;place-items:center;font:800 20px/1 "Plus Jakarta Sans"}
+.who b{display:block;font-size:21px}.who small{color:var(--muted);font-size:16px}
+.vpoints{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:14px}
+.vpoints li{display:flex;gap:14px;font-size:21px;line-height:1.4}
+.vpoints li:before{content:"✓";flex-shrink:0;width:32px;height:32px;border-radius:50%;background:var(--mint);color:var(--teal);display:grid;place-items:center;font-weight:800;font-size:16px}
+.io{display:flex;flex-direction:column;gap:10px}
+.ior{border-radius:16px;padding:12px 16px 13px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--c)}
+.ior b{display:block;font:800 12px/1 "Plus Jakarta Sans";letter-spacing:2px;text-transform:uppercase;color:var(--c);margin-bottom:6px}
+.ior span{font-size:18px;line-height:1.35}
+.ior.in{--c:#3b6ea5}.ior.pr{--c:var(--amber)}.ior.ok{--c:var(--teal)}
+.vleft{gap:16px}.vleft h2.t{font-size:56px;margin-top:8px}
+.vctrl{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+.vbar{height:8px;border-radius:8px;background:#e2ebe7;overflow:hidden;cursor:pointer}
+.vbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--teal-l))}
+.vbtns{display:flex;gap:10px;align-items:center}
+.vbtns button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 16px;font-weight:700;font-size:16px;color:var(--ink)}
+.vbtns button.main{background:var(--teal);border-color:var(--teal);color:#fff;min-width:130px}
+.vbtns span{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600}
+.frame{background:var(--night3);border-radius:24px;padding:12px;display:flex;flex-direction:column;box-shadow:0 40px 100px rgba(16,42,46,.35);align-self:start}
+.frame .bar{display:flex;align-items:center;gap:9px;padding:4px 10px 12px;color:#b9d3cd;font-size:14px}
+.frame .bar i{width:12px;height:12px;border-radius:50%}
+.frame .url{flex:1;text-align:center;background:rgba(255,255,255,.07);border-radius:9px;padding:6px 12px;font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--mint2)}
+.frame video{width:100%;aspect-ratio:16/10;border-radius:14px;background:#000;display:block}
+.vtag{position:absolute;right:130px;top:92px;font:800 15px/1 "Plus Jakarta Sans";letter-spacing:3px;color:var(--teal);opacity:.75}
+/* 8 pruebas */
+.tests{display:grid;grid-template-columns:520px 1fr;gap:34px;margin-top:30px;flex:1;min-height:0}
+.big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.donut{position:relative;width:340px;height:340px}
+.donut svg{transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:26}
+.donut .bgc{stroke:#e5eeea}.donut .fg{stroke:var(--teal-l);stroke-linecap:round;stroke-dasharray:942;stroke-dashoffset:942;transition:stroke-dashoffset 1.8s var(--ease)}
+.donut .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.donut .c b i{font-style:normal}.donut .c b{font:800 96px/1 "Plus Jakarta Sans";letter-spacing:-4px;color:var(--teal)}.donut .c span{display:block;font-size:19px;color:var(--muted);margin-top:6px}
+.bars{display:flex;flex-direction:column;gap:12px;width:100%}
+.bars .b{display:grid;grid-template-columns:1fr 50px;gap:6px 10px;align-items:center;font-size:17px;color:var(--muted)}
+.bars .b em{font-style:normal;font-weight:800;color:var(--ink);text-align:right}
+.bars .b>div{grid-column:1/-1;height:10px;border-radius:8px;background:#e5eeea;overflow:hidden}
+.bars .b>div i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,var(--teal),var(--teal-l));transition:width 1.3s var(--ease)}
+.acc h3{font-size:26px;letter-spacing:-.4px}
+.acgrid{display:grid;grid-template-columns:repeat(11,1fr);gap:10px;margin-top:16px}
+.ac{border-radius:14px;padding:14px 0;text-align:center;font:800 16px/1 "Plus Jakarta Sans";background:#dcefe5;color:var(--teal-d)}
+.ac small{display:block;font:600 11px/1 Inter;margin-top:6px;opacity:.8}
+.ac.part{background:var(--amber-l);color:var(--amber);border:2px dashed #e0b56a}
+.vulns{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:16px}
+.vu{border-radius:14px;padding:12px 0;text-align:center;font:800 15px/1 "Plus Jakarta Sans"}
+.vu small{display:block;font:600 11px/1.2 Inter;margin-top:6px}
+.vu.ok{background:#dcefe5;color:var(--teal-d)}.vu.open{background:var(--red-l);color:var(--red)}.vu.info{background:#e8eef6;color:#3b5878}
+.mrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.mrow span{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:16px}
+.mrow b{color:var(--teal)}
+/* 9 evolución */
+.tl{position:relative;margin-top:48px;height:520px}
+.tl svg{position:absolute;left:0;top:0;width:100%;height:120px;overflow:visible}
+.ver{position:absolute;top:0;width:500px}
+.ver .dot{width:34px;height:34px;border-radius:50%;background:var(--night);border:8px solid var(--mint2);margin-left:6px}
+.ver.now .dot{background:var(--mint2);animation:ping 2s infinite}
+.ver .when{font:800 15px/1 "Plus Jakarta Sans";letter-spacing:2.5px;text-transform:uppercase;color:var(--mint2);margin:18px 0 8px}
+.ver h3{font-size:40px;letter-spacing:-1px}
+.ver ul{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:7px}
+.ver li{font-size:22px;color:#b9d3cd;line-height:1.35;padding-left:18px;position:relative}
+.ver li:before{content:"";position:absolute;left:0;top:10px;width:7px;height:7px;border-radius:50%;background:var(--mint2)}
+.seal{margin-top:22px;display:inline-flex;align-items:center;gap:12px;border-radius:16px;padding:14px 18px;font-weight:700;font-size:20px;line-height:1.3}
+.seal i{font-style:normal;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.seal.rev{background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.3);color:#dcebe7}.seal.rev i{background:rgba(255,255,255,.12)}
+.seal.ok{background:rgba(126,226,198,.14);border:1px solid rgba(126,226,198,.45);color:var(--mint2)}.seal.ok i{background:var(--mint2);color:var(--night)}
+.seal.part{background:rgba(242,196,120,.12);border:1px solid rgba(242,196,120,.45);color:#f2c478}.seal.part i{background:#f2c478;color:var(--night)}
+.plan{margin-top:auto;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:20px 26px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.plan b.l{font:800 14px/1 "Plus Jakarta Sans";letter-spacing:2px;text-transform:uppercase;color:var(--mint2);margin-right:6px}
+.plan span{display:inline-flex;align-items:center;gap:8px;font-size:19px;color:#eef6f3}
+.plan span:before{content:"✓";width:24px;height:24px;border-radius:50%;background:var(--mint2);color:var(--night);display:grid;place-items:center;font-size:13px;font-weight:800}
+.plan em{font-style:normal;color:var(--mint2);font-size:22px}
+/* 10 cierre */
+.close-title{font-size:124px;line-height:.98;letter-spacing:-5px;font-weight:800;margin-top:50px}
+.close-title em{font-style:normal;color:var(--mint2)}
+.next{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:44px}
+.next div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px}
+.next b{display:block;font:800 13px/1 "Plus Jakarta Sans";letter-spacing:2px;color:var(--mint2);margin-bottom:10px}
+.next span{font-size:18px;color:#dcebe7;line-height:1.35}
+.next small{display:block;margin-top:10px;color:#9fbfb8;font-size:14px}
+.credit{margin-top:22px;font-size:16px;color:#9fbfb8}
+/* 11 vivo */
+.live{display:grid;grid-template-columns:1fr 360px;gap:26px;margin-top:22px;flex:1;min-height:0}
+.live .frame{align-self:stretch}
+.live iframe{flex:1;width:100%;border:0;border-radius:14px;background:#fff}
+.accs{display:flex;flex-direction:column;gap:10px}
+.acc-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#eef6f3;border-radius:14px;padding:12px 14px;font-size:17px;transition:all .25s var(--ease)}
+
+.acc-row b{font-family:ui-monospace,Consolas,monospace;color:var(--mint2);font-size:18px;min-width:70px}
+.acc-row small{margin-left:auto;color:#9fbfb8;font-size:14px}
+.lbtns{display:flex;flex-direction:column;gap:10px;margin-top:auto}
+.lbtns button{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:13px;font-weight:700;font-size:16px}
+.lbtns button.main{background:var(--teal);border-color:var(--teal-l)}
+.hint{font-size:14px;color:#9fbfb8;line-height:1.45}
+/* chrome fuera del escenario */
+#progress{position:fixed;left:0;top:0;height:4px;width:0;background:linear-gradient(90deg,var(--teal),var(--mint2));z-index:20;transition:width .8s var(--ease)}
+#menuBtn{position:fixed;left:16px;top:16px;z-index:60;display:flex;align-items:center;gap:10px;background:rgba(12,33,36,.82);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:9px 16px 9px 12px;font-weight:700;font-size:14px;transition:background .2s,transform .2s}
+#menuBtn:hover{background:rgba(23,107,100,.95);transform:translateY(-1px)}
+#menuBtn .bars3{display:grid;gap:3px}#menuBtn .bars3 i{display:block;width:16px;height:2px;border-radius:2px;background:#fff;transition:transform .3s}
+#menuBtn small{color:var(--mint2);font-weight:600}
+#menu{position:fixed;inset:0;z-index:55;pointer-events:none}
+#menu .scrim{position:absolute;inset:0;background:rgba(6,20,22,.5);backdrop-filter:blur(3px);opacity:0;transition:opacity .35s}
+#menu .drawer{position:absolute;left:0;top:0;bottom:0;width:430px;background:#0f2a2e;border-right:1px solid rgba(255,255,255,.12);transform:translateX(-102%);transition:transform .5s var(--ease);padding:76px 22px 22px;overflow:auto;color:#eef6f3}
+#menu.on{pointer-events:auto}#menu.on .scrim{opacity:1}#menu.on .drawer{transform:none}
+.drawer h4{margin:18px 6px 8px;font:800 12px/1 "Plus Jakarta Sans";letter-spacing:2.5px;text-transform:uppercase;color:var(--mint2)}
+.drawer button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:transparent;border:1px solid transparent;color:#eef6f3;border-radius:14px;padding:11px 12px;font-size:16px;font-weight:600;opacity:0;transform:translateX(-14px);transition:background .2s,border-color .2s}
+#menu.on .drawer button{animation:min .45s var(--ease) forwards}
+@keyframes min{to{opacity:1;transform:none}}
+.drawer button:hover{background:rgba(255,255,255,.07)}
+.drawer button.on{background:rgba(126,226,198,.14);border-color:rgba(126,226,198,.4)}
+.drawer button b{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.08);color:var(--mint2);font-size:14px;flex-shrink:0}
+.drawer button.on b{background:var(--mint2);color:var(--night)}
+.drawer button small{display:block;font-weight:500;color:#9fbfb8;font-size:13px;margin-top:2px}
+.drawer button .ic{margin-left:auto;font-size:18px;opacity:.7}
+.drawer .keys{margin-top:22px;font-size:13px;color:#9fbfb8;line-height:1.7;padding:0 6px}
+.drawer .keys kbd{background:rgba(255,255,255,.1);border-radius:6px;padding:1px 7px;font-family:inherit;color:#fff}
+#hud{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(12,33,36,.8);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:7px 10px;color:#dcebe7;font-size:13px;z-index:20;transition:opacity .4s,transform .4s}
+#hud.idle{opacity:0;transform:translate(-50%,12px);pointer-events:none}
+#hud button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px}
+#hud .pips{display:flex;gap:5px;margin:0 4px}
+#hud .pips i{width:7px;height:7px;border-radius:9px;background:rgba(255,255,255,.25);transition:all .4s var(--ease);cursor:pointer}
+#hud .pips i.on{width:22px;background:var(--mint2)}
+#clock{font-variant-numeric:tabular-nums;font-weight:700;min-width:58px;text-align:center;cursor:pointer}
+#clock.late{color:#f2a3a3}
+#notesBox{position:fixed;right:18px;bottom:70px;width:min(560px,46vw);max-height:60vh;overflow:auto;background:#fffdf3;color:#2f2a17;border-radius:16px;padding:16px 18px;font-size:15px;line-height:1.5;box-shadow:0 20px 60px rgba(0,0,0,.45);z-index:21;display:none}
+#notesBox.on{display:block}
+#notesBox b{display:block;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#8a6d1c;margin-bottom:6px}
+#notesBox p+p{margin-top:8px}
+#blackout{position:fixed;inset:0;background:#000;z-index:70;opacity:0;pointer-events:none;transition:opacity .5s}
+#blackout.on{opacity:1;pointer-events:auto}
+#fullProto{position:fixed;inset:0;z-index:58;background:#0c2124;display:none;flex-direction:column}
+#fullProto.on{display:flex;animation:fpin .5s var(--ease)}
+@keyframes fpin{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+#fullProto .top{display:flex;align-items:center;gap:12px;padding:10px 16px 10px 170px;color:#dcebe7;font-size:14px}
+#fullProto .top button{background:var(--teal);border:0;color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;margin-left:auto}
+#fullProto iframe{flex:1;border:0;background:#fff}
+#wipe{position:fixed;inset:0;z-index:15;pointer-events:none;background:var(--teal);clip-path:circle(0% at 50% 50%)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="wipe"></div>
+<button id="menuBtn" aria-label="Abrir menú (M)" aria-expanded="false"><span class="bars3"><i></i><i></i><i></i></span>Menú <small id="menuPos">1/11</small></button>
+<nav id="menu" aria-label="Escenas"><div class="scrim"></div><div class="drawer" id="drawer"></div></nav>
+<div id="stage">
+  <div class="bg"><div class="blob b1" id="bl1"></div><div class="blob b2" id="bl2"></div><div class="blob b3" id="bl3"></div><div class="mark" id="mk"><i></i><i></i></div><div class="grain"></div></div>
+
+<section class="slide dark on" data-title="Portada" data-key="portada" data-tr="zoom">
+  <div class="row" style="align-items:center;gap:18px" data-a="down"><img class="utm" src="assets/utm.png" alt="UTM"><div class="kicker" style="margin:0">Ingeniería de software · 502-B · Equipo 2</div></div>
+  <h1 class="cover-title" data-a="blur">Rehabilita<em>Agenda</em></h1>
+  <p class="cover-sub" data-a="up">Pacientes, citas, paquetes y pagos en un solo lugar, ahora con una cuenta para cada persona.</p>
+  <div class="badge-live" data-a="up"><i></i>Versión 3 · entrega final · aceptación funcional del cliente</div>
+  <div class="float-stack">
+    <img class="fs1" data-a="right" src="assets/03_agenda_terapeuta.png" alt="Agenda">
+    <img class="fs2" data-a="up" src="assets/01_inicio_sesion.png" alt="Inicio de sesión">
+    <img class="fs3" data-a="pop" src="assets/05_movimientos_con_persona.png" alt="Movimientos">
+  </div>
+  <div class="team" data-a="up"><span>Sánchez Aguilar Luis Angel · <b>líder</b></span><span>López Osorio Haniel</span><span>Martínez Cesar Zaid</span><span>Álvarez Olivera Irving Damian</span></div>
+  <div class="notes"><p>Buenos días, Miguel. Somos el Equipo 2 del grupo 502-B y hoy le presentamos la versión 3 de Rehabilita Agenda, la entrega final.</p><p>El 8 de diciembre usted aceptó el funcionamiento de 9 de los 11 casos de aceptación. En los próximos diez minutos le mostraremos qué resolvimos, cómo lo probamos y qué falta para operar en el centro. [→]</p><p>• Espere a que el título termine de aparecer antes de hablar.</p><p>• La primera pulsación de → inicia el cronómetro.</p><p>• Mire al cliente, no a la pantalla.</p></div>
+</section>
+
+<section class="slide" data-title="El problema y el método" data-key="problema" data-tr="wipe">
+  <div class="kicker" data-a="down">Lo que nos pidió · cómo lo abordamos</div>
+  <h2 class="t" data-a="up">Un centro con la agenda <em>en desorden.</em></h2>
+  <div class="pm">
+    <div>
+      <div class="pains">
+        <div class="pain" data-a="rise"><div class="ico">⧉</div><h3>Horarios encimados</h3><p>Citas que no pueden atenderse al mismo tiempo.</p></div>
+        <div class="pain" data-a="rise"><div class="ico">✕</div><h3>Cancelaciones perdidas</h3><p>No se actualizaban en la agenda.</p></div>
+        <div class="pain" data-a="rise"><div class="ico">≠</div><h3>Sesiones que no cuadran</h3><p>Las disponibles contra las realmente usadas.</p></div>
+        <div class="pain" data-a="rise"><div class="ico">$</div><h3>Abonos sin referencia</h3><p>No se sabía cuánto debía cada paciente.</p></div>
+      </div>
+      <div class="spark step" data-a="up"><div class="q">+ 4 h</div><div><b>Durante el proyecto, el cliente agregó la regla de 4 horas.</b><p>Solicitud de cambio SC-01 (v2): con menos de 4 h de aviso se descuenta 1 sesión.</p></div></div>
+    </div>
+    <div class="method step" data-a="left">
+      <div class="pill">Scrum con prácticas de Kanban</div>
+      <div class="cycle">
+        <svg width="400" height="330"><circle cx="200" cy="165" r="128" fill="none" stroke="#dde5e2" stroke-width="3"/>
+          <g class="ring-rot"><circle cx="200" cy="165" r="128" fill="none" stroke="#2bb59b" stroke-width="5" stroke-linecap="round" stroke-dasharray="120 684"/></g></svg>
+        <div class="cyc-center"><b>Sprint</b><span>1 semana</span></div>
+        <div class="node" style="left:200px;top:30px">Backlog<small>RF, RN, pendientes</small></div>
+        <div class="node" style="left:345px;top:125px">Planificación</div>
+        <div class="node" style="left:300px;top:290px">Desarrollo y pruebas</div>
+        <div class="node" style="left:90px;top:290px">Revisión con el cliente</div>
+        <div class="node" style="left:55px;top:125px">Retrospectiva</div>
+        <div class="kanban"><div><h4>Por hacer</h4><i class="mv">RF-24</i><i>RF-18</i></div><div><h4>En proceso</h4><i>RF-06</i></div><div><h4>Hecho</h4><i>RF-01</i><i>RN-20</i></div></div>
+      </div>
+      <p class="nocas">Cascada <b>descartada</b>: obliga a fijar todo al inicio y el cliente iba a revisar reglas.</p>
+      <div class="metrics"><span><b>1</b> Cumplimiento de pruebas</span><span><b>2</b> Densidad de defectos</span><span><b>3</b> Tiempo de respuesta</span><span><b>4</b> Disponibilidad</span><span><b>5</b> Vulnerabilidades</span></div>
+    </div>
+  </div>
+  <div class="notes"><p>Al inicio, usted nos describió cuatro problemas: horarios encimados, cancelaciones que no se actualizaban, sesiones que no cuadraban con lo usado y abonos sin referencia.</p><p>Durante el proyecto agregó una regla más: si un paciente cancela con menos de cuatro horas, se descuenta una sesión. [→]</p><p>Para un proyecto donde las reglas podían cambiar elegimos Scrum con prácticas de Kanban: sprints cortos, revisión con usted y ajuste. Descartamos el modelo en cascada porque obliga a fijar todo desde el inicio. Medimos la calidad con cinco métricas que retomaremos en las pruebas. [→]</p><p>• La regla de 4 horas solo se menciona aquí: se demuestra en la tarea 5.</p><p>• Si preguntan por qué no cascada: el cliente avisó que revisaría reglas (P09, P12).</p></div>
+</section>
+
+<section class="slide" data-title="Tarea 1 · Inicio de sesión" data-key="login" data-tr="push" data-video="1">
+  <div class="vtag" data-a="fade">TAREA 1 DE 5</div>
+  <div class="vs">
+    <div class="vleft">
+      <div class="kicker" data-a="down">Tarea 1 · prototipo v3.0</div>
+      <h2 class="t" data-a="up">Inicio de sesión</h2>
+      <div class="who" data-a="left"><div class="av">MEA</div><div><b>Miguel · Elena · Ana</b><small>Un usuario por persona</small></div></div>
+      <div class="io"><div class="ior in" data-a="left"><b>Datos de entrada</b><span>elena con PIN 0000 cinco veces; miguel · 2580; ana · 2468</span></div><div class="ior pr" data-a="left"><b>Prueba</b><span>Entrar con cada cuenta y fallar el PIN 5 veces (RF-01, RN-29)</span></div><div class="ior ok" data-a="left"><b>Resultado obtenido</b><span>Cuenta bloqueada 60 s; cada rol ve solo sus módulos; historial con persona y rol</span></div></div>
+      <div class="vctrl" data-a="up">
+        <div class="vbar" title="Clic para saltar"><i></i></div>
+        <div class="vbtns"><button class="main" data-v="toggle">⏸ Pausar</button><button data-v="restart">↺ Repetir</button><button data-v="slow">1×</button><span data-v="time">0:00 / 0:39</span></div>
+      </div>
+    </div>
+    <div class="frame" data-a="zoom">
+      <div class="bar"><i style="background:#ff6b6b"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><div class="url">rehabilita-agenda · v3.0 · Miguel · Elena · Ana</div></div>
+      <video src="video/01_inicio_sesion.webm" muted playsinline preload="auto" data-secs="38.7"></video>
+    </div>
+  </div>
+  <div class="notes"><p>Empezamos por lo que usted dejó pendiente: que cada persona entre con su propia cuenta.</p><p>Aquí Elena se equivoca de PIN cinco veces y la cuenta se bloquea un minuto. Miguel entra como Administración y ve todos los módulos; en Movimientos cada registro dice quién lo hizo y con qué rol. Ana, como terapeuta, solo ve su agenda. Y si nadie usa la tableta cinco minutos, la sesión se cierra sola. [→]</p><p>• El video empieza solo; con espacio se pausa.</p><p>• Aclarar: la verificación todavía ocurre en el navegador; en servidor es el siguiente paso.</p></div>
+</section>
+
+<section class="slide" data-title="Tarea 2 · Pacientes" data-key="pacientes" data-tr="rise" data-video="1">
+  <div class="vtag" data-a="fade">TAREA 2 DE 5</div>
+  <div class="vs">
+    <div class="vleft">
+      <div class="kicker" data-a="down">Tarea 2 · prototipo v3.0</div>
+      <h2 class="t" data-a="up">Pacientes</h2>
+      <div class="who" data-a="left"><div class="av">E</div><div><b>Elena</b><small>Recepción</small></div></div>
+      <div class="io"><div class="ior in" data-a="left"><b>Datos de entrada</b><span>Mariana Torres Vega · 14/06/1991 · 9511234567; después «Lucia Mendoza» · 18/04/1994</span></div><div class="ior pr" data-a="left"><b>Prueba</b><span>Registrar paciente nuevo y uno repetido (RF-02, RF-03)</span></div><div class="ior ok" data-a="left"><b>Resultado obtenido</b><span>Identificador automático; aviso de duplicado antes de guardar</span></div></div>
+      <div class="vctrl" data-a="up">
+        <div class="vbar" title="Clic para saltar"><i></i></div>
+        <div class="vbtns"><button class="main" data-v="toggle">⏸ Pausar</button><button data-v="restart">↺ Repetir</button><button data-v="slow">1×</button><span data-v="time">0:00 / 0:34</span></div>
+      </div>
+    </div>
+    <div class="frame" data-a="zoom">
+      <div class="bar"><i style="background:#ff6b6b"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><div class="url">rehabilita-agenda · v3.0 · Elena</div></div>
+      <video src="video/02_pacientes.webm" muted playsinline preload="auto" data-secs="34.1"></video>
+    </div>
+  </div>
+  <div class="notes"><p>Elena, de recepción, registra a una paciente nueva. Nombre, fecha de nacimiento y teléfono son obligatorios.</p><p>Si intenta registrar a alguien que ya existe con el mismo nombre y fecha, el sistema la avisa antes de crear un duplicado. La ficha muestra de un vistazo cuántas sesiones tiene libres. [→]</p><p>• Señalar el aviso amarillo de duplicado: resuelve un problema real del centro.</p></div>
+</section>
+
+<section class="slide" data-title="Tarea 3 · Citas" data-key="citas" data-tr="zoom" data-video="1">
+  <div class="vtag" data-a="fade">TAREA 3 DE 5</div>
+  <div class="vs">
+    <div class="vleft">
+      <div class="kicker" data-a="down">Tarea 3 · prototipo v3.0</div>
+      <h2 class="t" data-a="up">Citas</h2>
+      <div class="who" data-a="left"><div class="av">EA</div><div><b>Elena y Ana</b><small>Recepción · Terapeuta</small></div></div>
+      <div class="io"><div class="ior in" data-a="left"><b>Datos de entrada</b><span>Lucía Mendoza · 10:00 · Espacio 01 · Ana; segunda cita 10:00 con Diego</span></div><div class="ior pr" data-a="left"><b>Prueba</b><span>Agendar, intentar traslape, llegada 09:05 y atención 09:50 (RF-06, RF-09, RF-10, RN-18)</span></div><div class="ior ok" data-a="left"><b>Resultado obtenido</b><span>Cita reservada; traslape rechazado; 1 sesión consumida una sola vez</span></div></div>
+      <div class="vctrl" data-a="up">
+        <div class="vbar" title="Clic para saltar"><i></i></div>
+        <div class="vbtns"><button class="main" data-v="toggle">⏸ Pausar</button><button data-v="restart">↺ Repetir</button><button data-v="slow">1×</button><span data-v="time">0:00 / 0:36</span></div>
+      </div>
+    </div>
+    <div class="frame" data-a="zoom">
+      <div class="bar"><i style="background:#ff6b6b"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><div class="url">rehabilita-agenda · v3.0 · Elena y Ana</div></div>
+      <video src="video/03_citas.webm" muted playsinline preload="auto" data-secs="35.8"></video>
+    </div>
+  </div>
+  <div class="notes"><p>Elena agenda una cita para Lucía. La sesión queda reservada, todavía no se consume.</p><p>Si intenta darle otra cita a la misma hora con otro terapeuta, el sistema lo impide: esa fue una regla que usted confirmó. Cuando Lucía llega, recepción lo registra; al terminar, Ana confirma la atención desde su cuenta y solo entonces se consume la sesión, una sola vez. [→]</p><p>• Si preguntan por el reloj: es un reloj de demostración para simular la hora.</p></div>
+</section>
+
+<section class="slide" data-title="Tarea 4 · Paquetes y pagos" data-key="paquetes" data-tr="push" data-video="1">
+  <div class="vtag" data-a="fade">TAREA 4 DE 5</div>
+  <div class="vs">
+    <div class="vleft">
+      <div class="kicker" data-a="down">Tarea 4 · prototipo v3.0</div>
+      <h2 class="t" data-a="up">Paquetes y pagos</h2>
+      <div class="who" data-a="left"><div class="av">EM</div><div><b>Elena y Miguel</b><small>Recepción · Administración</small></div></div>
+      <div class="io"><div class="ior in" data-a="left"><b>Datos de entrada</b><span>Valeria Santos · paquete de 5 · $1,800; abono $900 TRF-2210</span></div><div class="ior pr" data-a="left"><b>Prueba</b><span>Adquisición, abono y corrección de consumo por Administración (RF-15, RF-17, RF-20)</span></div><div class="ior ok" data-a="left"><b>Resultado obtenido</b><span>Saldo pendiente $900; sesión restituida con motivo; original conservado</span></div></div>
+      <div class="vctrl" data-a="up">
+        <div class="vbar" title="Clic para saltar"><i></i></div>
+        <div class="vbtns"><button class="main" data-v="toggle">⏸ Pausar</button><button data-v="restart">↺ Repetir</button><button data-v="slow">1×</button><span data-v="time">0:00 / 0:41</span></div>
+      </div>
+    </div>
+    <div class="frame" data-a="zoom">
+      <div class="bar"><i style="background:#ff6b6b"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><div class="url">rehabilita-agenda · v3.0 · Elena y Miguel</div></div>
+      <video src="video/04_paquetes_pagos.webm" muted playsinline preload="auto" data-secs="41.1"></video>
+    </div>
+  </div>
+  <div class="notes"><p>Valeria compra un paquete de cinco sesiones y deja un abono de 900 pesos por transferencia. El saldo pendiente se calcula solo, y el sistema no acepta un abono mayor al saldo.</p><p>Si alguien se equivoca, solo Miguel puede corregir un consumo, siempre con motivo. El registro original no se borra: queda en el historial. [→]</p><p>• Destacar «no se borra nada»: responde al problema de abonos sin referencia.</p></div>
+</section>
+
+<section class="slide" data-title="Tarea 5 · Regla de 4 horas" data-key="regla" data-tr="rise" data-video="1">
+  <div class="vtag" data-a="fade">TAREA 5 DE 5</div>
+  <div class="vs">
+    <div class="vleft">
+      <div class="kicker" data-a="down">Tarea 5 · prototipo v3.0</div>
+      <h2 class="t" data-a="up">Regla de 4 horas</h2>
+      <div class="who" data-a="left"><div class="av">E</div><div><b>Elena</b><small>Recepción</small></div></div>
+      <div class="io"><div class="ior in" data-a="left"><b>Datos de entrada</b><span>Citas 14:00 y 12:00 de Daniel; 11:00 de Valeria; avisos 10:00 y 08:01</span></div><div class="ior pr" data-a="left"><b>Prueba</b><span>Cancelar con 4 h exactas, con 3 h 59 min y por el centro (RN-20, RN-21, RN-22)</span></div><div class="ior ok" data-a="left"><b>Resultado obtenido</b><span>Conserva · −1 sesión por cancelación tardía · sin descuento</span></div></div>
+      <div class="vctrl" data-a="up">
+        <div class="vbar" title="Clic para saltar"><i></i></div>
+        <div class="vbtns"><button class="main" data-v="toggle">⏸ Pausar</button><button data-v="restart">↺ Repetir</button><button data-v="slow">1×</button><span data-v="time">0:00 / 0:33</span></div>
+      </div>
+    </div>
+    <div class="frame" data-a="zoom">
+      <div class="bar"><i style="background:#ff6b6b"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><div class="url">rehabilita-agenda · v3.0 · Elena</div></div>
+      <video src="video/05_regla_4h.webm" muted playsinline preload="auto" data-secs="33.3"></video>
+    </div>
+  </div>
+  <div class="notes"><p>Su regla, con los tres casos que pidió. Cita a las dos, el paciente avisó a las diez: exactamente cuatro horas, conserva su sesión.</p><p>Cita a las doce, avisó a las ocho y un minuto: tres horas cincuenta y nueve, se descuenta una sesión. Y si cancela el centro, nunca se descuenta. Lo que cuenta es la hora en que avisó el paciente, no la hora en que se capturó. [→]</p><p>• Hacer una pausa en el caso de 3 h 59 min: es el límite exacto.</p></div>
+</section>
+
+<section class="slide" data-title="Pruebas" data-key="pruebas" data-tr="rise">
+  <div class="kicker" data-a="down">Pruebas · métricas de calidad</div>
+  <h2 class="t" data-a="up">Todo lo que vio, <em>probado.</em></h2>
+  <div class="tests">
+    <div class="card big" data-a="zoom">
+      <div class="donut"><svg width="340" height="340"><circle class="bgc" cx="170" cy="170" r="150"/><circle class="fg" data-ring cx="170" cy="170" r="150"/></svg>
+        <div class="c"><div><b><i data-count="75">0</i>/75</b><span>casos del prototipo v3.0</span></div></div></div>
+      <div class="bars">
+        <div class="b">Regresión de la v2.2 <em>48</em><div><i data-w="64"></i></div></div>
+        <div class="b">Sesión y cuentas (SES) <em>12</em><div><i data-w="16"></i></div></div>
+        <div class="b">Seguridad (SEG) <em>8</em><div><i data-w="11"></i></div></div>
+        <div class="b">Módulos (MOD) <em>7</em><div><i data-w="9"></i></div></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:22px">
+      <div class="card acc step" data-a="up"><h3>Aceptación del cliente · 8 dic 2026</h3><p class="muted" style="font-size:17px;margin-top:6px">Sobre la v2.2: 33 de 34 pasos; AC-09 y AC-10 quedaron parciales. Repetidas sobre la v3.0 que se demuestra (10 dic): <b>34 de 34 pasos</b>; AC-09 ya cumple con cuentas individuales y AC-10 sigue parcial hasta tener servidor.</p><div class="acgrid"><div class="ac" data-a="pop">AC-01<small>Aceptado</small></div><div class="ac" data-a="pop">AC-02<small>Aceptado</small></div><div class="ac" data-a="pop">AC-03<small>Aceptado</small></div><div class="ac" data-a="pop">AC-04<small>Aceptado</small></div><div class="ac" data-a="pop">AC-05<small>Aceptado</small></div><div class="ac" data-a="pop">AC-06<small>Aceptado</small></div><div class="ac" data-a="pop">AC-07<small>Aceptado</small></div><div class="ac" data-a="pop">AC-08<small>Aceptado</small></div><div class="ac part" data-a="pop">AC-09<small>Parcial</small></div><div class="ac part" data-a="pop">AC-10<small>Parcial</small></div><div class="ac" data-a="pop">AC-11<small>Aceptado</small></div></div></div>
+      <div class="card acc step" data-a="up"><h3>Vulnerabilidades revisadas</h3><p class="muted" style="font-size:17px;margin-top:6px">V-01 y V-02 siguen abiertas por diseño hasta tener servidor: hoy el PIN y los permisos se verifican en el navegador.</p><div class="vulns"><div class="vu open" data-a="pop">V-01<small>Abierta</small></div><div class="vu open" data-a="pop">V-02<small>Abierta</small></div><div class="vu ok" data-a="pop">V-03<small>Corregida</small></div><div class="vu ok" data-a="pop">V-04<small>Corregida</small></div><div class="vu ok" data-a="pop">V-05<small>Corregida</small></div><div class="vu ok" data-a="pop">V-06<small>Corregida</small></div><div class="vu info" data-a="pop">V-07<small>Informativa</small></div></div></div>
+      <div class="mrow step" data-a="up"><span>Métrica 1 · cumplimiento <b>100 %</b></span><span>Fase de prototipo v2.2 <b>48/48</b></span><span>OBS-01 del cliente <b>resuelta</b></span></div>
+    </div>
+  </div>
+  <div class="notes"><p>Todo lo que vio está probado. El prototipo v3.0 pasa 75 de 75 casos automatizados: 48 de regresión, 12 de sesión, 7 de módulos y 8 de seguridad. Es nuestra primera métrica: 100 % de cumplimiento. [→]</p><p>En las pruebas de aceptación sobre la versión 2.2, usted aceptó 9 de 11 casos; los parciales fueron las cuentas individuales y la recuperación en servidor. Repetimos los once casos sobre esta misma versión 3.0: 34 de 34 pasos. Las cuentas ya cumplen; la recuperación en servidor sigue parcial hasta tener servidor. [→]</p><p>Y somos transparentes: de siete vulnerabilidades corregimos cuatro; dos siguen abiertas por diseño hasta tener servidor, porque hoy el PIN y los permisos se verifican en el navegador. [→]</p><p>• No esconder los parciales: decirlos antes de que pregunten genera confianza.</p></div>
+</section>
+
+<section class="slide dark" data-title="Cambios y evolución" data-key="evolucion" data-tr="wipe">
+  <div class="kicker" data-a="down">Cambios realizados · evolución del proyecto</div>
+  <h2 class="t" data-a="up">Tres versiones, <em>tres respuestas del cliente.</em></h2>
+  <div class="tl">
+    <svg viewBox="0 0 1660 120" preserveAspectRatio="none"><path data-a="draw" d="M23 17 H1660" stroke="#7ee2c6" stroke-width="4" stroke-dasharray="1" fill="none"/></svg>
+    <div class="ver" style="left:0" data-a="up"><div class="dot"></div><div class="when">Versión 1 · 3 nov</div><h3>Descubrir y acordar</h3>
+      <ul><li>Entrevista P01–P20 en Slack</li><li>SRS 0.3 y plan de desarrollo</li><li>Prototipo v1 y Figma</li></ul>
+      <div class="seal rev"><i>…</i>SRS en revisión con el cliente</div></div>
+    <div class="ver" style="left:570px" data-a="up"><div class="dot"></div><div class="when">Versión 2 · 29–30 nov</div><h3>Regla de 4 horas</h3>
+      <ul><li>Solicitud de cambio SC-01</li><li>Cambios CR-01 a CR-18</li><li>Prototipo v2.2 · 48/48 pruebas</li></ul>
+      <div class="seal ok"><i>✓</i>SRS 0.4 aprobado por el cliente</div></div>
+    <div class="ver now" style="left:1140px" data-a="up"><div class="dot"></div><div class="when">Versión 3 · 8–9 dic</div><h3>Entrega final</h3>
+      <ul><li>Cinco puntos de cierre confirmados</li><li>Pruebas AC-01 a AC-11 · SRS 1.1</li><li>v3.0 con cuentas · CR-19 a CR-38 · 75/75</li></ul>
+      <div class="seal part"><i>✓</i>Aceptación funcional: 9 de 11 · 2 parciales</div></div>
+  </div>
+  <div class="plan step" data-a="up"><b class="l">Seguimos el plan acordado</b><span>Entrevista</span><em>→</em><span>Prototipo</span><em>→</em><span>SRS aprobado</span><em>→</em><span>Cambios controlados</span><em>→</em><span>Aceptación del cliente</span></div>
+  <p class="lead step" data-a="up" style="margin-top:16px;font-size:20px">Los riesgos que anticipamos en el plan (cuentas en la tableta compartida, cierre por inactividad, servidor para datos compartidos) fueron los que atendimos.</p>
+  <div class="notes"><p>Así llegamos aquí, en tres versiones. En la versión 1, el 3 de noviembre, hicimos la entrevista, el SRS inicial y el primer prototipo.</p><p>En la versión 2 usted pidió la regla de 4 horas; la incorporamos con 18 cambios registrados y el 30 de noviembre aprobó el SRS. En la versión 3 confirmó los cinco puntos de cierre, hicimos las pruebas de aceptación y el 8 de diciembre aceptó el funcionamiento. Después agregamos la v3.0 con cuentas individuales y 20 cambios más. [→]</p><p>Seguimos el plan acordado: entrevista, prototipo, SRS aprobado, cambios controlados y aceptación del cliente. Y los riesgos que anticipamos, como las cuentas en la tableta compartida, fueron los que atendimos. [→]</p><p>• Si preguntan: las cuentas eran la entrega 1 del plan y llegaron en la v3; el servidor estaba previsto (PEN-03).</p></div>
+</section>
+
+<section class="slide dark" data-title="Cierre y preguntas" data-key="cierre" data-tr="zoom">
+  <div class="row" style="align-items:center;gap:18px" data-a="down"><img class="utm" src="assets/utm.png" alt="UTM"><div class="kicker" style="margin:0">Rehabilita Agenda · versión 3</div></div>
+  <h2 class="close-title" data-a="blur">Gracias, Miguel.<br><em>¿Tiene alguna pregunta?</em></h2>
+  <div class="next"><div data-a="rise"><b>Paso 1</b><span>Propuesta técnica: servidor y base de datos</span><small>PEN-03</small></div><div data-a="rise"><b>Paso 2</b><span>Cuentas verificadas en servidor y datos compartidos</span><small>PEN-10 · PEN-13</small></div><div data-a="rise"><b>Paso 3</b><span>Repetir los casos aceptados en el sistema integrado</span><small>PEN-11</small></div><div data-a="rise"><b>Paso 4</b><span>Restauración medida y rendimiento con 3 usuarios</span><small>PEN-12 · PEN-15</small></div><div data-a="rise"><b>Paso 5</b><span>Usabilidad con el personal y cierre</span><small>PEN-14 · PEN-02</small></div></div>
+  <div class="team" data-a="up" style="margin-top:auto"><span>Sánchez Aguilar Luis Angel · <b>líder</b></span><span>López Osorio Haniel</span><span>Martínez Cesar Zaid</span><span>Álvarez Olivera Irving Damian</span></div>
+  <p class="credit" data-a="fade">Presentación, videos y guion generados con Claude (Anthropic), bajo la guía y revisión del Equipo 2.</p>
+  <div class="notes"><p>Para operar en el centro falta el siguiente incremento: servidor y base de datos compartida, cuentas verificadas en servidor, datos compartidos entre las dos computadoras y la tableta, y la prueba de restauración.</p><p>Gracias, Miguel. ¿Tiene alguna pregunta? Si quiere, la respondemos directamente en el prototipo. [→]</p><p>• Hacer la pregunta y esperar en silencio.</p></div>
+</section>
+
+<section class="slide dark" data-title="Prototipo en vivo" data-key="vivo" data-tr="rise">
+  <div class="kicker" data-a="down">Para las dudas del cliente · prototipo real</div>
+  <div class="live">
+    <div class="frame" data-a="zoom">
+      <div class="bar"><i style="background:#ff6b6b"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><div class="url">prototipo/Rehabilita_Agenda_v3.html · en vivo</div></div>
+      <iframe id="live" title="Prototipo Rehabilita Agenda v3.0" data-src="prototipo/Rehabilita_Agenda_v3.html"></iframe>
+    </div>
+    <div class="accs" data-a="left">
+      <p class="hint">Respaldo para dudas del cliente: la demostración principal son los videos de las tareas. Cuentas de demostración (datos ficticios):</p>
+      <div class="acc-row"><b>miguel</b>PIN 2580<small>Administración</small></div><div class="acc-row"><b>elena</b>PIN 1357<small>Recepción</small></div><div class="acc-row"><b>ana</b>PIN 2468<small>Terapeuta</small></div><div class="acc-row"><b>diego</b>PIN 3691<small>Terapeuta</small></div><div class="acc-row"><b>sofia</b>PIN 4826<small>Terapeuta</small></div>
+      <div class="lbtns"><button class="main" id="liveFull">⛶ Pantalla completa</button><button id="liveReload">↻ Recargar prototipo</button><button id="liveTab">Abrir en otra pestaña</button></div>
+    </div>
+  </div>
+  <div class="notes"><p>Este es el prototipo real, no un video. Podemos entrar con cualquiera de las cinco cuentas y recorrer lo que usted quiera revisar.</p><p>• Usar «Pantalla completa» para que se lea mejor.</p><p>• «Reiniciar datos» vuelve a los ejemplos iniciales.</p><p>• Con ☰ Menú se vuelve a cualquier escena.</p></div>
+</section>
+</div>
+<div id="hud">
+  <button id="bPrev" aria-label="Anterior">‹</button><div class="pips" id="pips"></div><button id="bNext" aria-label="Siguiente">›</button>
+  <span id="clock" title="Cronómetro de 10 min (T inicia/pausa · R reinicia)">0:00</span>
+  <button id="bNotes" title="Guion (N)">Guion</button><button id="bFs" title="Pantalla completa (F)">⛶</button>
+</div>
+<div id="notesBox"><b id="notesTitle"></b><div id="notesText"></div></div>
+<div id="fullProto"><div class="top">Prototipo en vivo · Rehabilita Agenda v3.0 · cuentas: miguel 2580 · elena 1357 · ana 2468 · diego 3691 · sofia 4826<button id="fullClose">✕ Volver a la presentación</button></div><iframe id="liveFullFrame" title="Prototipo en pantalla completa"></iframe></div>
+<div id="blackout"></div>
+<script>
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const META={"groups": {"portada": "Inicio", "problema": "Inicio", "login": "Las 5 tareas", "pacientes": "Las 5 tareas", "citas": "Las 5 tareas", "paquetes": "Las 5 tareas", "regla": "Las 5 tareas", "pruebas": "Resultados", "evolucion": "Resultados", "cierre": "Cierre", "vivo": "Cierre"}, "icons": {"portada": "◎", "problema": "?", "login": "🔑", "pacientes": "♧", "citas": "▦", "paquetes": "◈", "regla": "◷", "pruebas": "✓", "evolucion": "↗", "cierre": "✦", "vivo": "▶"}, "times": {"portada": [0, 40], "problema": [40, 110], "login": [110, 160], "pacientes": [160, 205], "citas": [205, 255], "paquetes": [255, 305], "regla": [305, 350], "pruebas": [350, 420], "evolucion": [420, 500], "cierre": [500, 540], "vivo": [540, 600]}};
+const stage=$('#stage'),slides=$$('.slide');
+const EASE='cubic-bezier(.16,1,.3,1)';
+let cur=0,busy=null,timerOn=false,elapsed=0,tick=null;
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`;}
+addEventListener('resize',fit);fit();
+
+/* fondo que cambia por escena */
+const BG=[[[-180,520,1.2],[1300,-200,1],[700,820,.8],[1380,560,1.15,-8]],[[1250,-260,1],[-200,600,1.1],[900,760,.9],[1500,-140,.7,10]],
+[[-260,-260,1.1],[1200,600,1.2],[400,760,.7],[-200,620,.8,-18]],[[1300,500,1.1],[-160,-200,.9],[700,-300,.8],[1550,640,.8,12]],
+[[-100,600,1],[1300,-100,1.1],[1100,760,.7],[-260,-220,.7,0]],[[-200,-200,1.2],[1350,600,1.1],[700,900,.9],[1480,-260,.9,20]],
+[[1300,-240,1],[-220,640,1],[800,800,.8],[1540,600,.75,-6]],[[-240,560,1],[1280,-240,1],[500,-260,.7],[-240,560,.75,14]],
+[[1250,560,1.1],[-200,-240,1],[700,820,.8],[1500,-200,.7,-14]],[[-150,500,1.3],[1250,-150,1.1],[800,760,.9],[1300,420,1.3,-8]],[[1200,-200,1],[-200,500,1],[600,800,.8],[1500,500,.8,6]]];
+function setBg(i){const c=BG[i%BG.length];[0,1,2].forEach(n=>{const[x,y,s]=c[n];$('#bl'+(n+1)).style.transform=`translate(${x}px,${y}px) scale(${s})`;});
+const[x,y,s,r]=c[3];$('#mk').style.transform=`translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;stage.classList.toggle('dark',slides[i].classList.contains('dark'));}
+
+/* animaciones de entrada */
+const KF={up:[{opacity:0,transform:'translateY(46px)'},{opacity:1,transform:'none'}],down:[{opacity:0,transform:'translateY(-30px)'},{opacity:1,transform:'none'}],
+left:[{opacity:0,transform:'translateX(-70px)'},{opacity:1,transform:'none'}],right:[{opacity:0,transform:'translateX(80px)'},{opacity:1,transform:'none'}],
+rise:[{opacity:0,transform:'translateY(60px) scale(.97)'},{opacity:1,transform:'none'}],zoom:[{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],
+pop:[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1.05)',offset:.7},{opacity:1,transform:'none'}],
+blur:[{opacity:0,filter:'blur(18px)',transform:'scale(1.04)'},{opacity:1,filter:'blur(0)',transform:'none'}],fade:[{opacity:0},{opacity:1}]};
+function animIn(el,delay){const t=el.dataset.a;
+if(t==='draw'){const len=el.getTotalLength();el.style.strokeDasharray=len;return el.animate([{strokeDashoffset:len},{strokeDashoffset:0}],{duration:1800,delay,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'});}
+return el.animate(KF[t]||KF.up,{duration:t==='blur'?1100:850,delay,easing:t==='pop'?'cubic-bezier(.34,1.56,.64,1)':EASE,fill:'both'});}
+function enterSlide(s,base=280){let k=0;$$('[data-a]',s).forEach(el=>{if(el.closest('.step:not(.shown)')){el.style.opacity=0;return;}el.style.opacity='';animIn(el,base+(k++)*80);});
+setTimeout(()=>runFx(s),base+300);}
+function runFx(s){
+$$('[data-count]',s).forEach(el=>{if(el.closest('.step:not(.shown)'))return;const to=+el.dataset.count,t0=performance.now();const f=n=>{const t=Math.min(1,(n-t0)/1500);el.textContent=Math.round(to*(1-Math.pow(1-t,4)));if(t<1)requestAnimationFrame(f);};requestAnimationFrame(f);});
+$$('[data-ring]',s).forEach(c=>requestAnimationFrame(()=>c.style.strokeDashoffset=0));
+$$('[data-w]',s).forEach(i=>{if(!i.closest('.step:not(.shown)'))requestAnimationFrame(()=>i.style.width=i.dataset.w+'%');});}
+function resetSlide(s){$$('[data-w]',s).forEach(i=>i.style.width='0');$$('[data-ring]',s).forEach(c=>c.style.strokeDashoffset=942);}
+
+/* transiciones entre escenas */
+function transition(outEl,inEl,type,dir){const d=dir>0?1:-1;
+const T={zoom:[[{opacity:1,transform:'none',filter:'blur(0)'},{opacity:0,transform:'scale(1.08)',filter:'blur(10px)'}],[{opacity:0,transform:'scale(.94)',filter:'blur(10px)'},{opacity:1,transform:'none',filter:'blur(0)'}]],
+push:[[{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-260*d}px)`}],[{opacity:0,transform:`translateX(${260*d}px)`},{opacity:1,transform:'none'}]],
+rise:[[{opacity:1,transform:'none'},{opacity:0,transform:`translateY(${-120*d}px) scale(.98)`}],[{opacity:0,transform:`translateY(${140*d}px) scale(.98)`},{opacity:1,transform:'none'}]],
+wipe:[[{opacity:1},{opacity:0}],[{clipPath:`circle(0% at ${d>0?'92% 88%':'8% 12%'})`},{clipPath:`circle(150% at ${d>0?'92% 88%':'8% 12%'})`}]]}[type];
+const kf=T||[[{opacity:1},{opacity:0}],[{opacity:0},{opacity:1}]],a=[];
+if(outEl)a.push(outEl.animate(kf[0],{duration:620,easing:'cubic-bezier(.7,0,.84,0)',fill:'forwards'}));
+a.push(inEl.animate(kf[1],{duration:type==='wipe'?1100:950,delay:type==='wipe'?80:160,easing:type==='wipe'?'cubic-bezier(.65,0,.35,1)':EASE,fill:'both'}));return a;}
+function jumpFx(){const w=$('#wipe');w.animate([{clipPath:'circle(0% at 30px 30px)',opacity:.9},{clipPath:'circle(160% at 30px 30px)',opacity:.9},{clipPath:'circle(160% at 30px 30px)',opacity:0}],{duration:900,easing:'cubic-bezier(.65,0,.35,1)'});}
+function go(n,dir=n>cur?1:-1,revealAll=false){n=Math.max(0,Math.min(slides.length-1,n));if(n===cur&&slides[cur].classList.contains('on'))return;
+if(busy)busy.forEach(a=>a.finish());const outEl=slides[cur],inEl=slides[n];const leaving=outEl!==inEl&&outEl.classList.contains('on')?outEl:null;
+onLeave(cur);$$('.step',inEl).forEach(s=>s.classList.toggle('shown',revealAll));
+if(leaving){leaving.classList.add('leaving');leaving.classList.remove('on');}inEl.classList.add('on');resetSlide(inEl);cur=n;setBg(n);
+busy=transition(leaving,inEl,inEl.dataset.tr,dir);enterSlide(inEl);
+Promise.all(busy.map(a=>a.finished.catch(()=>{}))).then(()=>{if(leaving){leaving.classList.remove('leaving');leaving.getAnimations().forEach(a=>a.cancel());}
+inEl.getAnimations().forEach(a=>{if(a.effect&&a.effect.target===inEl)a.cancel();});busy=null;});onEnter(n);chrome();}
+function next(){const h=$$('.step:not(.shown)',slides[cur]);if(h.length){const el=h[0];el.classList.add('shown');let k=0;
+[el,...$$('[data-a]',el)].forEach(x=>{if(x.dataset.a){x.style.opacity='';animIn(x,(k++)*70);}});runFx(el);return;}if(cur<slides.length-1)go(cur+1,1);}
+function prev(){if(cur>0)go(cur-1,-1,true);}
+
+/* menú dinámico */
+const drawer=$('#drawer');let lastG='';
+drawer.innerHTML='<div style="display:flex;align-items:center;gap:12px;padding:0 6px"><img src="assets/utm.png" style="width:40px;height:40px;border-radius:10px;background:#fff;padding:3px"><div><b style="font-size:18px">Rehabilita Agenda v3</b><div style="color:#9fbfb8;font-size:13px">Presentación · 10 min</div></div></div>'+
+slides.map((s,i)=>{const k=s.dataset.key,g=META.groups[k],t=META.times[k];let h='';if(g!==lastG){h=`<h4>${g}</h4>`;lastG=g;}
+return h+`<button data-go="${i}" style="animation-delay:${60+i*35}ms"><b>${String(i+1).padStart(2,'0')}</b><span>${s.dataset.title}<small>${fmt(t[0])}–${fmt(t[1])}${s.dataset.video?' · video':''}</small></span><span class="ic">${META.icons[k]}</span></button>`;}).join('')+
+'<div class="keys"><kbd>M</kbd> menú · <kbd>←</kbd><kbd>→</kbd> avanzar · <kbd>N</kbd> guion · <kbd>F</kbd> pantalla completa · <kbd>B</kbd> pausa en negro · <kbd>Espacio</kbd> pausa el video</div>';
+function menu(open){const m=$('#menu'),on=open??!m.classList.contains('on');m.classList.toggle('on',on);$('#menuBtn').setAttribute('aria-expanded',on);
+const b=$$('#menuBtn .bars3 i');b[0].style.transform=on?'translateY(5px) rotate(45deg)':'';b[1].style.transform=on?'scaleX(0)':'';b[2].style.transform=on?'translateY(-5px) rotate(-45deg)':'';
+if(on){$$('.drawer button').forEach(x=>{x.style.animation='none';void x.offsetWidth;x.style.animation='';});}}
+$('#menuBtn').onclick=()=>menu();$('#menu .scrim').onclick=()=>menu(false);
+drawer.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;menu(false);closeFull();jumpFx();setTimeout(()=>go(+b.dataset.go,undefined,true),180);});
+
+/* HUD, guion, cronómetro */
+const pips=$('#pips');slides.forEach((s,i)=>{const p=document.createElement('i');p.title=(i+1)+' · '+s.dataset.title;p.onclick=()=>go(i,undefined,true);pips.appendChild(p);});
+function chrome(){$$('i',pips).forEach((p,i)=>p.classList.toggle('on',i===cur));$$('.drawer [data-go]').forEach((b,i)=>b.classList.toggle('on',i===cur));
+$('#menuPos').textContent=(cur+1)+'/'+slides.length;$('#progress').style.width=((cur+1)/slides.length*100)+'%';
+const s=slides[cur],t=META.times[s.dataset.key];$('#notesTitle').textContent=`${cur+1} · ${s.dataset.title} · ${fmt(t[0])}–${fmt(t[1])}`;
+$('#notesText').innerHTML=$('.notes',s)?.innerHTML||'';try{history.replaceState(null,'','#'+(cur+1));}catch(e){}paintClock();}
+function paintClock(){const c=$('#clock');c.textContent=fmt(elapsed);c.classList.toggle('late',elapsed>META.times[slides[cur].dataset.key][1]+10);}
+function toggleTimer(f){timerOn=f??!timerOn;clearInterval(tick);if(timerOn)tick=setInterval(()=>{elapsed++;paintClock();},1000);paintClock();}
+function fullscreen(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();}
+$('#bPrev').onclick=prev;$('#bNext').onclick=next;$('#bNotes').onclick=()=>$('#notesBox').classList.toggle('on');$('#bFs').onclick=fullscreen;$('#clock').onclick=()=>toggleTimer();
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;const k=e.key;
+if(k==='Escape'){if($('#fullProto').classList.contains('on'))return closeFull();if($('#menu').classList.contains('on'))return menu(false);}
+if(/^[mM]$/.test(k))return menu();if($('#menu').classList.contains('on'))return;
+if(!timerOn&&elapsed===0&&['ArrowRight','PageDown'].includes(k))toggleTimer(true);
+if(k===' '&&slides[cur].dataset.video){e.preventDefault();return vToggle();}
+if(['ArrowRight','PageDown',' ','Enter'].includes(k)){e.preventDefault();next();}else if(['ArrowLeft','PageUp','Backspace'].includes(k)){e.preventDefault();prev();}
+else if(k==='Home')go(0);else if(k==='End')go(slides.length-1);else if(/^[nN]$/.test(k))$('#notesBox').classList.toggle('on');
+else if(/^[fF]$/.test(k))fullscreen();else if(/^[tT]$/.test(k))toggleTimer();else if(/^[rR]$/.test(k)){elapsed=0;paintClock();}else if(/^[bB.]$/.test(k))$('#blackout').classList.toggle('on');});
+let idleT;function wake(){$('#hud').classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>$('#hud').classList.add('idle'),2600);}addEventListener('mousemove',wake);wake();
+
+/* videos de las tareas */
+const V=()=>$('video',slides[cur]);
+function vUi(s){const v=$('video',s);if(!v)return;const secs=+v.dataset.secs,d=isFinite(v.duration)&&v.duration>0?v.duration:secs;
+$('.vbar i',s).style.width=Math.min(100,v.currentTime/d*100)+'%';$('[data-v=time]',s).textContent=fmt(v.currentTime)+' / '+fmt(Math.round(d));
+$('[data-v=toggle]',s).textContent=v.paused?(v.ended?'↺ Ver de nuevo':'▶ Reproducir'):'⏸ Pausar';}
+function vToggle(){const v=V();if(!v)return;if(v.ended){v.currentTime=0;v.play();}else if(v.paused)v.play();else v.pause();}
+$$('.slide[data-video]').forEach(s=>{const v=$('video',s);['timeupdate','play','pause','ended','loadedmetadata'].forEach(ev=>v.addEventListener(ev,()=>vUi(s)));
+$('[data-v=toggle]',s).onclick=vToggle;$('[data-v=restart]',s).onclick=()=>{v.currentTime=0;v.play();};
+$('[data-v=slow]',s).onclick=e=>{v.playbackRate=v.playbackRate===1?.75:v.playbackRate===.75?1.25:1;e.target.textContent=v.playbackRate+'×';};
+$('.vbar',s).onclick=e=>{const r=e.currentTarget.getBoundingClientRect(),d=isFinite(v.duration)?v.duration:+v.dataset.secs;v.currentTime=(e.clientX-r.left)/r.width*d;};
+v.onclick=vToggle;});
+
+/* prototipo en vivo */
+const live=$('#live');
+function liveLoad(){if(!live.src)live.src=live.dataset.src;}
+$('#liveReload').onclick=()=>{live.src=live.dataset.src+'?r='+Date.now();};
+$('#liveTab').onclick=()=>window.open(live.dataset.src,'_blank');
+$('#liveFull').onclick=()=>{const f=$('#liveFullFrame');if(!f.src)f.src=live.dataset.src;$('#fullProto').classList.add('on');};
+function closeFull(){$('#fullProto').classList.remove('on');}
+$('#fullClose').onclick=closeFull;
+
+/* ganchos por escena */
+function onEnter(i){const s=slides[i];if(s.dataset.video){const v=$('video',s);v.currentTime=0;setTimeout(()=>{if(slides[cur]===s)v.play().catch(err=>{console.warn('play:'+err.name+' '+err.message);vUi(s);});},900);}
+if(s.dataset.key==='vivo')liveLoad();}
+function onLeave(i){const v=$('video',slides[i]);if(v)v.pause();}
+
+const start=Math.max(0,Math.min(slides.length-1,(parseInt(location.hash.slice(1))||1)-1));
+slides[0].classList.remove('on');cur=start;slides[start].classList.add('on');setBg(start);enterSlide(slides[start]);onEnter(start);chrome();
+</script>
+</body>
+</html>

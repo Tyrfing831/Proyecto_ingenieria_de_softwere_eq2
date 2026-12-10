@@ -1,0 +1,27 @@
+{
+  "01_inicio_sesion": {
+    "title": "Inicio de sesión",
+    "sub": "Un usuario y un PIN por persona",
+    "seconds": 38.7
+  },
+  "02_pacientes": {
+    "title": "Pacientes",
+    "sub": "Registro y ficha · Recepción",
+    "seconds": 34.1
+  },
+  "03_citas": {
+    "title": "Citas",
+    "sub": "Agendar, llegada y atención",
+    "seconds": 35.8
+  },
+  "04_paquetes_pagos": {
+    "title": "Paquetes y pagos",
+    "sub": "Sesiones, abonos y saldo",
+    "seconds": 41.1
+  },
+  "05_regla_4h": {
+    "title": "Regla de 4 horas",
+    "sub": "Tres casos que pidió el cliente",
+    "seconds": 33.3
+  }
+}

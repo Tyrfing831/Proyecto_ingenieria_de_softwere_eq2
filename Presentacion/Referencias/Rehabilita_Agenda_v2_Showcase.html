@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rehabilita Agenda v2 — Software Product Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #f8fafc;
+      --dot-color: #cbd5e1;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #94a3b8;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
+      --emerald: #059669;
+      --emerald-light: #d1fae5;
+      --amber: #d97706;
+      --amber-light: #fef3c7;
+      --rose: #e11d48;
+      --rose-light: #ffe4e6;
+      --indigo: #4f46e5;
+      --indigo-light: #e0e7ff;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 35px -10px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
+      background-size: 24px 24px;
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Top Progress Line */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(226, 232, 240, 0.7);
+      z-index: 100;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--indigo));
+      width: 14.28%;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Minimal Top Bar */
+    .top-hud {
+      height: 54px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      z-index: 50;
+    }
+
+    .brand-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-light);
+    }
+
+    .version-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid #bae6fd;
+    }
+
+    .slide-indicator {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .dots-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .dot-pip {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      transition: all 0.3s ease;
+    }
+
+    .dot-pip.active {
+      width: 22px;
+      background: var(--primary);
+    }
+
+    /* Stage & Directional Transitions */
+    .stage-wrapper {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 76px;
+      overflow: hidden;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1220px;
+      height: 100%;
+      max-height: 740px;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide.anim-next {
+      animation: slideInRight 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .slide.anim-prev {
+      animation: slideInLeft 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes slideInRight {
+      0% { opacity: 0; transform: translateX(48px) scale(0.985); filter: blur(4px); }
+      100% { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+    }
+
+    @keyframes slideInLeft {
+      0% { opacity: 0; transform: translateX(-48px) scale(0.985); filter: blur(4px); }
+      100% { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+    }
+
+    .slide.active .stagger {
+      opacity: 0;
+      animation: fadeUpItem 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .slide.active .stagger-1 { animation-delay: 0.06s; }
+    .slide.active .stagger-2 { animation-delay: 0.13s; }
+    .slide.active .stagger-3 { animation-delay: 0.20s; }
+    .slide.active .stagger-4 { animation-delay: 0.27s; }
+
+    @keyframes fadeUpItem {
+      0% { opacity: 0; transform: translateY(16px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Exclusive Arrow Navigation Controls */
+    .nav-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-md);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 60;
+      transition: all 0.2s ease;
+    }
+
+    .nav-arrow:hover:not(:disabled) {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      transform: translateY(-50%) scale(1.07);
+    }
+
+    .nav-arrow:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .nav-prev { left: 18px; }
+    .nav-next { right: 18px; }
+
+    .kbd-hint {
+      position: fixed;
+      bottom: 14px;
+      right: 24px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.88);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 50;
+    }
+
+    kbd {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 1px 6px;
+      color: var(--text-main);
+    }
+
+    /* Reusable Canvas Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .slide-title {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-main);
+      line-height: 1.18;
+    }
+
+    .slide-subtitle {
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .badge-blue { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-green { background: var(--emerald-light); color: var(--emerald); }
+    .badge-amber { background: var(--amber-light); color: var(--amber); }
+    .badge-rose { background: var(--rose-light); color: var(--rose); }
+    .badge-indigo { background: var(--indigo-light); color: var(--indigo); }
+
+    /* Hero Slide 1 */
+    .hero-panel {
+      background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+      border: 1px solid #bae6fd;
+      border-radius: 22px;
+      padding: 38px 42px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-title {
+      font-size: 2.7rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin: 10px 0 14px;
+    }
+
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .kpi-val {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Comparison v1 -> v2 */
+    .diff-row {
+      display: grid;
+      grid-template-columns: 180px 1fr 36px 1fr;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .v1-box {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #9f1239;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+    }
+
+    .v2-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+
+    /* Interactive Simulator Buttons */
+    .btn {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover { background: var(--surface-subtle); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-emerald { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+    .btn-rose { background: var(--rose); color: #fff; border-color: var(--rose); }
+
+    .pkg-bar {
+      height: 10px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      margin-top: 8px;
+    }
+
+    .seg-consumed { background: #64748b; transition: width 0.35s ease; }
+    .seg-reserved { background: var(--amber); transition: width 0.35s ease; }
+    .seg-avail { background: var(--emerald); transition: width 0.35s ease; }
+
+    /* Interactive Prototype Browser Frame (Slide 6) */
+    .browser-shell {
+      background: #0f172a;
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .browser-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 10px;
+      color: #cbd5e1;
+      font-size: 0.78rem;
+    }
+
+    .traffic-lights {
+      display: flex;
+      gap: 6px;
+    }
+    .tl { width: 10px; height: 10px; border-radius: 50%; }
+
+    .url-bar {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 7px;
+      padding: 4px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: #38bdf8;
+      min-width: 340px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .app-viewport {
+      background: #f8fafc;
+      border-radius: 11px;
+      height: 365px;
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      overflow: hidden;
+      position: relative;
+      color: var(--text-main);
+    }
+
+    .app-sidebar {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-brand {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 4px 8px 10px;
+      border-bottom: 1px solid #1e293b;
+      margin-bottom: 4px;
+      color: #38bdf8;
+    }
+
+    .nav-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.25s ease;
+    }
+
+    .nav-item.active {
+      background: #0284c7;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .app-main {
+      padding: 16px 20px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .screen-view {
+      display: none;
+      flex-direction: column;
+      gap: 11px;
+      height: 100%;
+    }
+
+    .screen-view.active {
+      display: flex;
+      animation: pageSwap 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pageSwap {
+      0% { opacity: 0; transform: translateY(12px) scale(0.99); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Animated Virtual Cursor */
+    .virtual-cursor {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+      z-index: 40;
+      transition: top 0.75s cubic-bezier(0.22, 1, 0.36, 1), left 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35));
+    }
+
+    .cursor-pulse {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      top: -5px;
+      left: -5px;
+      opacity: 0;
+    }
+
+    .cursor-pulse.clicking {
+      animation: clickRipple 0.55s ease-out;
+    }
+
+    @keyframes clickRipple {
+      0% { transform: scale(0.4); opacity: 0.95; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+
+    .toast-banner {
+      position: absolute;
+      bottom: 12px;
+      right: 14px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 0.76rem;
+      border-left: 4px solid #10b981;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s ease;
+      z-index: 30;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .video-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 6px;
+      color: #e2e8f0;
+    }
+
+    .scrubber {
+      flex: 1;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    .scene-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .scene-chip {
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: #1e293b;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .scene-chip.active {
+      background: #0284c7;
+      color: #fff;
+      border-color: #38bdf8;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--surface-subtle);
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    /* Checklist Slide 7 */
+    .check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .check-item.checked {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <header class="top-hud">
+    <div class="brand-badge">
+      <span class="brand-dot"></span>
+      <span>Rehabilita Agenda</span>
+      <span class="version-pill">RELEASE v2.0 · AVANCES DE SOFTWARE</span>
+    </div>
+    <div class="slide-indicator">
+      <div class="dots-row" id="dotsRow"></div>
+      <span class="font-mono" id="slideCounter">01 / 07</span>
+    </div>
+  </header>
+
+  <button class="nav-arrow nav-prev" id="btnPrev" aria-label="Vista anterior">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+  </button>
+
+  <button class="nav-arrow nav-next" id="btnNext" aria-label="Siguiente vista">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+  </button>
+
+  <main class="stage-wrapper">
+
+    <!-- SLIDE 1: PORTADA DE AVANCES -->
+    <section class="slide active" data-index="0">
+      <div class="hero-panel stagger stagger-1">
+        <span class="badge badge-blue">EXPOSICIÓN DE PRODUCTO · ITERACIÓN v2.0</span>
+        <h1 class="hero-title">Rehabilita Agenda v2</h1>
+        <p style="font-size: 1.05rem; color: var(--text-muted); max-width: 780px; line-height: 1.55;">
+          Evolución funcional del sistema clínico de gestión de citas y paquetes terapéuticos. Esta entrega consolida la gobernanza de saldos, automatiza la política de cancelación de 4 horas e incorpora auditoría inmutable por rol.
+        </p>
+
+        <div class="grid-4 stagger stagger-2" style="margin-top: 26px;">
+          <div class="kpi-box">
+            <div class="kpi-val">18 / 18</div>
+            <div class="kpi-label">Requerimientos CR-01 a CR-18 implementados</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val" style="color: var(--emerald);">4 / 4</div>
+            <div class="kpi-label">Puntos críticos PC-10 a PC-13 resueltos</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val" style="color: var(--indigo);">100%</div>
+            <div class="kpi-label">Trazabilidad auditada (RF-20 / RN-25)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val" style="color: var(--amber);">0</div>
+            <div class="kpi-label">Descuadres de saldo entre agenda y caja</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3 stagger stagger-3">
+        <div class="card">
+          <div class="eyebrow">MÓDULO 01</div>
+          <h3 style="font-size: 1.02rem; margin-bottom: 6px;">Reservar ≠ Consumir</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.45;">
+            Separación estricta entre sesiones bloqueadas al agendar y sesiones descontadas al confirmar asistencia con prioridad FIFO.
+          </p>
+        </div>
+        <div class="card">
+          <div class="eyebrow">MÓDULO 02</div>
+          <h3 style="font-size: 1.02rem; margin-bottom: 6px;">Motor Regla 4h (SC-01)</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.45;">
+            Cálculo automático de ventana temporal al cancelar: reintegro íntegro en tiempo o consumo por penalización fuera de margen.
+          </p>
+        </div>
+        <div class="card">
+          <div class="eyebrow">MÓDULO 03</div>
+          <h3 style="font-size: 1.02rem; margin-bottom: 6px;">Control RBAC & Bitácora</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.45;">
+            Permisos diferenciados para Administrador, Recepción y Fisioterapeuta con registro inmutable de cada cambio de estado.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: EVOLUCIÓN v1 -> v2 -->
+    <section class="slide" data-index="1">
+      <div class="stagger stagger-1">
+        <div class="eyebrow">ARQUITECTURA Y REGLAS DE NEGOCIO</div>
+        <h2 class="slide-title">¿Qué evolucionó de la versión v1 a la v2?</h2>
+        <p class="slide-subtitle">Comparativa técnica de los ajustes incorporados tras la revisión funcional previa.</p>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 11px;" class="stagger stagger-2">
+        <div class="diff-row">
+          <strong style="font-size: 0.86rem;">Descuento de Sesión</strong>
+          <div class="v1-box"><strong>v1:</strong> Descontaba la sesión del paquete en el instante de crear la cita.</div>
+          <div style="text-align: center; color: var(--primary); font-weight: 700;">→</div>
+          <div class="v2-box"><strong>v2:</strong> Reserva crédito al agendar y consume únicamente al marcar asistencia o penalización SC-01.</div>
+        </div>
+
+        <div class="diff-row">
+          <strong style="font-size: 0.86rem;">Múltiples Paquetes</strong>
+          <div class="v1-box"><strong>v1:</strong> Selección manual propensa a dejar paquetes antiguos con saldo muerto.</div>
+          <div class="text-center" style="text-align: center; color: var(--primary); font-weight: 700;">→</div>
+          <div class="v2-box"><strong>v2:</strong> Asignación FIFO automática por fecha de compra (ej. <code>COM-001</code> antes que <code>COM-004</code>).</div>
+        </div>
+
+        <div class="diff-row">
+          <strong style="font-size: 0.86rem;">Cancelaciones (&lt;4h)</strong>
+          <div class="v1-box"><strong>v1:</strong> Criterio manual de recepción; liberaba el crédito incluso minutos antes.</div>
+          <div style="text-align: center; color: var(--primary); font-weight: 700;">→</div>
+          <div class="v2-box"><strong>v2:</strong> Validación exacta de umbral de 240 min (<code>10:00</code> libera vs. <code>10:01</code> penaliza) + excepción Centro.</div>
+        </div>
+
+        <div class="diff-row">
+          <strong style="font-size: 0.86rem;">Auditoría y Roles</strong>
+          <div class="v1-box"><strong>v1:</strong> Sin historial de quién modificó una cita o liberó un saldo.</div>
+          <div style="text-align: center; color: var(--primary); font-weight: 700;">→</div>
+          <div class="v2-box"><strong>v2:</strong> Bitácora inmutable <code>RF-20 / RN-25</code> con usuario, rol, marca de tiempo y motivo obligatorio.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: GOBERNANZA DE PAQUETES -->
+    <section class="slide" data-index="2">
+      <div class="stagger stagger-1">
+        <div class="eyebrow">SIMULADOR INTERACTIVO · CICLO DE VIDA DEL SALDO</div>
+        <h2 class="slide-title">Principio “Reservar ≠ Consumir” y Cola FIFO</h2>
+        <p class="slide-subtitle">Prueba en tiempo real cómo se comportan los paquetes activos de una paciente con dos compras vigentes.</p>
+      </div>
+
+      <div class="grid-2 stagger stagger-2">
+        <div class="card" style="display: flex; flex-direction: column; gap: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <span class="badge badge-blue font-mono">COM-001 · PRIORIDAD 1</span>
+              <h3 style="font-size: 1rem; margin-top: 4px;">Paquete Rehabilitación 10 Sesiones</h3>
+            </div>
+            <span class="font-mono" style="font-size: 0.82rem; color: var(--text-muted);" id="pkg1Stats">7 disp · 1 res · 2 cons</span>
+          </div>
+          <div class="pkg-bar">
+            <div class="seg-consumed" id="pkg1Cons" style="width: 20%;"></div>
+            <div class="seg-reserved" id="pkg1Res" style="width: 10%;"></div>
+            <div class="seg-avail" id="pkg1Avail" style="width: 70%;"></div>
+          </div>
+
+          <hr style="border: none; border-top: 1px solid var(--border);">
+
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <span class="badge badge-indigo font-mono">COM-004 · PRIORIDAD 2</span>
+              <h3 style="font-size: 1rem; margin-top: 4px;">Paquete Continuidad 5 Sesiones</h3>
+            </div>
+            <span class="font-mono" style="font-size: 0.82rem; color: var(--text-muted);" id="pkg2Stats">5 disp · 0 res · 0 cons</span>
+          </div>
+          <div class="pkg-bar">
+            <div class="seg-consumed" id="pkg2Cons" style="width: 0%;"></div>
+            <div class="seg-reserved" id="pkg2Res" style="width: 0%;"></div>
+            <div class="seg-avail" id="pkg2Avail" style="width: 100%;"></div>
+          </div>
+
+          <div style="display: flex; gap: 14px; font-size: 0.76rem; color: var(--text-muted); margin-top: 4px;">
+            <span><strong style="color:#64748b;">■</strong> Consumido</span>
+            <span><strong style="color:var(--amber);">■</strong> Reservado (en agenda)</span>
+            <span><strong style="color:var(--emerald);">■</strong> Disponible</span>
+          </div>
+        </div>
+
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+          <div>
+            <div class="eyebrow">ACCIONES DE AGENDA</div>
+            <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px;">
+              Cada operación respeta automáticamente el orden cronológico de compra (FIFO) y actualiza la bitácora:
+            </p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <button class="btn btn-primary" onclick="simPkg('reserve')">+ Agendar Cita (Reservar)</button>
+              <button class="btn btn-emerald" onclick="simPkg('attend')">✓ Confirmar Asistencia</button>
+              <button class="btn" onclick="simPkg('cancelOk')">↺ Cancelar &gt;4h (Liberar)</button>
+              <button class="btn btn-rose" onclick="simPkg('reset')">Reiniciar Estado</button>
+            </div>
+          </div>
+
+          <div id="pkgLog" style="background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--text-main);">
+            [ESTADO INICIAL] COM-001 activo como fuente primaria. 1 sesión reservada para cita de hoy.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: MOTOR REGLA 4 HORAS -->
+    <section class="slide" data-index="3">
+      <div class="stagger stagger-1">
+        <div class="eyebrow">AUTOMATIZACIÓN DE POLÍTICAS · CASO SC-01</div>
+        <h2 class="slide-title">Motor de Regla de 4 Horas (240 Minutos)</h2>
+        <p class="slide-subtitle">Evaluación determinista para una cita programada hoy a las <strong>14:00 hrs</strong>.</p>
+      </div>
+
+      <div class="grid-3 stagger stagger-2">
+        <button class="card" style="text-align: left; cursor: pointer; border-color: #86efac;" onclick="evalRule('10:00', 'paciente')">
+          <span class="badge badge-green">ESCENARIO A · EN TIEMPO</span>
+          <h3 style="font-size: 1.05rem; margin: 10px 0 6px;">Solicitud a las 10:00 hrs</h3>
+          <p style="font-size: 0.84rem; color: var(--text-muted);">Diferencia exacta: <strong>240 minutos</strong>. Cumple el límite permitido.</p>
+        </button>
+
+        <button class="card" style="text-align: left; cursor: pointer; border-color: #fda4af;" onclick="evalRule('10:01', 'paciente')">
+          <span class="badge badge-rose">ESCENARIO B · FUERA DE TIEMPO</span>
+          <h3 style="font-size: 1.05rem; margin: 10px 0 6px;">Solicitud a las 10:01 hrs</h3>
+          <p style="font-size: 0.84rem; color: var(--text-muted);">Diferencia: <strong>239 minutos</strong>. Excede por 1 minuto la ventana.</p>
+        </button>
+
+        <button class="card" style="text-align: left; cursor: pointer; border-color: #93c5fd;" onclick="evalRule('13:30', 'centro')">
+          <span class="badge badge-blue">ESCENARIO C · EXCEPCIÓN CLÍNICA</span>
+          <h3 style="font-size: 1.05rem; margin: 10px 0 6px;">Cancelado por el Centro (13:30)</h3>
+          <p style="font-size: 0.84rem; color: var(--text-muted);">Incapacidad de fisioterapeuta o mantenimiento. Nunca penaliza.</p>
+        </button>
+      </div>
+
+      <div class="card stagger stagger-3" id="ruleResultBox" style="background: #f0fdf4; border-color: #86efac;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <span class="badge badge-green" id="ruleBadge">RESULTADO: LIBERACIÓN ÍNTEGRA</span>
+            <h3 style="font-size: 1.12rem; margin-top: 8px;" id="ruleTitle">Cancelación solicitada a las 10:00 hrs (240 min de anticipación)</h3>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 4px;" id="ruleDesc">
+              El crédito reservado en <strong>COM-001</strong> regresa a estado <strong>Disponible</strong> sin penalización y el horario de las 14:00 queda libre en agenda.
+            </p>
+          </div>
+          <div class="font-mono" style="font-size: 1.5rem; font-weight: 700; color: var(--emerald);" id="ruleDelta">+1 DISP</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: ROLES Y AUDITORÍA -->
+    <section class="slide" data-index="4">
+      <div class="stagger stagger-1">
+        <div class="eyebrow">SEGURIDAD Y CUMPLIMIENTO · RF-20 / RN-25</div>
+        <h2 class="slide-title">Control por Roles y Bitácora Inmutable</h2>
+        <p class="slide-subtitle">Cada acción crítica queda vinculada a la sesión autenticada sin posibilidad de edición o borrado.</p>
+      </div>
+
+      <div class="grid-2 stagger stagger-2">
+        <div class="card">
+          <h3 style="font-size: 1rem; margin-bottom: 12px;">Matriz de Permisos Operativos</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Capacidad del Sistema</th>
+                <th>Admin</th>
+                <th>Recepción</th>
+                <th>Fisio</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Agendar y reprogramar citas</td>
+                <td><span class="badge badge-green">Sí</span></td>
+                <td><span class="badge badge-green">Sí</span></td>
+                <td><span class="badge badge-amber">Lectura</span></td>
+              </tr>
+              <tr>
+                <td>Confirmar asistencia clínica</td>
+                <td><span class="badge badge-green">Sí</span></td>
+                <td><span class="badge badge-green">Sí</span></td>
+                <td><span class="badge badge-green">Sí</span></td>
+              </tr>
+              <tr>
+                <td>Cancelación por Centro (sin penalizar)</td>
+                <td><span class="badge badge-green">Sí</span></td>
+                <td><span class="badge badge-amber">Con motivo</span></td>
+                <td><span class="badge badge-rose">No</span></td>
+              </tr>
+              <tr>
+                <td>Consultar Bitácora Auditoría (RF-20)</td>
+                <td><span class="badge badge-green">Total</span></td>
+                <td><span class="badge badge-rose">No</span></td>
+                <td><span class="badge badge-rose">No</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size: 1rem; margin-bottom: 12px;">Registro Inmutable en Tiempo Real (RN-25)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Hora</th>
+                <th>Usuario (Rol)</th>
+                <th>Evento</th>
+                <th>Impacto Saldo</th>
+              </tr>
+            </thead>
+            <tbody class="font-mono" style="font-size: 0.76rem;">
+              <tr>
+                <td>09:15</td>
+                <td>recep_ana (Recep)</td>
+                <td>CITA_RESERVADA #418</td>
+                <td>COM-001: +1 Res</td>
+              </tr>
+              <tr>
+                <td>10:01</td>
+                <td>recep_ana (Recep)</td>
+                <td>CANCEL_TARDIA SC-01</td>
+                <td>COM-001: -1 Cons</td>
+              </tr>
+              <tr>
+                <td>11:20</td>
+                <td>ft_carlos (Fisio)</td>
+                <td>ASISTENCIA_OK #412</td>
+                <td>COM-001: -1 Cons</td>
+              </tr>
+              <tr>
+                <td>12:05</td>
+                <td>admin_dir (Admin)</td>
+                <td>EXPORT_AUDIT_CSV</td>
+                <td>Solo lectura</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: TOUR DINÁMICO MULTIPÁGINA DEL PROTOTIPO -->
+    <section class="slide" data-index="5">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end;" class="stagger stagger-1">
+        <div>
+          <div class="eyebrow">RECORRIDO DINÁMICO POR EL SISTEMA EN VIVO</div>
+          <h2 class="slide-title">Demostración Navegable de Rehabilita Agenda v2</h2>
+        </div>
+        <div class="scene-pills" id="sceneChips">
+          <button class="scene-chip active" onclick="jumpToScene(0)">1. /agenda</button>
+          <button class="scene-chip" onclick="jumpToScene(1)">2. /paquetes-fifo</button>
+          <button class="scene-chip" onclick="jumpToScene(2)">3. /cancelacion-sc01</button>
+          <button class="scene-chip" onclick="jumpToScene(3)">4. /auditoria</button>
+        </div>
+      </div>
+
+      <div class="browser-shell stagger stagger-2">
+        <div class="browser-topbar">
+          <div class="traffic-lights">
+            <span class="tl" style="background:#ef4444;"></span>
+            <span class="tl" style="background:#f59e0b;"></span>
+            <span class="tl" style="background:#10b981;"></span>
+          </div>
+          <div class="url-bar" id="mockUrl">https://app.rehabilita.local/agenda</div>
+          <span class="badge badge-blue" id="mockRoleBadge">Rol: Recepción</span>
+        </div>
+
+        <div class="app-viewport" id="appViewport">
+          <!-- Virtual Animated Cursor -->
+          <div class="virtual-cursor" id="virtualCursor" style="top: 120px; left: 260px;">
+            <div class="cursor-pulse" id="cursorPulse"></div>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#0f172a" stroke="#ffffff" stroke-width="2">
+              <path d="M4 3l16 9-7 2-3 7z"></path>
+            </svg>
+          </div>
+
+          <aside class="app-sidebar">
+            <div class="sidebar-brand">Rehabilita v2.0</div>
+            <div class="nav-item active" id="nav-0"><span>📅 Agenda Clínica</span></div>
+            <div class="nav-item" id="nav-1"><span>📦 Paquetes FIFO</span></div>
+            <div class="nav-item" id="nav-2"><span>⏱️ Política 4h SC-01</span></div>
+            <div class="nav-item" id="nav-3"><span>🛡️ Auditoría RF-20</span></div>
+            <div style="margin-top: auto; padding: 8px; background: #1e293b; border-radius: 8px; font-size: 0.7rem; color: #94a3b8;">
+              Paciente activa:<br><strong style="color:#f8fafc;">Ana López (EXP-204)</strong>
+            </div>
+          </aside>
+
+          <div class="app-main">
+            <!-- SCREEN 1: /agenda -->
+            <div class="screen-view active" id="screen-0">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <h4 style="font-size:0.98rem;">Agenda Diaria · Consultorio 1 y 2</h4>
+                  <span style="font-size:0.75rem; color:var(--text-muted);">Bloqueo preventivo de crédito sin descuento prematuro</span>
+                </div>
+                <span class="badge badge-amber" id="s0Badge">+ Nueva Reserva: Cita 14:00</span>
+              </div>
+              <table>
+                <thead><tr><th>Hora</th><th>Paciente</th><th>Terapeuta</th><th>Estado Saldo</th></tr></thead>
+                <tbody>
+                  <tr><td>10:00</td><td>Carlos Méndez</td><td>Lic. Sofía R.</td><td><span class="badge badge-green">Asistió (Consumido)</span></td></tr>
+                  <tr><td>12:00</td><td>María Fernanda</td><td>Lic. Carlos T.</td><td><span class="badge badge-amber">Reservado (COM-002)</span></td></tr>
+                  <tr style="background:#fefce8;"><td><strong>14:00</strong></td><td><strong>Ana López</strong></td><td><strong>Lic. Sofía R.</strong></td><td><span class="badge badge-amber" id="s0RowState">Reservado (1 cr · COM-001)</span></td></tr>
+                </tbody>
+              </table>
+              <div style="background:#e0f2fe; border:1px solid #bae6fd; padding:10px 12px; border-radius:8px; font-size:0.78rem; color:#0369a1;">
+                <strong>Regla v2 aplicada:</strong> Al crear la cita de las 14:00 hrs, el paquete <code>COM-001</code> pasa de 8 a 7 disponibles y marca 1 sesión como <em>Reservada</em>.
+              </div>
+            </div>
+
+            <!-- SCREEN 2: /pacientes/ana-lopez/paquetes -->
+            <div class="screen-view" id="screen-1">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <h4 style="font-size:0.98rem;">Cartera de Paquetes · Ana López</h4>
+                  <span style="font-size:0.75rem; color:var(--text-muted);">Ordenamiento automático FIFO por fecha de adquisición</span>
+                </div>
+                <span class="badge badge-green">Asistencia Confirmada ✓</span>
+              </div>
+              <div style="border:1px solid #86efac; background:#f0fdf4; padding:11px; border-radius:10px;">
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
+                  <strong>COM-001 · Paquete 10 Sesiones (Compra: 02 Nov)</strong>
+                  <span class="badge badge-green">COLA #1 ACTIVA</span>
+                </div>
+                <p style="font-size:0.76rem; color:#065f46; margin-top:4px;">7 Disponibles · 0 Reservadas · <strong>3 Consumidas (+1 tras asistencia)</strong></p>
+              </div>
+              <div style="border:1px solid var(--border); background:#fff; padding:11px; border-radius:10px;">
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
+                  <strong>COM-004 · Paquete 5 Sesiones (Compra: 24 Nov)</strong>
+                  <span class="badge badge-indigo">COLA #2 EN ESPERA</span>
+                </div>
+                <p style="font-size:0.76rem; color:var(--text-muted); margin-top:4px;">5 Disponibles · 0 Reservadas · 0 Consumidas (Intacto hasta agotar COM-001)</p>
+              </div>
+            </div>
+
+            <!-- SCREEN 3: /agenda/cancelacion-sc01 -->
+            <div class="screen-view" id="screen-2">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <h4 style="font-size:0.98rem;">Evaluación de Cancelación · Caso SC-01</h4>
+                  <span style="font-size:0.75rem; color:var(--text-muted);">Cita: 14:00 hrs · Hora de solicitud: 10:01 hrs</span>
+                </div>
+                <span class="badge badge-rose">239 min &lt; 240 min</span>
+              </div>
+              <div style="background:#fff1f2; border:1px solid #fecdd3; border-radius:10px; padding:12px; font-size:0.8rem; color:#9f1239;">
+                <strong>Alerta de Política de 4 Horas:</strong> La solicitud supera por 1 minuto el límite de cancelación gratuita. El sistema convierte automáticamente la reserva en <strong>Sesión Consumida por Penalización</strong>.
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:0.78rem;">
+                <div style="background:#fff; border:1px solid var(--border); padding:9px; border-radius:8px;">
+                  <strong>Horario 14:00:</strong> Liberado para lista de espera
+                </div>
+                <div style="background:#fff; border:1px solid var(--border); padding:9px; border-radius:8px;">
+                  <strong>Saldo COM-001:</strong> 1 crédito descontado definitivamente
+                </div>
+              </div>
+            </div>
+
+            <!-- SCREEN 4: /auditoria -->
+            <div class="screen-view" id="screen-3">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <h4 style="font-size:0.98rem;">Bitácora de Auditoría Inmutable (RF-20 / RN-25)</h4>
+                  <span style="font-size:0.75rem; color:var(--text-muted);">Vista exclusiva de Administrador · Hash verificable</span>
+                </div>
+                <span class="badge badge-indigo">4 Eventos Registrados</span>
+              </div>
+              <table>
+                <thead><tr><th>Timestamp</th><th>Actor</th><th>Acción</th><th>Paquete</th><th>Hash</th></tr></thead>
+                <tbody class="font-mono" style="font-size:0.72rem;">
+                  <tr><td>10:01:14</td><td>recep_ana</td><td>PENALIZACION_SC01</td><td>COM-001 (-1)</td><td>#9f82c1</td></tr>
+                  <tr><td>09:42:08</td><td>ft_sofia</td><td>ASISTENCIA_CONFIRMADA</td><td>COM-001 (-1)</td><td>#7a41e0</td></tr>
+                  <tr><td>08:15:33</td><td>recep_ana</td><td>RESERVA_CITA_14H</td><td>COM-001 (Res)</td><td>#3b19d4</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="toast-banner" id="appToast">✓ Reserva registrada en COM-001</div>
+          </div>
+        </div>
+
+        <div class="video-controls">
+          <button class="btn btn-primary" id="btnPlayPause" style="padding: 6px 13px; font-size: 0.78rem;">⏸ Pausar</button>
+          <input type="range" min="0" max="100" value="0" class="scrubber" id="videoScrubber">
+          <span class="font-mono" style="font-size: 0.75rem; min-width: 245px; text-align: right;" id="videoCaption">Escena 1/4 · Bloqueo de reserva en /agenda</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: CIERRE Y VALIDACIÓN DE ALCANCE -->
+    <section class="slide" data-index="6">
+      <div class="stagger stagger-1">
+        <div class="eyebrow">VALIDACIÓN DE ENTREGABLES · RELEASE v2.0</div>
+        <h2 class="slide-title">Checklist de Aceptación y Siguiente Iteración (v2.1)</h2>
+        <p class="slide-subtitle">Haz clic sobre cada bloque funcional para confirmar su validación durante la demostración.</p>
+      </div>
+
+      <div class="grid-2 stagger stagger-2">
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div class="check-item checked" onclick="this.classList.toggle('checked')">
+            <div>
+              <strong style="font-size: 0.9rem;">CR-01 a CR-18 · Flujo Integral de Citas y Paquetes</strong>
+              <p style="font-size: 0.78rem; color: var(--text-muted);">Separación Reservar ≠ Consumir y asignación FIFO validada.</p>
+            </div>
+            <span class="badge badge-green">Aprobado</span>
+          </div>
+
+          <div class="check-item checked" onclick="this.classList.toggle('checked')">
+            <div>
+              <strong style="font-size: 0.9rem;">PC-10 a PC-13 · Motor Regla de 4 Horas (SC-01)</strong>
+              <p style="font-size: 0.78rem; color: var(--text-muted);">Umbral exacto 240 min y excepción por cancelación del Centro.</p>
+            </div>
+            <span class="badge badge-green">Aprobado</span>
+          </div>
+
+          <div class="check-item checked" onclick="this.classList.toggle('checked')">
+            <div>
+              <strong style="font-size: 0.9rem;">RF-20 / RN-25 · RBAC y Auditoría Inmutable</strong>
+              <p style="font-size: 0.78rem; color: var(--text-muted);">Bitácora protegida contra alteraciones y permisos por rol.</p>
+            </div>
+            <span class="badge badge-green">Aprobado</span>
+          </div>
+        </div>
+
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(135deg, #ffffff 0%, #eef2ff 100%); border-color: #c7d2fe;">
+          <div>
+            <span class="badge badge-indigo">HOJA DE RUTA · VERSIÓN v2.1</span>
+            <h3 style="font-size: 1.2rem; margin: 10px 0 8px;">Siguiente Incremento: RF-24</h3>
+            <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.5;">
+              Una vez validado el núcleo transaccional de la <strong>v2.0</strong>, el siguiente sprint incorpora <strong>RF-24: Recordatorios Automáticos por WhatsApp</strong> 24h y 4h30m antes de la cita, permitiendo al paciente confirmar o liberar su espacio antes de entrar en ventana de penalización.
+            </p>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid #c7d2fe; font-size: 0.8rem;">
+            <span class="font-mono" style="color: var(--indigo); font-weight: 600;">BUILD: v2.0.4-STABLE</span>
+            <span style="color: var(--text-muted);">Navegación: ← / →</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="kbd-hint">
+    Navegar solo con flechas <kbd>←</kbd> <kbd>→</kbd>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const dotsRow = document.getElementById('dotsRow');
+    const slideCounter = document.getElementById('slideCounter');
+    const progressFill = document.getElementById('progressFill');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    let currentSlide = 0;
+
+    // Build passive progress dots
+    slides.forEach((_, idx) => {
+      const pip = document.createElement('span');
+      pip.className = 'dot-pip' + (idx === 0 ? ' active' : '');
+      dotsRow.appendChild(pip);
+    });
+
+    function goToSlide(targetIdx, direction = 'next') {
+      if (targetIdx < 0 || targetIdx >= slides.length || targetIdx === currentSlide) return;
+
+      slides[currentSlide].classList.remove('active', 'anim-next', 'anim-prev');
+      currentSlide = targetIdx;
+
+      const nextEl = slides[currentSlide];
+      nextEl.classList.add('active', direction === 'next' ? 'anim-next' : 'anim-prev');
+
+      // Update HUD
+      const pips = dotsRow.querySelectorAll('.dot-pip');
+      pips.forEach((p, i) => p.classList.toggle('active', i === currentSlide));
+      slideCounter.textContent = `${String(currentSlide + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+      progressFill.style.width = `${((currentSlide + 1) / slides.length) * 100}%`;
+
+      btnPrev.disabled = currentSlide === 0;
+      btnNext.disabled = currentSlide === slides.length - 1;
+
+      if (currentSlide === 5 && !isPlaying) {
+        isPlaying = true;
+        btnPlayPause.textContent = '⏸ Pausar';
+      }
+    }
+
+    btnPrev.addEventListener('click', () => goToSlide(currentSlide - 1, 'prev'));
+    btnNext.addEventListener('click', () => goToSlide(currentSlide + 1, 'next'));
+
+    // Exclusive Arrow Keyboard Navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        goToSlide(currentSlide + 1, 'next');
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goToSlide(currentSlide - 1, 'prev');
+      }
+    });
+
+    btnPrev.disabled = true;
+
+    // --- SLIDE 3: PACKAGE FIFO SIMULATOR ---
+    let pkgState = { p1Avail: 7, p1Res: 1, p1Cons: 2, p2Avail: 5, p2Res: 0, p2Cons: 0 };
+
+    function renderPkgs(msg) {
+      document.getElementById('pkg1Stats').textContent = `${pkgState.p1Avail} disp · ${pkgState.p1Res} res · ${pkgState.p1Cons} cons`;
+      document.getElementById('pkg1Cons').style.width = `${pkgState.p1Cons * 10}%`;
+      document.getElementById('pkg1Res').style.width = `${pkgState.p1Res * 10}%`;
+      document.getElementById('pkg1Avail').style.width = `${pkgState.p1Avail * 10}%`;
+
+      document.getElementById('pkg2Stats').textContent = `${pkgState.p2Avail} disp · ${pkgState.p2Res} res · ${pkgState.p2Cons} cons`;
+      document.getElementById('pkg2Cons').style.width = `${pkgState.p2Cons * 20}%`;
+      document.getElementById('pkg2Res').style.width = `${pkgState.p2Res * 20}%`;
+      document.getElementById('pkg2Avail').style.width = `${pkgState.p2Avail * 20}%`;
+
+      document.getElementById('pkgLog').textContent = msg;
+    }
+
+    function simPkg(action) {
+      if (action === 'reserve') {
+        if (pkgState.p1Avail > 0) {
+          pkgState.p1Avail--; pkgState.p1Res++;
+          renderPkgs('[RESERVA FIFO] 1 sesión bloqueada en COM-001 (sin descontar aún).');
+        } else if (pkgState.p2Avail > 0) {
+          pkgState.p2Avail--; pkgState.p2Res++;
+          renderPkgs('[SALTO FIFO] COM-001 sin disponibles -> 1 sesión reservada en COM-004.');
+        } else {
+          renderPkgs('[SIN SALDO] No quedan sesiones disponibles en ningún paquete.');
+        }
+      } else if (action === 'attend') {
+        if (pkgState.p1Res > 0) {
+          pkgState.p1Res--; pkgState.p1Cons++;
+          renderPkgs('[ASISTENCIA CONFIRMADA] Reserva en COM-001 pasa a Consumida.');
+        } else if (pkgState.p2Res > 0) {
+          pkgState.p2Res--; pkgState.p2Cons++;
+          renderPkgs('[ASISTENCIA CONFIRMADA] Reserva en COM-004 pasa a Consumida.');
+        } else {
+          renderPkgs('[AVISO] No hay citas reservadas pendientes de confirmar.');
+        }
+      } else if (action === 'cancelOk') {
+        if (pkgState.p2Res > 0) {
+          pkgState.p2Res--; pkgState.p2Avail++;
+          renderPkgs('[CANCELACIÓN >4H] Crédito en COM-004 liberado a Disponible.');
+        } else if (pkgState.p1Res > 0) {
+          pkgState.p1Res--; pkgState.p1Avail++;
+          renderPkgs('[CANCELACIÓN >4H] Crédito en COM-001 liberado a Disponible.');
+        } else {
+          renderPkgs('[AVISO] No existen reservas activas para liberar.');
+        }
+      } else {
+        pkgState = { p1Avail: 7, p1Res: 1, p1Cons: 2, p2Avail: 5, p2Res: 0, p2Cons: 0 };
+        renderPkgs('[REINICIO] Valores base restaurados (COM-001 + COM-004).');
+      }
+    }
+
+    // --- SLIDE 4: 4-HOUR RULE EVALUATOR ---
+    function evalRule(time, actor) {
+      const box = document.getElementById('ruleResultBox');
+      const badge = document.getElementById('ruleBadge');
+      const title = document.getElementById('ruleTitle');
+      const desc = document.getElementById('ruleDesc');
+      const delta = document.getElementById('ruleDelta');
+
+      if (actor === 'centro') {
+        box.style.background = '#eff6ff';
+        box.style.borderColor = '#93c5fd';
+        badge.className = 'badge badge-blue';
+        badge.textContent = 'EXCEPCIÓN DE CENTRO · SIN PENALIZACIÓN';
+        title.textContent = `Cancelación iniciada por el Centro a las ${time} hrs`;
+        desc.innerHTML = 'Al ser atribuible a la clínica, el sistema omite el umbral de 4 horas, reintegra el crédito a <strong>COM-001</strong> y exige motivo auditado.';
+        delta.style.color = 'var(--primary)';
+        delta.textContent = '+1 DISP';
+      } else if (time === '10:00') {
+        box.style.background = '#f0fdf4';
+        box.style.borderColor = '#86efac';
+        badge.className = 'badge badge-green';
+        badge.textContent = 'RESULTADO: LIBERACIÓN ÍNTEGRA';
+        title.textContent = 'Cancelación solicitada a las 10:00 hrs (240 min de anticipación)';
+        desc.innerHTML = 'El crédito reservado en <strong>COM-001</strong> regresa a estado <strong>Disponible</strong> sin penalización y el horario de las 14:00 queda libre.';
+        delta.style.color = 'var(--emerald)';
+        delta.textContent = '+1 DISP';
+      } else {
+        box.style.background = '#fff1f2';
+        box.style.borderColor = '#fda4af';
+        badge.className = 'badge badge-rose';
+        badge.textContent = 'RESULTADO: PENALIZACIÓN SC-01 APLICADA';
+        title.textContent = 'Cancelación solicitada a las 10:01 hrs (239 min de anticipación)';
+        desc.innerHTML = 'Fuera de ventana por 1 minuto. El espacio de las 14:00 se libera en agenda, pero la sesión reservada en <strong>COM-001</strong> pasa a <strong>Consumida</strong>.';
+        delta.style.color = 'var(--rose)';
+        delta.textContent = '-1 CONS';
+      }
+    }
+
+    // --- SLIDE 6: DYNAMIC MULTI-PAGE PROTOTYPE TOUR ---
+    const scenes = [
+      {
+        url: 'https://app.rehabilita.local/agenda',
+        role: 'Rol: Recepción',
+        caption: 'Escena 1/4 · Reserva de cita 14:00 en /agenda sin descontar saldo',
+        toast: '✓ Cita 14:00 reservada · 1 crédito bloqueado en COM-001',
+        cursor: { top: '215px', left: '420px' }
+      },
+      {
+        url: 'https://app.rehabilita.local/pacientes/ana-lopez/paquetes',
+        role: 'Rol: Fisioterapeuta',
+        caption: 'Escena 2/4 · Navegación a /paquetes: descuento FIFO en COM-001',
+        toast: '✓ Asistencia confirmada · COM-001 consumido (COM-004 intacto)',
+        cursor: { top: '148px', left: '360px' }
+      },
+      {
+        url: 'https://app.rehabilita.local/agenda/cancelacion-sc01',
+        role: 'Rol: Recepción',
+        caption: 'Escena 3/4 · Cancelación a las 10:01 hrs -> Penalización SC-01',
+        toast: '⚠ Regla 4h (239 min): Reserva convertida a Consumida',
+        cursor: { top: '185px', left: '480px' }
+      },
+      {
+        url: 'https://app.rehabilita.local/auditoria',
+        role: 'Rol: Administrador',
+        caption: 'Escena 4/4 · Consulta de bitácora inmutable RF-20 / RN-25',
+        toast: '🛡️ Registro auditado #9f82c1 verificado en bitácora',
+        cursor: { top: '175px', left: '540px' }
+      }
+    ];
+
+    let tourProgress = 0; // 0 to 100
+    let activeScene = -1;
+    let isPlaying = true;
+
+    const scrubber = document.getElementById('videoScrubber');
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    const cursorEl = document.getElementById('virtualCursor');
+    const pulseEl = document.getElementById('cursorPulse');
+    const toastEl = document.getElementById('appToast');
+
+    function applyScene(idx) {
+      if (idx === activeScene) return;
+      activeScene = idx;
+      const sc = scenes[idx];
+
+      document.getElementById('mockUrl').textContent = sc.url;
+      document.getElementById('mockRoleBadge').textContent = sc.role;
+      document.getElementById('videoCaption').textContent = sc.caption;
+
+      // Update sidebar active state & screens
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`nav-${i}`).classList.toggle('active', i === idx);
+        document.getElementById(`screen-${i}`).classList.toggle('active', i === idx);
+      }
+
+      document.querySelectorAll('.scene-chip').forEach((chip, i) => {
+        chip.classList.toggle('active', i === idx);
+      });
+
+      // Move cursor to sidebar first, trigger click ripple, then move into view
+      cursorEl.style.top = `${66 + idx * 36}px`;
+      cursorEl.style.left = '95px';
+      toastEl.classList.remove('show');
+
+      setTimeout(() => {
+        pulseEl.classList.remove('clicking');
+        void pulseEl.offsetWidth;
+        pulseEl.classList.add('clicking');
+        cursorEl.style.top = sc.cursor.top;
+        cursorEl.style.left = sc.cursor.left;
+      }, 320);
+
+      setTimeout(() => {
+        toastEl.textContent = sc.toast;
+        toastEl.classList.add('show');
+      }, 950);
+    }
+
+    function jumpToScene(idx) {
+      tourProgress = idx * 25 + 1;
+      scrubber.value = tourProgress;
+      applyScene(idx);
+    }
+
+    btnPlayPause.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      btnPlayPause.textContent = isPlaying ? '⏸ Pausar' : '▶ Reproducir';
+    });
+
+    scrubber.addEventListener('input', (e) => {
+      tourProgress = Number(e.target.value);
+      const idx = Math.min(3, Math.floor(tourProgress / 25));
+      applyScene(idx);
+    });
+
+    // Initialize Scene 0
+    applyScene(0);
+
+    setInterval(() => {
+      if (!isPlaying || currentSlide !== 5) return;
+      tourProgress += 0.65;
+      if (tourProgress >= 100) tourProgress = 0;
+      scrubber.value = tourProgress;
+      const idx = Math.min(3, Math.floor(tourProgress / 25));
+      applyScene(idx);
+    }, 100);
+  </script>
+</body>
+</html>

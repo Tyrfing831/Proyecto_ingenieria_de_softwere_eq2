@@ -6,10 +6,11 @@ El cliente es simulado: Miguel Herrera, interpretado por el docente.
 
 - **Versión 1:** SRS 0.3, sin penalización por cancelación.
 - **Versión 2:** SRS 0.4 **aprobado por el cliente el 30 de noviembre de 2026** (SC-01, regla de 4 horas, y decisiones PC-10 a PC-13). Prototipo v2.2.
+- **Versión 3 (entrega final):** SRS 1.0 con las decisiones de cierre del cliente (FUE-10) y pruebas de aceptación AC-01 a AC-11 sobre el prototipo v2.2. 8 de diciembre de 2026. **Aceptada parcialmente** (FUE-12): AC-09 y AC-10 parciales. SRS 1.1 y prototipo v3.0 (cuentas con PIN, historial por persona, OBS-01) el 9 de diciembre.
 
-> Material educativo: guía de referencia inexacta, con cliente y datos ficticios (ver LICENSE en la raíz). Actualizado el 30 de noviembre de 2026.
+> Material educativo: guía de referencia inexacta, con cliente y datos ficticios (ver LICENSE en la raíz). Actualizado el 9 de diciembre de 2026.
 
-**Para empezar:** el documento principal y vigente es `Documentacion/Informes/Version2/502_B_2_v2.pdf` (versión aprobada). Para un resumen breve de cada versión están los informes `Informe_Version1_Rehabilita_Agenda.pdf` e `Informe_Version2_Rehabilita_Agenda.pdf`, que incluyen el SRS completo como anexo.
+**Para empezar:** el documento vigente es `Documentacion/Informes/Version3/502_B_2_v3.pdf` (documento guía unificado: minuta de cierre con la aceptación, SRS 1.1, prototipo v3.0, pruebas y anexos). El informe v3 se conserva tal como lo revisó el cliente. El contexto de trabajo del equipo (`CONTEXTO_INTERNO.md`) se conserva solo en la copia local. El documento guía histórico es `Documentacion/Informes/Version2/502_B_2_v2.pdf`. Para un resumen breve de cada versión están los informes `Informe_Version1_Rehabilita_Agenda.pdf` e `Informe_Version2_Rehabilita_Agenda.pdf`, que incluyen el SRS completo como anexo.
 
 ## Estructura
 
@@ -28,14 +29,32 @@ Documentacion/
         ├── SRS_502_B_v2.pdf                        SRS 0.4 aprobado
         ├── Cambios_realizados_v2.pdf               CR-01 a CR-18 con respuestas y aprobación del cliente
         └── Informe_Version2_Rehabilita_Agenda.pdf  Informe rápido enviado al cliente el 29 nov (previo a su aprobación) + SRS 0.4
+    └── Version3/
+        ├── 502_B_2_v3.pdf                          Documento guía unificado (minuta con la aceptación, SRS 1.1, prototipo v3.0, pruebas, anexos A–D)
+        ├── SRS_502_B_v3.pdf                        SRS 1.1 con la aceptación funcional parcial (FUE-12, FUE-13)
+        ├── Informe_Version3_Rehabilita_Agenda.pdf  Histórico: informe que revisó el cliente + SRS 1.0
+        └── Cambios_realizados_v3.pdf               CR-19 a CR-38
 
 Prototipo/
 ├── Funcional/                Prototipo que se abre en el navegador (HTML de un solo archivo)
 │   ├── Version1/             Rehabilita_Agenda_v1.html · Interfaz_Prototipo_v1.pdf · Guia_de_Interfaz_v1.pdf
-│   └── Version2/             Rehabilita_Agenda_v2.html (v2.2) · Interfaz_Prototipo_v2.pdf · Guia_de_Interfaz_v2.pdf
+│   ├── Version2/             Rehabilita_Agenda_v2.html (v2.2, aceptada) · Interfaz_Prototipo_v2.pdf · Guia_de_Interfaz_v2.pdf
+│   └── Version3/             Rehabilita_Agenda_v3.html (v3.0: cuentas con PIN, historial por persona, OBS-01) · Guia_de_Interfaz_v3.pdf
 └── Figma/                    Pantallas y guías montadas en Figma
     ├── Version1/             Prototipo_v1_Figma.pdf · acceso directo a la página «Versión 1»
     └── Version2/             Prototipo_v2_Figma.pdf · acceso directo a la página «Versión 2»
+
+Pruebas/PruebasAceptacion/
+├── pruebas_aceptacion_v3.py        Casos AC-01 a AC-11 pedidos por el cliente (FUE-10)
+├── resultados_aceptacion_v3.json   Esperado y observado por paso
+├── respaldo_prueba_rf24.json       Copia usada en el doble de prueba de RF-24
+└── capturas/                       Evidencia visual
+
+Pruebas/PruebasPrototipoV3/
+├── Pruebas_Prototipo_v3.pdf        Por módulo, vulnerabilidades V-01 a V-07, correcciones (75/75)
+├── pruebas_v3.py                   Batería automatizada (regresión, SES, MOD, SEG)
+├── resultados/                     resultados_v3.json (final) y ronda1_v3.json
+└── capturas/                       Evidencia visual de v3.0
 
 Pruebas/PruebasFasePrototipo/
 ├── Pruebas_Prototipo_v2.pdf        Fiabilidad, interfaz, correcciones y diagnóstico (48/48, v2.2)

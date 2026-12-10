@@ -1,0 +1,1006 @@
+{
+ "version_probada": "Prototipo Rehabilita_Agenda_v3.html (v3.0)",
+ "archivo": "Prototipo/Funcional/Version3/Rehabilita_Agenda_v3.html",
+ "reloj_fijo": "2026-11-30",
+ "ejecutado": "2026-12-10T14:32:55",
+ "navegador": "Google Chrome 158.0.8127.108",
+ "num_casos": 11,
+ "pasos": 34,
+ "pasos_ok": 34,
+ "casos": [
+  {
+   "id": "AC-01",
+   "titulo": "Flujo completo: perfil → paciente → paquete y abonos → cita → llegada → atención confirmada",
+   "requisitos": "RF-01, RF-02, RF-15, RF-17, RF-06, RF-09, RF-10, RF-16, RF-21 · RN-13, RN-16 · PER-02, PER-05, PER-07, PER-13/14",
+   "roles": "Recepción · Terapeuta",
+   "objetivo": "Seguir un paciente nuevo de principio a fin y ver qué cambia en el paquete, el saldo y el historial.",
+   "pasos": [
+    {
+     "accion": "Iniciar sesión con la cuenta de Recepción (elena + PIN)",
+     "rol": "Recepción",
+     "regla": "RF-01 · PER-01",
+     "esperado": "La aplicación muestra solo las opciones de recepción; los movimientos se firman como «Elena · Recepción».",
+     "observado": "Perfil activo: reception. Cuenta: Elena Ramírez · Recepción. Entró con usuario «elena» y su PIN.",
+     "ok": true,
+     "antes": null,
+     "despues": null,
+     "historial": [],
+     "captura": "capturas/ac01_1_perfil_recepcion.png"
+    },
+    {
+     "accion": "Registrar paciente con nombre, nacimiento y teléfono",
+     "rol": "Recepción",
+     "regla": "RF-02 · PER-02 · DAT-01",
+     "esperado": "Se crea el paciente con identificador del sistema y queda en el historial.",
+     "observado": "Paciente PAC-fe23a35f-e82a-451d-8d2e-0d938d6fa864 creado. Sin errores.",
+     "ok": true,
+     "antes": null,
+     "despues": null,
+     "historial": [
+      {
+       "fecha": "2026-11-30T08:30",
+       "responsable": "Elena Ramírez · Recepción",
+       "operacion": "Paciente registrado",
+       "detalle": "PAC-fe23a35f-e82a-451d-8d2e-0d938d6fa864 · Mariana Prueba Final"
+      }
+     ],
+     "captura": "capturas/ac01_2_paciente.png"
+    },
+    {
+     "accion": "Registrar adquisición de un paquete de 5 sesiones ($1,800)",
+     "rol": "Recepción",
+     "regla": "RF-15 · RN-10 · PER-13",
+     "esperado": "Paquete con 5 sesiones libres y saldo de $1,800 (la adquisición no registra pago).",
+     "observado": "5 adquiridas · 0 utilizadas · 0 comprometidas · 5 libres · saldo $1,800.00",
+     "ok": true,
+     "antes": null,
+     "despues": {
+      "compra": "COM-d8f6f815-65f1-4423-aca0-f037d78e0f8d",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 0,
+      "comprometidas": 0,
+      "libres": 5,
+      "pagado": 0,
+      "saldo": 1800,
+      "movimientos": 7
+     },
+     "historial": [
+      {
+       "fecha": "2026-11-30T08:30",
+       "responsable": "Elena Ramírez · Recepción",
+       "operacion": "Adquisición registrada",
+       "detalle": "Mariana Prueba Final · Paquete de 5 sesiones · $1,800.00 · COM-d8f6f815-65f1-4423-aca0-f037d78e0f8d"
+      }
+     ],
+     "captura": "capturas/ac01_3_paquete.png"
+    },
+    {
+     "accion": "Registrar abono de $1,000 en efectivo",
+     "rol": "Recepción",
+     "regla": "RF-17 · RN-16 · PER-14",
+     "esperado": "Saldo de la compra $800; las sesiones no cambian.",
+     "observado": "5 adquiridas · 0 utilizadas · 0 comprometidas · 5 libres · saldo $800.00",
+     "ok": true,
+     "antes": {
+      "compra": "COM-d8f6f815-65f1-4423-aca0-f037d78e0f8d",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 0,
+      "comprometidas": 0,
+      "libres": 5,
+      "pagado": 0,
+      "saldo": 1800,
+      "movimientos": 7
+     },
+     "despues": {
+      "compra": "COM-d8f6f815-65f1-4423-aca0-f037d78e0f8d",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 0,
+      "comprometidas": 0,
+      "libres": 5,
+      "pagado": 1000,
+      "saldo": 800,
+      "movimientos": 8
+     },
+     "historial": [
+      {
+       "fecha": "2026-11-30T08:30",
+       "responsable": "Elena Ramírez · Recepción",
+       "operacion": "Abono registrado",
+       "detalle": "COM-d8f6f815-65f1-4423-aca0-f037d78e0f8d · $1,000.00 · Efectivo · Ref.: no registrada"
+      }
+     ],
+     "captura": null
+    },
+    {
+     "accion": "Intentar un abono de $900 que supera el saldo pendiente",
+     "rol": "Recepción",
+     "regla": "RN-16 · ERR-06 · RN-28 (FUE-10)",
+     "esperado": "Se bloquea el abono; el saldo sigue en $800 y no se agrega movimiento.",
+     "observado": "Bloqueado: el campo rechaza el importe (máximo permitido $800.00). Saldo $800.00. Movimientos nuevos: 0.",
+     "ok": true,
+     "antes": {
+      "compra": "COM-d8f6f815-65f1-4423-aca0-f037d78e0f8d",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 0,
+      "comprometidas": 0,
+      "libres": 5,
+      "pagado": 1000,
+      "saldo": 800,
+      "movimientos": 8
+     },
+     "despues": {
+      "compra": "COM-d8f6f815-65f1-4423-aca0-f037d78e0f8d",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 0,
+      "comprometidas": 0,
+      "libres": 5,
+      "pagado": 1000,
+      "saldo": 800,
+      "movimientos": 8
+     },
+     "historial": [],
+     "captura": "capturas/ac01_4_sobrepago.png"
+    },
+    {
+     "accion": "Intentar un abono de $800.01 (un centavo sobre el saldo)",
+     "rol": "Recepción",
+     "regla": "RN-28 (límite siguiente)",
+     "esperado": "Se bloquea; saldo $800 sin movimiento nuevo.",
+     "observado": "Bloqueado: el campo rechaza el importe. Saldo $800.00. Movimientos nuevos: 0.",
+     "ok": true,
+     "antes": {
+      "compra": "COM-d8f6f815-65f1-4423-aca0-f037d78e0f8d",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 0,
+      "comprometidas": 0,
+      "libres": 5,
+      "pagado": 1000,
+      "saldo": 800,
+      "movimientos": 8
+     },
+     "despues": {
+      "compra": "COM-d8f6f815-65f1-4423-aca0-f037d78e0f8d",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 0,
+      "comprometidas": 0,
+      "libres": 5,
+      "pagado": 1000,
+      "saldo": 800,
+      "movimientos": 8
+     },
+     "historial": [],
+     "captura": null
+    },
+    {
+     "accion": "Registrar abono de $800 para liquidar",
+     "rol": "Recepción",
+     "regla": "RF-17 · RN-16",
+     "esperado": "Saldo $0.",
+     "observado": "5 adquiridas · 0 utilizadas · 0 comprometidas · 5 libres · saldo $0.00",
+     "ok": true,
+     "antes": {
+      "compra": "COM-d8f6f815-65f1-4423-aca0-f037d78e0f8d",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 0,
+      "comprometidas": 0,
+      "libres": 5,
+      "pagado": 1000,
+      "saldo": 800,
+      "movimientos": 8
+     },
+     "despues": {
+      "compra": "COM-d8f6f815-65f1-4423-aca0-f037d78e0f8d",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 0,
+      "comprometidas": 0,
+      "libres": 5,
+      "pagado": 1800,
+      "saldo": 0,
+      "movimientos": 9
+     },
+     "historial": [
+      {
+       "fecha": "2026-11-30T08:30",
+       "responsable": "Elena Ramírez · Recepción",
+       "operacion": "Abono registrado",
+       "detalle": "COM-d8f6f815-65f1-4423-aca0-f037d78e0f8d · $800.00 · Efectivo · Ref.: no registrada"
+      }
+     ],
+     "captura": null
+    },
+    {
+     "accion": "Reservar cita hoy 16:00 con Ana López en Espacio 01",
+     "rol": "Recepción",
+     "regla": "RF-06 · RN-03 · RN-12 · RN-13 · PER-05",
+     "esperado": "Cita reservada; compromete 1 sesión: 1 comprometida, 4 libres.",
+     "observado": "Cita CIT-a6e20011-451a-4f0b-9ab7-28a3cd5760f6 · 5 adquiridas · 0 utilizadas · 1 comprometidas · 4 libres · saldo $0.00",
+     "ok": true,
+     "antes": {
+      "compra": "COM-d8f6f815-65f1-4423-aca0-f037d78e0f8d",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 0,
+      "comprometidas": 0,
+      "libres": 5,
+      "pagado": 1800,
+      "saldo": 0,
+      "movimientos": 9
+     },
+     "despues": {
+      "compra": "COM-d8f6f815-65f1-4423-aca0-f037d78e0f8d",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 0,
+      "comprometidas": 1,
+      "libres": 4,
+      "pagado": 1800,
+      "saldo": 0,
+      "movimientos": 10
+     },
+     "historial": [
+      {
+       "fecha": "2026-11-30T08:30",
+       "responsable": "Elena Ramírez · Recepción",
+       "operacion": "Cita confirmada",
+       "detalle": "Mariana Prueba Final · 2026-11-30 16:00 · Ana López · Espacio 1 · Compra COM-d8f6f815-65f1-4423-aca0-f037d78e0f8d"
+      }
+     ],
+     "captura": "capturas/ac01_5_cita.png"
+    },
+    {
+     "accion": "Registrar la llegada a las 16:05",
+     "rol": "Recepción",
+     "regla": "RF-09 · PER-06 · EST-02",
+     "esperado": "Estado «llegó»; la sesión sigue comprometida.",
+     "observado": "Estado: llegó",
+     "ok": true,
+     "antes": null,
+     "despues": null,
+     "historial": [
+      {
+       "fecha": "2026-11-30T16:05",
+       "responsable": "Elena Ramírez · Recepción",
+       "operacion": "Llegada registrada",
+       "detalle": "CIT-a6e20011-451a-4f0b-9ab7-28a3cd5760f6 · Mariana Prueba Final · 2026-11-30T16:05"
+      }
+     ],
+     "captura": null
+    },
+    {
+     "accion": "Cerrar sesión, entrar con la cuenta de Ana (Terapeuta) y confirmar la atención a las 16:50",
+     "rol": "Terapeuta",
+     "regla": "RF-10 · PER-07 · RN-13 · EST-03",
+     "esperado": "Cita «completada»; 1 consumo tipo «atención»: 1 utilizada, 0 comprometidas, 4 libres. El terapeuta no ve importes.",
+     "observado": "Estado: completada · consumos: ['atención'] · 5 adquiridas · 1 utilizadas · 0 comprometidas · 4 libres · saldo $0.00 · importes ocultos en su vista: True",
+     "ok": true,
+     "antes": {
+      "compra": "COM-d8f6f815-65f1-4423-aca0-f037d78e0f8d",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 0,
+      "comprometidas": 1,
+      "libres": 4,
+      "pagado": 1800,
+      "saldo": 0,
+      "movimientos": 10
+     },
+     "despues": {
+      "compra": "COM-d8f6f815-65f1-4423-aca0-f037d78e0f8d",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 1,
+      "comprometidas": 0,
+      "libres": 4,
+      "pagado": 1800,
+      "saldo": 0,
+      "movimientos": 14
+     },
+     "historial": [
+      {
+       "fecha": "2026-11-30T16:50",
+       "responsable": "Ana López · Terapeuta",
+       "operacion": "Atención confirmada",
+       "detalle": "CIT-a6e20011-451a-4f0b-9ab7-28a3cd5760f6 · 1 sesión utilizada · COM-d8f6f815-65f1-4423-aca0-f037d78e0f8d · Atención con llegada tarde confirmada."
+      }
+     ],
+     "captura": "capturas/ac01_6_atencion.png"
+    },
+    {
+     "accion": "Intentar confirmar la misma atención otra vez",
+     "rol": "Terapeuta",
+     "regla": "RN-21 · CA-05",
+     "esperado": "Rechazo; sigue un solo consumo.",
+     "observado": "La cita ya está completada. · consumos: ['atención']",
+     "ok": true,
+     "antes": null,
+     "despues": null,
+     "historial": [],
+     "captura": null
+    },
+    {
+     "accion": "Intentar confirmar una cita de otro terapeuta (CIT-002, Diego Ruiz)",
+     "rol": "Terapeuta",
+     "regla": "PER-07",
+     "esperado": "Rechazo: el terapeuta solo confirma sus propias atenciones.",
+     "observado": "Solo puedes confirmar tus propias atenciones.",
+     "ok": true,
+     "antes": null,
+     "despues": null,
+     "historial": [],
+     "captura": null
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "AC-02",
+   "titulo": "Flujo completo con cancelación: paciente nuevo → paquete → cita → cancelación con menos de 4 h",
+   "requisitos": "RF-02, RF-15, RF-06, RF-08, RF-25, RF-26, RF-27 · RN-20, RN-21, RN-23, RN-24",
+   "roles": "Recepción",
+   "objetivo": "Comprobar la rama de cancelación del flujo completo y su efecto en paquete, saldo e historial.",
+   "pasos": [
+    {
+     "accion": "Registrar paciente, paquete de 10 ($3,400) y abono de $1,500",
+     "rol": "Recepción",
+     "regla": "RF-02 · RF-15 · RF-17",
+     "esperado": "Paquete con 10 sesiones libres; saldo $1,900.",
+     "observado": "PAC-7cfdd9bc-e243-42fc-8cf7-a92c5985b571 · COM-de6b8699-b107-40ab-929c-c359a66df0cb · 10 adquiridas · 0 utilizadas · 0 comprometidas · 10 libres · saldo $1,900.00",
+     "ok": true,
+     "antes": null,
+     "despues": {
+      "compra": "COM-de6b8699-b107-40ab-929c-c359a66df0cb",
+      "paquete": "Paquete de 10 sesiones",
+      "adquiridas": 10,
+      "utilizadas": 0,
+      "comprometidas": 0,
+      "libres": 10,
+      "pagado": 1500,
+      "saldo": 1900,
+      "movimientos": 8
+     },
+     "historial": [],
+     "captura": null
+    },
+    {
+     "accion": "Recepción intenta reservar una cita con saldo pendiente sin autorización",
+     "rol": "Recepción",
+     "regla": "RF-18 · RN-15 · ERR-07",
+     "esperado": "Rechazo: Administración debe autorizar la atención con adeudo; no se crea la cita.",
+     "observado": "Mensaje: «Compra con adeudo: administración debe autorizar y registrar el motivo.» · citas creadas: 0",
+     "ok": true,
+     "antes": null,
+     "despues": null,
+     "historial": [],
+     "captura": null
+    },
+    {
+     "accion": "Administración autoriza el adeudo y reserva la cita del 1 de diciembre a las 15:00 (Sofía Pérez, Espacio 02)",
+     "rol": "Administración",
+     "regla": "RF-18 · RF-06 · PER-16",
+     "esperado": "Cita reservada con autorización registrada: 1 comprometida, 9 libres; saldo $1,900.",
+     "observado": "CIT-5b82bd61-42ea-4f36-90e3-c03399810f4b · 10 adquiridas · 0 utilizadas · 1 comprometidas · 9 libres · saldo $1,900.00",
+     "ok": true,
+     "antes": {
+      "compra": "COM-de6b8699-b107-40ab-929c-c359a66df0cb",
+      "paquete": "Paquete de 10 sesiones",
+      "adquiridas": 10,
+      "utilizadas": 0,
+      "comprometidas": 0,
+      "libres": 10,
+      "pagado": 1500,
+      "saldo": 1900,
+      "movimientos": 8
+     },
+     "despues": {
+      "compra": "COM-de6b8699-b107-40ab-929c-c359a66df0cb",
+      "paquete": "Paquete de 10 sesiones",
+      "adquiridas": 10,
+      "utilizadas": 0,
+      "comprometidas": 1,
+      "libres": 9,
+      "pagado": 1500,
+      "saldo": 1900,
+      "movimientos": 11
+     },
+     "historial": [
+      {
+       "fecha": "2026-11-30T08:30",
+       "responsable": "Miguel Herrera · Administración",
+       "operacion": "Cita confirmada",
+       "detalle": "Tomás Prueba Cancelación · 2026-12-01 15:00 · Sofía Pérez · Espacio 2 · Compra COM-de6b8699-b107-40ab-929c-c359a66df0cb · Adeudo autorizado por Miguel Herrera · Administración: Liquida el resto en la siguiente visita"
+      }
+     ],
+     "captura": null
+    },
+    {
+     "accion": "Cancelar a petición del paciente; avisó a las 12:00 (3 h antes)",
+     "rol": "Recepción",
+     "regla": "RN-20 · RN-21 · RN-23 · RN-24 · RF-27",
+     "esperado": "Vista previa «Cancelación tardía · 3 h 00 min»; −1 sesión tipo «cancelación tardía»; 1 utilizada, 0 comprometidas, 9 libres; saldo sin cambio; horario libre.",
+     "observado": "Vista previa: «Cancelación tardía · 3 h 00 min de anticipación» · estado: tardia · descuentos: ['cancelación tardía'] · 10 adquiridas · 1 utilizadas · 0 comprometidas · 9 libres · saldo $1,900.00 · horario libre para otro paciente: True",
+     "ok": true,
+     "antes": {
+      "compra": "COM-de6b8699-b107-40ab-929c-c359a66df0cb",
+      "paquete": "Paquete de 10 sesiones",
+      "adquiridas": 10,
+      "utilizadas": 0,
+      "comprometidas": 1,
+      "libres": 9,
+      "pagado": 1500,
+      "saldo": 1900,
+      "movimientos": 11
+     },
+     "despues": {
+      "compra": "COM-de6b8699-b107-40ab-929c-c359a66df0cb",
+      "paquete": "Paquete de 10 sesiones",
+      "adquiridas": 10,
+      "utilizadas": 1,
+      "comprometidas": 0,
+      "libres": 9,
+      "pagado": 1500,
+      "saldo": 1900,
+      "movimientos": 14
+     },
+     "historial": [
+      {
+       "fecha": "2026-12-01T12:00",
+       "responsable": "Elena Ramírez · Recepción",
+       "operacion": "Cancelación tardía · descuento",
+       "detalle": "CIT-5b82bd61-42ea-4f36-90e3-c03399810f4b · Tomás Prueba Cancelación · Canceló: paciente · Anticipación 3 h 00 min · Descuento: 1 sesión de COM-de6b8699-b107-40ab-929c-c359a66df0cb por cancelación tardía · Horario liberado · El paciente avisó por WhatsApp que no puede asistir"
+      }
+     ],
+     "captura": "capturas/ac02_cancelacion_tardia.png"
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "AC-03",
+   "titulo": "Cancelación exactamente cuatro horas antes conserva la sesión (caso indispensable)",
+   "requisitos": "RN-20 · RF-08 · RF-25 · RF-27 · CA-16 · CP-16 · VER-01",
+   "roles": "Recepción",
+   "objetivo": "Comprobar el límite incluido de 240 minutos.",
+   "pasos": [
+    {
+     "accion": "Cita de Daniel Ortega a las 14:00 (paquete de 5, COM-004); aviso y registro a las 10:00",
+     "rol": "Recepción",
+     "regla": "RN-20 (≥ 240 min conserva)",
+     "esperado": "«A tiempo · 4 h 00 min»; estado «cancelada»; sin descuento; utilizadas sin cambio; comprometidas −1; libres +1; horario libre.",
+     "observado": "Vista previa: «A tiempo · 4 h 00 min de anticipación» · estado: cancelada · descuentos: [] · antes: 5 adquiridas · 0 utilizadas · 2 comprometidas · 3 libres · saldo $0.00 → después: 5 adquiridas · 0 utilizadas · 1 comprometidas · 4 libres · saldo $0.00 · horario libre: True",
+     "ok": true,
+     "antes": {
+      "compra": "COM-004",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 0,
+      "comprometidas": 2,
+      "libres": 3,
+      "pagado": 1800,
+      "saldo": 0,
+      "movimientos": 5
+     },
+     "despues": {
+      "compra": "COM-004",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 0,
+      "comprometidas": 1,
+      "libres": 4,
+      "pagado": 1800,
+      "saldo": 0,
+      "movimientos": 6
+     },
+     "historial": [
+      {
+       "fecha": "2026-11-30T10:00",
+       "responsable": "Elena Ramírez · Recepción",
+       "operacion": "Cancelación a tiempo",
+       "detalle": "CIT-004 · Daniel Ortega · Canceló: paciente · Anticipación 4 h 00 min · Sin descuento · Horario liberado · El paciente avisó por teléfono a las 10:00"
+      }
+     ],
+     "captura": "capturas/ac03_exactamente_4h.png"
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "AC-04",
+   "titulo": "Cancelación con menos de cuatro horas descuenta una sola sesión (caso indispensable)",
+   "requisitos": "RN-20 · RN-21 · RF-26 · ERR-12 · CA-17 · CA-20 · CP-17 · CP-20",
+   "roles": "Recepción · Administración",
+   "objetivo": "Comprobar el minuto siguiente al límite y que no se puede aplicar un segundo descuento.",
+   "pasos": [
+    {
+     "accion": "Misma cita de las 14:00; aviso y registro a las 10:01 (3 h 59 min)",
+     "rol": "Recepción",
+     "regla": "RN-20 (≤ 239 min descuenta)",
+     "esperado": "«Cancelación tardía · 3 h 59 min»; −1 sesión tipo «cancelación tardía»; utilizadas +1; comprometidas −1; libres sin cambio; saldo sin cambio.",
+     "observado": "Vista previa: «Cancelación tardía · 3 h 59 min de anticipación» · estado: tardia · descuentos: ['cancelación tardía'] · antes: 5 adquiridas · 0 utilizadas · 2 comprometidas · 3 libres · saldo $0.00 → después: 5 adquiridas · 1 utilizadas · 1 comprometidas · 3 libres · saldo $0.00",
+     "ok": true,
+     "antes": {
+      "compra": "COM-004",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 0,
+      "comprometidas": 2,
+      "libres": 3,
+      "pagado": 1800,
+      "saldo": 0,
+      "movimientos": 5
+     },
+     "despues": {
+      "compra": "COM-004",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 1,
+      "comprometidas": 1,
+      "libres": 3,
+      "pagado": 1800,
+      "saldo": 0,
+      "movimientos": 6
+     },
+     "historial": [
+      {
+       "fecha": "2026-11-30T10:01",
+       "responsable": "Elena Ramírez · Recepción",
+       "operacion": "Cancelación tardía · descuento",
+       "detalle": "CIT-004 · Daniel Ortega · Canceló: paciente · Anticipación 3 h 59 min · Descuento: 1 sesión de COM-004 por cancelación tardía · Horario liberado · El paciente avisó a las 10:01"
+      }
+     ],
+     "captura": "capturas/ac04_tres_59.png"
+    },
+    {
+     "accion": "Intentar un segundo descuento (inasistencia) sobre la misma cita",
+     "rol": "Sistema",
+     "regla": "RN-21 · ERR-12",
+     "esperado": "Rechazo «Esta cita ya generó un descuento»; sigue un solo descuento.",
+     "observado": "Esta cita ya generó un descuento. Cada cita puede generar uno solo. · descuentos: ['cancelación tardía']",
+     "ok": true,
+     "antes": null,
+     "despues": null,
+     "historial": [],
+     "captura": null
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "AC-05",
+   "titulo": "Reprogramación tardía a petición del paciente y a petición del centro (caso indispensable)",
+   "requisitos": "RN-26 · RF-07 · RF-27 · PC-11 · CA-24 · CP-23 · VER-02",
+   "roles": "Recepción",
+   "objetivo": "La cita original cuenta como cancelación tardía solo si el cambio lo pide el paciente.",
+   "pasos": [
+    {
+     "accion": "Paciente pide mover la cita de las 14:00 al 1 de diciembre 10:00; aviso a las 10:30 (3 h 30 min)",
+     "rol": "Recepción",
+     "regla": "RN-26 · RF-27",
+     "esperado": "Vista previa de reprogramación tardía; la original queda como cancelación tardía (−1) y la nueva queda reservada con otra sesión libre.",
+     "observado": "Vista previa: «Reprogramación tardía · 3 h 30 min de anticipación» · original: tardia con ['cancelación tardía'] · nueva: ['CIT-92e2cca1-824f-4201-a88f-6490b5980b0b'] · antes: 5 adquiridas · 0 utilizadas · 2 comprometidas · 3 libres · saldo $0.00 → después: 5 adquiridas · 1 utilizadas · 2 comprometidas · 2 libres · saldo $0.00",
+     "ok": true,
+     "antes": {
+      "compra": "COM-004",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 0,
+      "comprometidas": 2,
+      "libres": 3,
+      "pagado": 1800,
+      "saldo": 0,
+      "movimientos": 5
+     },
+     "despues": {
+      "compra": "COM-004",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 1,
+      "comprometidas": 2,
+      "libres": 2,
+      "pagado": 1800,
+      "saldo": 0,
+      "movimientos": 6
+     },
+     "historial": [
+      {
+       "fecha": "2026-11-30T10:30",
+       "responsable": "Elena Ramírez · Recepción",
+       "operacion": "Cita reprogramada",
+       "detalle": "Daniel Ortega · 2026-12-01 10:00 · Ana López · Espacio 2 · Compra COM-004 · Original conservada: CIT-004 · Solicitó: paciente · Anticipación 3 h 30 min · Reprogramación tardía: la cita original cuenta como cancelación tardía (−1 sesión) · El paciente pide moverla por trabajo"
+      }
+     ],
+     "captura": "capturas/ac05_reprogramacion_tardia.png"
+    },
+    {
+     "accion": "Mismo cambio, pero lo solicita el centro",
+     "rol": "Recepción",
+     "regla": "RN-26 · RN-22",
+     "esperado": "Sin descuento; la reserva se traslada a la nueva cita.",
+     "observado": "Vista previa: «Cambio solicitado por el centro · sin descuento» · original: reprogramada · descuentos: [] · antes: 5 adquiridas · 0 utilizadas · 2 comprometidas · 3 libres · saldo $0.00 → después: 5 adquiridas · 0 utilizadas · 2 comprometidas · 3 libres · saldo $0.00",
+     "ok": true,
+     "antes": {
+      "compra": "COM-004",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 0,
+      "comprometidas": 2,
+      "libres": 3,
+      "pagado": 1800,
+      "saldo": 0,
+      "movimientos": 2
+     },
+     "despues": {
+      "compra": "COM-004",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 0,
+      "comprometidas": 2,
+      "libres": 3,
+      "pagado": 1800,
+      "saldo": 0,
+      "movimientos": 3
+     },
+     "historial": [
+      {
+       "fecha": "2026-11-30T10:30",
+       "responsable": "Elena Ramírez · Recepción",
+       "operacion": "Cita reprogramada",
+       "detalle": "Daniel Ortega · 2026-12-01 10:00 · Ana López · Espacio 2 · Compra COM-004 · Original conservada: CIT-004 · Solicitó: centro · Anticipación 3 h 30 min · Sin descuento · La terapeuta tiene una capacitación"
+      }
+     ],
+     "captura": null
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "AC-06",
+   "titulo": "Reversión de un descuento autorizada por Administración, con motivo e historial (caso indispensable)",
+   "requisitos": "RN-25 · RF-20 · PER-21 · PC-13 · CA-22 · CP-22 · CP-25 · VER-03",
+   "roles": "Recepción · Administración",
+   "objetivo": "Solo Administración revierte; el movimiento original se conserva y se registra quién, cuándo y por qué.",
+   "pasos": [
+    {
+     "accion": "Recepción intenta revertir el descuento por cancelación tardía",
+     "rol": "Recepción",
+     "regla": "PER-21 · ERR-02",
+     "esperado": "Rechazo por permisos; el descuento sigue vigente.",
+     "observado": "Este rol no tiene permiso para realizar la operación. · descuentos: ['cancelación tardía']",
+     "ok": true,
+     "antes": null,
+     "despues": null,
+     "historial": [],
+     "captura": null
+    },
+    {
+     "accion": "Administración (Miguel) revierte el descuento con motivo a las 11:15",
+     "rol": "Administración",
+     "regla": "RN-25 · RF-20",
+     "esperado": "Sesión restituida (utilizadas −1, libres +1); el consumo original se conserva como revertido; el historial registra quién, cuándo y por qué.",
+     "observado": "Antes: 5 adquiridas · 1 utilizadas · 1 comprometidas · 3 libres · saldo $0.00 → después: 5 adquiridas · 0 utilizadas · 1 comprometidas · 4 libres · saldo $0.00 · registro del consumo: [{'tipo': 'cancelación tardía', 'valido': False, 'revertidoPor': 'Miguel Herrera · Administración', 'revertidoEn': '2026-11-30T11:15', 'motivo': 'Hospitalización comprobada con constancia'}] · estado de la cita: tardia",
+     "ok": true,
+     "antes": {
+      "compra": "COM-004",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 1,
+      "comprometidas": 1,
+      "libres": 3,
+      "pagado": 1800,
+      "saldo": 0,
+      "movimientos": 6
+     },
+     "despues": {
+      "compra": "COM-004",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 0,
+      "comprometidas": 1,
+      "libres": 4,
+      "pagado": 1800,
+      "saldo": 0,
+      "movimientos": 9
+     },
+     "historial": [
+      {
+       "fecha": "2026-11-30T11:15",
+       "responsable": "Miguel Herrera · Administración",
+       "operacion": "Descuento revertido",
+       "detalle": "CIT-004 · Anterior: 1 sesión utilizada por cancelación tardía; nuevo: 0. · Hospitalización comprobada con constancia · Registro anterior conservado."
+      }
+     ],
+     "captura": "capturas/ac06_reversion.png"
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "AC-07",
+   "titulo": "Inasistencia en paquete y cancelación del centro",
+   "requisitos": "RN-07 · RN-22 · RF-11 · RF-12 · CA-18 · CA-19",
+   "roles": "Recepción · Administración",
+   "objetivo": "Completar las reglas de la entrega: la inasistencia descuenta en paquetes; la cancelación del centro conserva la sesión.",
+   "pasos": [
+    {
+     "accion": "Lucía Mendoza no llega a su cita de las 9:00 (paquete de 5); se registra a las 9:50",
+     "rol": "Recepción",
+     "regla": "RN-07 · RF-11",
+     "esperado": "Estado «inasistencia»; −1 sesión tipo «inasistencia».",
+     "observado": "estado: inasistencia · descuentos: ['inasistencia'] · antes: 5 adquiridas · 0 utilizadas · 1 comprometidas · 4 libres · saldo $0.00 → después: 5 adquiridas · 1 utilizadas · 0 comprometidas · 4 libres · saldo $0.00",
+     "ok": true,
+     "antes": {
+      "compra": "COM-001",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 0,
+      "comprometidas": 1,
+      "libres": 4,
+      "pagado": 1800,
+      "saldo": 0,
+      "movimientos": 5
+     },
+     "despues": {
+      "compra": "COM-001",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 1,
+      "comprometidas": 0,
+      "libres": 4,
+      "pagado": 1800,
+      "saldo": 0,
+      "movimientos": 6
+     },
+     "historial": [
+      {
+       "fecha": "2026-11-30T09:50",
+       "responsable": "Elena Ramírez · Recepción",
+       "operacion": "Inasistencia registrada",
+       "detalle": "CIT-001 · Lucía Mendoza · No se presentó ni avisó · Descuento: 1 sesión de COM-001 por inasistencia."
+      }
+     ],
+     "captura": null
+    },
+    {
+     "accion": "El centro cancela la cita de las 12:00 de Daniel Ortega (terapeuta enferma)",
+     "rol": "Administración",
+     "regla": "RN-22 · RF-12",
+     "esperado": "Sin descuento; motivo guardado; contacto con el paciente pendiente.",
+     "observado": "Vista previa: «Canceló el centro · sin descuento» · descuentos: [] · contactado: False · antes: 5 adquiridas · 0 utilizadas · 2 comprometidas · 3 libres · saldo $0.00 → después: 5 adquiridas · 0 utilizadas · 1 comprometidas · 4 libres · saldo $0.00",
+     "ok": true,
+     "antes": {
+      "compra": "COM-004",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 0,
+      "comprometidas": 2,
+      "libres": 3,
+      "pagado": 1800,
+      "saldo": 0,
+      "movimientos": 8
+     },
+     "despues": {
+      "compra": "COM-004",
+      "paquete": "Paquete de 5 sesiones",
+      "adquiridas": 5,
+      "utilizadas": 0,
+      "comprometidas": 1,
+      "libres": 4,
+      "pagado": 1800,
+      "saldo": 0,
+      "movimientos": 9
+     },
+     "historial": [
+      {
+       "fecha": "2026-11-30T10:00",
+       "responsable": "Miguel Herrera · Administración",
+       "operacion": "Cita cancelada por el centro",
+       "detalle": "CIT-005 · Daniel Ortega · Canceló: centro · Anticipación 2 h 00 min · Sin descuento · Horario liberado · Terapeuta enferma · Pendiente contactar al paciente."
+      }
+     ],
+     "captura": null
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "AC-08",
+   "titulo": "El mismo paciente no puede tener citas traslapadas, aunque sean con otro terapeuta y otro espacio",
+   "requisitos": "RN-18 · RF-06 · ERR-03 · CA-26 · CP-27 (FUE-10)",
+   "roles": "Recepción",
+   "objetivo": "Regla confirmada por el cliente en la entrega final.",
+   "pasos": [
+    {
+     "accion": "Daniel Ortega ya tiene cita a las 12:00 con Diego Ruiz en Espacio 02; se intenta otra a las 12:00 con Sofía Pérez en Espacio 01",
+     "rol": "Recepción",
+     "regla": "RN-18",
+     "esperado": "Rechazo; no se crea la cita.",
+     "observado": "Mensaje: «El paciente ya tiene otra cita en ese bloque.» · citas antes 5, después 5",
+     "ok": true,
+     "antes": null,
+     "despues": null,
+     "historial": [],
+     "captura": "capturas/ac08_traslape.png"
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "AC-09",
+   "titulo": "Cuentas individuales con PIN y opciones por perfil (Recepción, Terapeuta y Administración)",
+   "requisitos": "RF-01 · PER-01 a PER-21 · CAL-03 · CR-19 · FUE-10",
+   "roles": "Los tres perfiles",
+   "objetivo": "Cada persona entra con su propia cuenta; cada perfil ve solo sus opciones y sus operaciones se firman con su nombre.",
+   "pasos": [
+    {
+     "accion": "Entrar con un PIN incorrecto y luego con el correcto (elena)",
+     "rol": "Recepción",
+     "regla": "RF-01 · PER-01 · CAL-03 · FUE-10 (cada persona usa su propia cuenta)",
+     "esperado": "El PIN incorrecto se rechaza sin abrir sesión; con el correcto entra Elena y el historial registra el inicio de sesión a su nombre.",
+     "observado": "PIN incorrecto → sesión: None · mensaje: «Usuario o PIN incorrectos.» · PIN correcto → elena (Elena Ramírez · Recepción) · historial: {'operacion': 'Inicio de sesión', 'responsable': 'Elena Ramírez · Recepción'}",
+     "ok": true,
+     "antes": null,
+     "despues": null,
+     "historial": [],
+     "captura": "capturas/ac09_inicio_sesion.png"
+    },
+    {
+     "accion": "Entrar con la cuenta de cada perfil y revisar su menú",
+     "rol": "Todos",
+     "regla": "RF-01 · PER-04 · PER-13",
+     "esperado": "Recepción y Administración ven agenda, pacientes y paquetes; Terapeuta solo su agenda; Terapeuta no puede registrar compras.",
+     "observado": "Recepción: ['Agenda', 'Pacientes', 'Paquetes y pagos', 'Movimientos', 'Reglas y equipo'] · Terapeuta: ['Agenda', 'Reglas y equipo'] · Administración: ['Agenda', 'Pacientes', 'Paquetes y pagos', 'Movimientos', 'Reglas y equipo'] · Terapeuta registra compra → Este rol no tiene permiso para realizar la operación.",
+     "ok": true,
+     "antes": null,
+     "despues": null,
+     "historial": [],
+     "captura": "capturas/ac09_perfiles.png"
+    }
+   ],
+   "ok": true,
+   "nota": "Las cuentas y sus PIN (con resumen SHA-256 y bloqueo tras intentos fallidos) viven en el navegador. La autenticación en un servidor real sigue pendiente (PEN-10)."
+  },
+  {
+   "id": "AC-10",
+   "titulo": "Prueba de RF-24: respaldo y restauración (doble de prueba en el navegador)",
+   "requisitos": "RF-24 · CAL-05 · CA-23 · CP-26 · VER-04",
+   "roles": "Administración (procedimiento del equipo)",
+   "objetivo": "Comprobar que, tras perder los datos, se recuperan la cita, el descuento y el saldo confirmados. El servidor real aún no existe.",
+   "pasos": [
+    {
+     "accion": "Confirmar operaciones (cancelación tardía de CIT-004 y abono de $700 a COM-002) y copiar el respaldo fuera del navegador",
+     "rol": "Recepción · equipo",
+     "regla": "RF-24 (RPO: ninguna operación confirmada se pierde)",
+     "esperado": "Copia guardada con las operaciones confirmadas.",
+     "observado": "Respaldo de 5,115 bytes en Pruebas/PruebasAceptacionV3_0/respaldo_prueba_rf24_v3_0.json · referencia: {'cita': 'tardia', 'descuento': ['cancelación tardía'], 'saldoCOM002': 1000, 'saldoCOM004': 0, 'libresCOM004': 3, 'movimientos': 7}",
+     "ok": true,
+     "antes": null,
+     "despues": {
+      "cita": "tardia",
+      "descuento": [
+       "cancelación tardía"
+      ],
+      "saldoCOM002": 1000,
+      "saldoCOM004": 0,
+      "libresCOM004": 3,
+      "movimientos": 7
+     },
+     "historial": [],
+     "captura": null
+    },
+    {
+     "accion": "Simular la falla: equipo nuevo sin datos (almacenamiento vacío)",
+     "rol": "—",
+     "regla": "Escenario de falla",
+     "esperado": "La aplicación arranca sin las operaciones confirmadas.",
+     "observado": "Estado tras la falla: {'cita': 'reservada', 'descuentos': 0}",
+     "ok": true,
+     "antes": null,
+     "despues": null,
+     "historial": [],
+     "captura": null
+    },
+    {
+     "accion": "Restaurar desde la copia y comparar",
+     "rol": "Equipo",
+     "regla": "RF-24 · CA-23",
+     "esperado": "Cita, descuento y saldo iguales a los previos a la falla.",
+     "observado": "Recuperado: {'cita': 'tardia', 'descuento': ['cancelación tardía'], 'saldoCOM002': 1000, 'saldoCOM004': 0, 'libresCOM004': 3, 'movimientos': 7} · idéntico a la referencia: True · tiempo de la restauración en el doble de prueba: 0.3 s",
+     "ok": true,
+     "antes": {
+      "cita": "tardia",
+      "descuento": [
+       "cancelación tardía"
+      ],
+      "saldoCOM002": 1000,
+      "saldoCOM004": 0,
+      "libresCOM004": 3,
+      "movimientos": 7
+     },
+     "despues": {
+      "cita": "tardia",
+      "descuento": [
+       "cancelación tardía"
+      ],
+      "saldoCOM002": 1000,
+      "saldoCOM004": 0,
+      "libresCOM004": 3,
+      "movimientos": 7
+     },
+     "historial": [],
+     "captura": "capturas/ac10_restauracion.png"
+    }
+   ],
+   "ok": true,
+   "parcial": true,
+   "nota": "Doble de prueba: verifica que una copia completa de los datos confirmados permite recuperar cita, descuento y saldo. No verifica el RTO de 4 horas hábiles ni el registro continuo en un servidor real; CP-26 sigue pendiente en el sistema integrado."
+  },
+  {
+   "id": "AC-11",
+   "titulo": "Reglas complementarias: duplicados, compra más antigua y corrección de un pago",
+   "requisitos": "RF-03 · RN-12 · RF-20 · CA-07 · CA-08 · CA-11 · CP-07 · CP-08 · CP-11",
+   "roles": "Recepción · Administración",
+   "objetivo": "Completar con evidencia ejecutada los criterios de la versión 1 que no cubren los casos anteriores.",
+   "pasos": [
+    {
+     "accion": "Registrar «Lucia Mendoza» con la misma fecha de nacimiento que PAC-001 y otro teléfono",
+     "rol": "Recepción",
+     "regla": "RF-03 · RN-19 · ERR-09",
+     "esperado": "Primero advierte con el identificador y teléfono del paciente parecido sin guardar; al confirmar, crea un registro separado (sin fusionar).",
+     "observado": "Advertencia: «Coinciden nombre y fecha de nacimiento con PAC-001 · 9510000101. Compara los teléfonos. Si es otra persona, vuelve a pulsar «Registrar pacie» · pacientes 4 → 4 tras el aviso → 5 tras confirmar",
+     "ok": true,
+     "antes": null,
+     "despues": null,
+     "historial": [
+      {
+       "fecha": "2026-11-30T08:30",
+       "responsable": "Elena Ramírez · Recepción",
+       "operacion": "Paciente registrado",
+       "detalle": "PAC-88370e77-918d-4b02-a5de-297a9c5f9159 · Lucia Mendoza · Coincidencia revisada; registro independiente."
+      }
+     ],
+     "captura": "capturas/ac11_duplicado.png"
+    },
+    {
+     "accion": "Lucía Mendoza tiene COM-001 (22 nov, con sesiones libres) y un paquete nuevo pagado; se reserva otra cita",
+     "rol": "Recepción",
+     "regla": "RN-12 · CA-08",
+     "esperado": "La cita usa la compra más antigua con sesión libre (COM-001).",
+     "observado": "Compra usada: ['COM-001'] · compra nueva: COM-185a7e8d-5b0e-4787-be82-94ac492e577a",
+     "ok": true,
+     "antes": null,
+     "despues": null,
+     "historial": [],
+     "captura": null
+    },
+    {
+     "accion": "Administración corrige el abono AB-002 de $1,700 a $1,500 con motivo",
+     "rol": "Administración",
+     "regla": "RF-20 · RN-17 · CA-11",
+     "esperado": "El pago anterior se conserva como no válido; el nuevo lo corrige; el historial muestra anterior, nuevo y motivo; saldo $1,900.",
+     "observado": "Pagos: [{'id': 'AB-002', 'importe': 1700, 'valido': False, 'corrige': ''}, {'id': 'AB-234aa3dd-4061-44e9-9e54-cd1e05526c35', 'importe': 1500, 'valido': True, 'corrige': 'AB-002'}] · saldo $1,900.00 · historial: COM-002 · Anterior: $1,700.00; nuevo: $1,500.00 · Efectivo · Ref.: no registrada · Se capturó $1,700 por error; el recibo es de $1,500",
+     "ok": true,
+     "antes": null,
+     "despues": null,
+     "historial": [
+      {
+       "fecha": "2026-11-30T08:30",
+       "responsable": "Miguel Herrera · Administración",
+       "operacion": "Pago corregido",
+       "detalle": "COM-002 · Anterior: $1,700.00; nuevo: $1,500.00 · Efectivo · Ref.: no registrada · Se capturó $1,700 por error; el recibo es de $1,500"
+      }
+     ],
+     "captura": null
+    }
+   ],
+   "ok": true
+  }
+ ]
+}
