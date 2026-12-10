@@ -5,9 +5,9 @@
    "tipo": "Fiabilidad",
    "nombre": "Carga inicial y estado válido",
    "esperado": "Carga sin errores; validState = verdadero",
-   "obtenido": "82 ms; validState=True; errores=0",
+   "obtenido": "112 ms; validState=True; errores=0",
    "ok": true,
-   "ms": 82,
+   "ms": 112,
    "ref": "RF-22, CAL-01"
   },
   {
@@ -237,7 +237,7 @@
    "esperado": "Sin empalmes, sin sesiones negativas, pagos ≤ precio, ≤ 1 descuento por cita, estado válido",
    "obtenido": "operaciones={'reservar': 141, 'cancelar': 69, 'abonar': 48, 'adquirir': 27, 'rechazos': 62} · citas=84 · consumos=6 · pagos=35 · violaciones=0 · duplicados=0 · validState=True · errores JS=0",
    "ok": true,
-   "ms": 1.0,
+   "ms": 1.4,
    "ref": "CAL-01"
   },
   {
@@ -245,9 +245,9 @@
    "tipo": "Fiabilidad",
    "nombre": "Tiempo por operación (guardar + redibujar) durante el estrés",
    "esperado": "P95 ≤ 300 ms en el navegador (meta interna del prototipo)",
-   "obtenido": "promedio=1.0 ms · P95=1.5 ms · máximo=13.1 ms",
+   "obtenido": "promedio=1.4 ms · P95=2.3 ms · máximo=4.2 ms",
    "ok": true,
-   "ms": 1.5,
+   "ms": 2.3,
    "ref": "REN-02 (referencial)"
   },
   {
@@ -255,9 +255,9 @@
    "tipo": "Fiabilidad",
    "nombre": "Tiempo de dibujo de la agenda (50 repeticiones)",
    "esperado": "P95 ≤ 100 ms",
-   "obtenido": "promedio=0.9 ms · P95=1.5 ms",
+   "obtenido": "promedio=1.2 ms · P95=1.8 ms",
    "ok": true,
-   "ms": 1.5,
+   "ms": 1.8,
    "ref": "REN-01 (referencial)"
   },
   {
@@ -752,7 +752,7 @@
   }
  ],
  "hallazgos": {
-  "offline_crack_ms": 2.6,
+  "offline_crack_ms": 21.8,
   "offline_crack_found": true
  }
 }

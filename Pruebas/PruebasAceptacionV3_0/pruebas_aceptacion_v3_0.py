@@ -357,7 +357,7 @@ def main():
         s2 = snap(pg, "COM-001")
         c.step("Lucía Mendoza no llega a su cita de las 9:00 (paquete de 5); se registra a las 9:50", "Recepción", "RN-07 · RF-11",
                "Estado «inasistencia»; −1 sesión tipo «inasistencia».", f"estado: {status(pg, 'CIT-001')} · descuentos: {kinds(pg, 'CIT-001')} · antes: {fmt(s1)} → después: {fmt(s2)}",
-               kinds(pg, "CIT-001") == ["inasistencia"] and s2["utilizadas"] == s1["utilizadas"] + 1, antes=s1, despues=s2, historial=new_audit(pg, a0))
+               kinds(pg, "CIT-001") == ["inasistencia"] and s2["utilizadas"] == s1["utilizadas"] + 1, antes=s1, despues=s2, historial=new_audit(pg, a0), captura=shot(pg, "ac07_inasistencia"))
         clock(pg, "10:00"); set_role(pg, "admin")
         s1 = snap(pg, "COM-004"); a0 = ev(pg, "()=>db.audit.length")
         prev, err = cancel(pg, "CIT-005", who="centro", reason="Terapeuta enferma")
@@ -365,7 +365,7 @@ def main():
         cont = ev(pg, "()=>db.appointments.find(a=>a.id==='CIT-005').contacted")
         c.step("El centro cancela la cita de las 12:00 de Daniel Ortega (terapeuta enferma)", "Administración", "RN-22 · RF-12",
                "Sin descuento; motivo guardado; contacto con el paciente pendiente.", f"Vista previa: «{prev.splitlines()[0]}» · descuentos: {kinds(pg, 'CIT-005')} · contactado: {cont} · antes: {fmt(s1)} → después: {fmt(s2)}",
-               not kinds(pg, "CIT-005") and s2["utilizadas"] == s1["utilizadas"] and cont is False, antes=s1, despues=s2, historial=new_audit(pg, a0))
+               not kinds(pg, "CIT-005") and s2["utilizadas"] == s1["utilizadas"] and cont is False, antes=s1, despues=s2, historial=new_audit(pg, a0), captura=shot(pg, "ac07_cancelacion_centro"))
         ctx.close()
 
         # ============ AC-08 · Citas traslapadas del mismo paciente ============

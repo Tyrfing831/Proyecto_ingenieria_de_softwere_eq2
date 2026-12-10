@@ -29,9 +29,11 @@ Es una aplicación web interna para la **agenda, las sesiones y los pagos** de u
 
 ## Cómo verlo
 
-- **Prototipo en línea (v2.2):** [tyrfing831.github.io/Proyecto_ingenieria_de_softwere_eq2](https://tyrfing831.github.io/Proyecto_ingenieria_de_softwere_eq2/). Se abre en el navegador, sin instalar nada y con datos ficticios.
+- **Prototipo en línea (v3.0, versión entregada):** [tyrfing831.github.io/Proyecto_ingenieria_de_softwere_eq2/v3/](https://tyrfing831.github.io/Proyecto_ingenieria_de_softwere_eq2/v3/). Usuarios y PIN de demostración en la sección 4.2 del 502-B.
+- **Prototipo en línea (v2.2 aceptada):** [tyrfing831.github.io/Proyecto_ingenieria_de_softwere_eq2](https://tyrfing831.github.io/Proyecto_ingenieria_de_softwere_eq2/). Se abre en el navegador, sin instalar nada y con datos ficticios.
+- **Versión entregada:** etiqueta `v3.0-entrega` (demostración y pruebas de aceptación sobre el prototipo v3.0).
 - **Prototipo local:** `Prototipo/Funcional/Version3/Rehabilita_Agenda_v3.html` (v3.0, con inicio de sesión; usuarios y PIN de demostración en la sección 4.2 del 502-B v3) o `Prototipo/Funcional/Version2/Rehabilita_Agenda_v2.html` (v2.2 aceptada). Se abren en Chrome o Edge sin instalación; los datos son ficticios y se guardan en el navegador.
-- **Documento principal (v3):** `Documentacion/Informes/Version3/502_B_2_v3.pdf`: minuta de cierre con la aceptación del cliente, SRS 1.1, prototipo v3.0, pruebas y anexos, con índice navegable.
+- **Documento principal (v3):** `Documentacion/Informes/Version3/502_B_2.pdf` (copia de `502_B_2_v3.pdf`): minuta de cierre con la aceptación del cliente, SRS 1.1, prototipo v3.0, pruebas y anexos, con índice navegable.
 - **Históricos:** `Documentacion/Informes/Version3/Informe_Version3_Rehabilita_Agenda.pdf` (lo que revisó el cliente) y `Documentacion/Informes/Version2/502_B_2_v2.pdf`.
 - **Figma:**
   - [prototipo navegable v3.0](https://www.figma.com/proto/Rz7D9lTIutPmhFaO5O4RN1/Rehabilita-Agenda-%C2%B7-Prototipo-v2?node-id=21-3&starting-point-node-id=21%3A3) (empieza en el índice; cada botón y la barra lateral llevan a su sección)
@@ -60,7 +62,7 @@ Es una aplicación web interna para la **agenda, las sesiones y los pagos** de u
 
 ## Equipo
 
-Sánchez Aguilar Luis Angel (líder) · López Osorio Haniel · Martínez Cesar Zaid · Álvarez Olivera Irving Damian
+Sánchez Aguilar Luis Angel (líder) · López Osorio Haniel (gestor) · Martínez Cesar Zaid · Álvarez Olivera Irving Damian
 Docente: Mario Alberto Moreno Rocha.
 
 ## Licencia
