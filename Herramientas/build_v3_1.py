@@ -148,6 +148,8 @@ rep('["CR-33 a CR-35, CR-37", "Aceptación y precisiones del cliente"', '["CR-33
 rep('"SRS 1.0 completo · verificación contra la plantilla · trazabilidad · pendientes · anexo de implementación."', '"SRS 1.1 completo · aceptación funcional parcial · verificación contra la plantilla · trazabilidad · pendientes · anexo de implementación."')
 rep('Prevalece el SRS 1.0. Entre fuentes: FUE-10 sobre FUE-08 en lo que decide;', 'Prevalece el SRS 1.1. Entre fuentes: FUE-12 sobre FUE-10 en lo que decide (FUE-13 precisa condiciones); FUE-10 sobre FUE-08 en lo que decide;')
 rep('"Cancelación: ¿quién cancela?, hora del aviso, motivo y vista previa (RF-27); reprogramación con vista previa.", "ERR-01 a ERR-14"]', '"Cancelación: ¿quién cancela?, hora del aviso, motivo y vista previa (RF-27); reprogramación con vista previa.", "ERR-01 a ERR-15"]')
+# --- rol de Haniel (decisión del equipo, 10 dic 2026)
+rep('["López Osorio Haniel", "Administrador y desarrollador"]', '["López Osorio Haniel", "Gestor y desarrollador"]')
 # --- generación: solo SRS y Cambios
 main_i = SRC.index('if __name__ == "__main__":')
 SRC = SRC[:main_i] + '''if __name__ == "__main__":
