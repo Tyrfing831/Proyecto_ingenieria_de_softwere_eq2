@@ -23,6 +23,7 @@ FECHA = B3.FECHA11
 GITHUB = "https://github.com/Tyrfing831/Proyecto_ingenieria_de_softwere_eq2"
 PAGES = "https://tyrfing831.github.io/Proyecto_ingenieria_de_softwere_eq2/"
 FIGMA = "https://www.figma.com/design/Rz7D9lTIutPmhFaO5O4RN1/Rehabilita-Agenda"
+COMMIT = "1e2f2cb3f4afb1f76272cfbc81aeb84ad557755e"
 FIGMA_PROTO = "https://www.figma.com/proto/Rz7D9lTIutPmhFaO5O4RN1/Rehabilita-Agenda-%C2%B7-Prototipo-v2?node-id=21-3&starting-point-node-id=21%3A3"
 ACC = '<span class="tag tn">ACEPTADO</span>'; PARC = '<span class="tag tm">PARCIAL</span>'; OPEN = '<span class="tag tm">ABIERTO</span>'; DONE = '<span class="tag tn">ATENDIDO</span>'
 
@@ -191,6 +192,8 @@ def build():
         ["Prototipo navegable v3.0 en Figma (índice, 9 pantallas, 52 conexiones)", f'<a href="{FIGMA_PROTO}">{FIGMA_PROTO}</a> · iniciar en «00 · Índice»; cada botón y la barra lateral llevan a su sección'],
         ["Aplicación con el proceso principal completo", "Prototipo v2.2 (aceptado) y v3.0 con su guía de interfaz · sección 04"],
         ["Código e historial de versiones", f'<a href="{GITHUB}">{GITHUB}</a> · prototipo v2.2 publicado en <a href="{PAGES}">{PAGES}</a>'],
+        ["Versión evaluada (demostración y pruebas de aceptación)", f'Etiqueta <b>v3.0</b> · commit <b>{COMMIT[:7]}</b> (<a href="{GITHUB}/tree/{COMMIT}">{GITHUB}/tree/{COMMIT[:7]}</a>), 10 dic 2026. Prototipo: Prototipo/Funcional/Version3/Rehabilita_Agenda_v3.html · aceptación: Pruebas/PruebasAceptacionV3_0'],
+        ["Cómo acceder y ejecutar", f'Descargar el ZIP de la etiqueta v3.0 (<a href="{GITHUB}/archive/refs/tags/v3.0.zip">{GITHUB}/archive/refs/tags/v3.0.zip</a>) o clonar el repositorio; abrir Rehabilita_Agenda_v3.html en Chrome o Edge (sin instalación) y entrar con una cuenta de la sección 4.2. Para repetir las pruebas: Python 3.10+, Google Chrome, <code>pip install playwright</code> y <code>python Pruebas/PruebasAceptacionV3_0/pruebas_aceptacion_v3_0.py</code>'],
         ["Pruebas con resultados y problemas", f"Aceptación AC-01 a AC-11 sobre v2.2 (Anexo D) y repetida sobre v3.0: {AC30['pasos_ok']}/{AC30['pasos']} pasos (sección 5.2, Pruebas/PruebasAceptacionV3_0) · pruebas v3.0: {P3}/{N3} y vulnerabilidades (Anexo B)"],
         ["Revisión con el cliente y SRS actualizado", "Minuta de cierre (sección 02) · SRS 1.1 (Anexo A)"],
         ["Registro de cambios", "CR-19 a CR-38 (Anexo C)"]], ["34%", "66%"])
